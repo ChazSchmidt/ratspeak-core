@@ -32,7 +32,7 @@ LXST component out (the lxst-voice feature) or carry a license from its author.
 Your devices, the bridge: the ratspeak-bridge and ratspeak-bridge-runtime crates
 are not under the Reticulum License. They are licensed under the PolyForm
 Noncommercial License 1.0.0 (https://polyformproject.org/licenses/noncommercial/1.0.0),
-in each crate's LICENSE.md. For commercial licensing, contact mail@ratspeak.org.
+in each crate's LICENSE.md.
 
 Required Notice: Copyright (c) 2026 Ratspeak LLC (https://ratspeak.org)
 

@@ -104,6 +104,7 @@ jobs:
         with:
           path: Ratspeak
           fetch-depth: 0
+          ref: ${{ startsWith(github.ref, 'refs/tags/') && github.ref || github.sha }}
 
       - name: Setup Node
         uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
@@ -377,6 +378,7 @@ jobs:
         uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
         with:
           path: Ratspeak
+          ref: ${{ startsWith(github.ref, 'refs/tags/') && github.ref || github.sha }}
       - name: Setup Node
         uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
@@ -441,6 +443,7 @@ jobs:
         uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
         with:
           path: Ratspeak
+          ref: ${{ startsWith(github.ref, 'refs/tags/') && github.ref || github.sha }}
       - name: Setup Node
         uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
@@ -499,6 +502,7 @@ jobs:
     needs: prepare
     uses: ./.github/workflows/release-android.yml
     with:
+      source_ref: ${{ startsWith(github.ref, 'refs/tags/') && github.ref || github.sha }}
       release_tag: ${{ inputs.release_tag }}
       qualify_release_ref: ${{ inputs.publish }}
       require_signing: ${{ inputs.publish }}
@@ -522,6 +526,7 @@ jobs:
           path: Ratspeak
           sparse-checkout: release/release-notes.md
           sparse-checkout-cone-mode: false
+          ref: ${{ startsWith(github.ref, 'refs/tags/') && github.ref || github.sha }}
 
       - name: Download archives
         uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131

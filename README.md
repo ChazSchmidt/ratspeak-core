@@ -141,6 +141,6 @@ the same license, and on rsLXST, a port of LXST used under a separate
 non-commercial license from its author, so builds that include voice are
 non-commercial. The bridge (`crates/ratspeak-bridge` and
 `crates/ratspeak-bridge-runtime`) is licensed separately, under the
-[PolyForm Noncommercial License 1.0.0](crates/ratspeak-bridge/LICENSE.md);
-for commercial use, contact mail@ratspeak.org. The notices are in
-[NOTICE](NOTICE) and in the app under Settings › About › Licenses.
+[PolyForm Noncommercial License 1.0.0](crates/ratspeak-bridge/LICENSE.md). The
+notices are in [NOTICE](NOTICE) and in the app under Settings › About ›
+Licenses.

@@ -1,0 +1,62 @@
+/* Ratspeak Core: the network service gate, the service card, and Hosting, on the ui-* components. */
+
+/* The brand: Ratspeak over Network, one lockup in the brand row's height. */
+.shell-brand-row > .ui-brand > .shell-brand-name { display: flex; flex-direction: column; line-height: 1.15; }
+.shell-brand-name small { font-size: var(--text-xs); font-weight: 500; color: var(--text-secondary); }
+
+/* While the network service is down every view yields to one gate. It stays visible through the setup gate. */
+.host-gate { display: none; }
+body[data-host-state="absent"] .main-content > .view,
+body[data-host-state="version_mismatch"] .main-content > .view { display: none; }
+body[data-host-state="absent"] .host-gate,
+body[data-host-state="version_mismatch"] .host-gate {
+    display: flex; overflow-y: auto;
+    position: absolute; inset: 0; z-index: 1; padding: 32px 16px; box-sizing: border-box;
+    background: var(--surface-workspace); visibility: visible;
+}
+/* The phone's status-bar inset follows the gate, not the hidden view's list. */
+body[data-host-state="absent"]:not([data-view="settings"]) .app-layout,
+body[data-host-state="version_mismatch"] .app-layout { background: var(--surface-workspace) !important; }
+body[data-host-state="version_mismatch"] .host-gate .ui-tile { --k: var(--status-warning-rgb); --kfg: var(--status-warning-fg); }
+/* Settings stays open while the service is stopped (tray Settings…, the sidebar); rows that need the network are inert. */
+body[data-host-state="absent"][data-view="settings"] .main-content > #view-settings.active { display: block; }
+body[data-host-state="absent"][data-view="settings"] .host-gate { display: none; }
+.settings-stopped-banner { display: none; }
+body[data-host-state="absent"] .settings-stopped-banner { display: flex; margin: 0 0 16px; }
+/* iOS before its first Start: the welcome and the agreement show without a host, in place of the gate. */
+body.setup-hostless .main-content > #view-setup.active { display: block; }
+body.setup-hostless[data-host-state] .host-gate { display: none; }
+.settings-stopped-banner .ui-notice-body { flex: 1; min-width: 0; }
+.settings-stopped-banner .ui-btn { flex: none; align-self: center; }
+.settings-host-inert { opacity: var(--opacity-disabled); }
+
+/* The service card (Settings › Network service): status and its controls, then the apps connected to it. */
+.host-card .ui-prop { flex-wrap: wrap; }
+.host-card-dot { background: var(--text-disabled); }
+.host-card[data-tone="online"] .host-card-dot { background: var(--status-online); }
+.host-card[data-tone="warning"] .host-card-dot { background: var(--status-warning); }
+.host-card[data-tone="progress"] .host-card-dot { background: var(--accent); animation: connectedPulse 1.4s ease-in-out infinite; }
+.host-card[data-tone="warning"] #host-card-meta { color: var(--status-warning-fg); }
+.host-card-actions { display: flex; flex: none; gap: 8px; margin-left: auto; }
+.host-card-actions > [hidden], .host-clients[hidden] { display: none; }
+.host-client .ui-tag { flex: none; }
+
+/* Hosting: Settings' split, a page per service; the list rows carry each service's status. */
+#view-hosting { padding: 0; overflow: hidden; }
+#view-hosting [hidden] { display: none !important; }
+.hosting-nav .lbl small { display: flex; align-items: center; gap: 6px; }
+
+/* Hosting › Channels: the hub row sits under the switch with the group's own row line; its dot follows the hub. */
+.hosting-hub { position: relative; }
+.hosting-hub[hidden] { display: none; }
+.hosting-hub::before { content: ''; position: absolute; top: 0; left: 16px; right: 0; height: 1px; background: var(--border-row); }
+.hosting-hub-status { display: flex; align-items: center; gap: 6px; }
+/* Hosting › Servers: a row opens its server to edit; the switch beside it turns it on or off. */
+.hosting-server-open { flex: 1; min-width: 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.hosting-server-open .ui-prop-desc { display: flex; align-items: center; gap: 6px; }
+.hosting-server-open:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; border-radius: 4px; }
+
+/* The six digits both devices show while pairing (Your devices, Phone access, Web access). */
+.pair-code { margin: 8px 0; font-family: var(--font-mono); font-size: 2rem; font-weight: 600; letter-spacing: .08em; font-variant-numeric: tabular-nums; color: var(--text-primary); text-align: center; }
+
+.share-pair-dialog .ui-qr { align-self: center; display: grid; place-items: center; }

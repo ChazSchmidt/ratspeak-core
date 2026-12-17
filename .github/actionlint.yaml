@@ -1,0 +1,4 @@
+self-hosted-runner:
+  # The Xcode 27 macOS runner the iOS release uses.
+  labels:
+    - xcode-27

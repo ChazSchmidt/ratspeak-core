@@ -1,0 +1,268 @@
+pub mod ratspeak_ipc
+pub use ratspeak_ipc::API_VERSION
+pub use ratspeak_ipc::ApiRange
+pub use ratspeak_ipc::ApiVersion
+pub mod ratspeak_ipc::codes
+pub const ratspeak_ipc::codes::BAD_REQUEST: &str
+pub const ratspeak_ipc::codes::BUSY: &str
+pub const ratspeak_ipc::codes::CONFLICT: &str
+pub const ratspeak_ipc::codes::CORE_OFF: &str
+pub const ratspeak_ipc::codes::FORBIDDEN: &str
+pub const ratspeak_ipc::codes::HOST_UNAVAILABLE: &str
+pub const ratspeak_ipc::codes::INTERNAL: &str
+pub const ratspeak_ipc::codes::LOCKED: &str
+pub const ratspeak_ipc::codes::NOT_FOUND: &str
+pub const ratspeak_ipc::codes::NOT_READY: &str
+pub const ratspeak_ipc::codes::UNAUTHORIZED: &str
+pub const ratspeak_ipc::codes::UNKNOWN_COMMAND: &str
+pub const ratspeak_ipc::codes::VERSION_MISMATCH: &str
+pub mod ratspeak_ipc::endpoint
+pub enum ratspeak_ipc::endpoint::Endpoint
+pub ratspeak_ipc::endpoint::Endpoint::Handoff
+pub ratspeak_ipc::endpoint::Endpoint::Pipe(alloc::string::String)
+pub ratspeak_ipc::endpoint::Endpoint::Socket(std::path::PathBuf)
+impl ratspeak_ipc::endpoint::Endpoint
+pub fn ratspeak_ipc::endpoint::Endpoint::for_data_root(&std::path::Path) -> Self
+pub fn ratspeak_ipc::endpoint::Endpoint::host_running(&self, &std::path::Path) -> core::io::error::Result<bool>
+pub fn ratspeak_ipc::endpoint::Endpoint::usable(&self) -> core::io::error::Result<()>
+pub struct ratspeak_ipc::endpoint::EndpointTooLong
+impl core::error::Error for ratspeak_ipc::endpoint::EndpointTooLong
+impl core::fmt::Display for ratspeak_ipc::endpoint::EndpointTooLong
+pub fn ratspeak_ipc::endpoint::EndpointTooLong::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+pub const ratspeak_ipc::endpoint::CORE_IDENTIFIER: &str
+pub const ratspeak_ipc::endpoint::DATA_IDENTIFIER: &str
+pub const ratspeak_ipc::endpoint::OWNER_LOCK_FILE: &str
+pub fn ratspeak_ipc::endpoint::core_app_dir() -> core::option::Option<std::path::PathBuf>
+pub fn ratspeak_ipc::endpoint::default_data_root() -> core::io::error::Result<std::path::PathBuf>
+pub fn ratspeak_ipc::endpoint::host_running(&std::path::Path) -> core::io::error::Result<bool>
+pub mod ratspeak_ipc::events
+pub struct ratspeak_ipc::events::AttachedClient
+pub ratspeak_ipc::events::AttachedClient::app_version: alloc::string::String
+pub ratspeak_ipc::events::AttachedClient::attached: bool
+pub ratspeak_ipc::events::AttachedClient::connected_at: u64
+pub ratspeak_ipc::events::AttachedClient::id: alloc::string::String
+pub ratspeak_ipc::events::AttachedClient::kind: ratspeak_ipc::ClientKind
+pub ratspeak_ipc::events::AttachedClient::name: core::option::Option<alloc::string::String>
+pub ratspeak_ipc::events::AttachedClient::visible: bool
+pub struct ratspeak_ipc::events::MessengerVisible
+pub ratspeak_ipc::events::MessengerVisible::visible: bool
+pub const ratspeak_ipc::events::CLIENTS_EVENT: &str
+pub const ratspeak_ipc::events::MESSENGER_VISIBLE_EVENT: &str
+pub mod ratspeak_ipc::owner
+pub enum ratspeak_ipc::owner::Holder
+pub ratspeak_ipc::owner::Holder::Host(ratspeak_ipc::owner::OwnerRecord)
+pub ratspeak_ipc::owner::Holder::Nobody
+pub ratspeak_ipc::owner::Holder::OldApp
+pub enum ratspeak_ipc::owner::Phase
+pub ratspeak_ipc::owner::Phase::Adopting
+pub ratspeak_ipc::owner::Phase::Offline
+pub ratspeak_ipc::owner::Phase::Serving
+pub ratspeak_ipc::owner::Phase::Starting
+pub struct ratspeak_ipc::owner::FailureRecord
+pub ratspeak_ipc::owner::FailureRecord::detail: core::option::Option<alloc::string::String>
+pub ratspeak_ipc::owner::FailureRecord::reason: alloc::string::String
+pub ratspeak_ipc::owner::FailureRecord::schema: core::option::Option<i64>
+pub ratspeak_ipc::owner::FailureRecord::short_by: core::option::Option<u64>
+pub struct ratspeak_ipc::owner::OwnerRecord
+pub ratspeak_ipc::owner::OwnerRecord::app: alloc::string::String
+pub ratspeak_ipc::owner::OwnerRecord::bytes: core::option::Option<u64>
+pub ratspeak_ipc::owner::OwnerRecord::phase: ratspeak_ipc::owner::Phase
+pub ratspeak_ipc::owner::OwnerRecord::pid: u32
+pub ratspeak_ipc::owner::OwnerRecord::stage: core::option::Option<alloc::string::String>
+pub ratspeak_ipc::owner::OwnerRecord::version: alloc::string::String
+pub const ratspeak_ipc::owner::FAILURE_RECORD_FILE: &str
+pub const ratspeak_ipc::owner::OFF_MARKER_FILE: &str
+pub const ratspeak_ipc::owner::OWNER_RECORD_FILE: &str
+pub const ratspeak_ipc::owner::YIELD_REASON: &str
+pub fn ratspeak_ipc::owner::clear_turned_off(&std::path::Path) -> core::io::error::Result<()>
+pub fn ratspeak_ipc::owner::holder(&std::path::Path) -> core::io::error::Result<ratspeak_ipc::owner::Holder>
+pub fn ratspeak_ipc::owner::mark_turned_off(&std::path::Path) -> core::io::error::Result<()>
+pub fn ratspeak_ipc::owner::process_alive(u32) -> bool
+pub fn ratspeak_ipc::owner::read_failure(&std::path::Path) -> core::option::Option<ratspeak_ipc::owner::FailureRecord>
+pub fn ratspeak_ipc::owner::read_owner(&std::path::Path) -> core::option::Option<ratspeak_ipc::owner::OwnerRecord>
+pub fn ratspeak_ipc::owner::remove_failure(&std::path::Path) -> core::io::error::Result<()>
+pub fn ratspeak_ipc::owner::remove_owner(&std::path::Path) -> core::io::error::Result<()>
+pub fn ratspeak_ipc::owner::stop_turns_off(&str) -> bool
+pub fn ratspeak_ipc::owner::turned_off(&std::path::Path) -> bool
+pub fn ratspeak_ipc::owner::write_failure(&std::path::Path, &ratspeak_ipc::owner::FailureRecord) -> core::io::error::Result<()>
+pub fn ratspeak_ipc::owner::write_owner(&std::path::Path, &ratspeak_ipc::owner::OwnerRecord) -> core::io::error::Result<()>
+pub mod ratspeak_ipc::transport
+pub enum ratspeak_ipc::transport::TransportError
+pub ratspeak_ipc::transport::TransportError::Frame(ratspeak_ipc::FrameError)
+pub ratspeak_ipc::transport::TransportError::Io(core::io::error::Error)
+pub struct ratspeak_ipc::transport::Connection
+pub ratspeak_ipc::transport::Connection::reader: ratspeak_ipc::transport::Reader
+pub ratspeak_ipc::transport::Connection::writer: ratspeak_ipc::transport::Writer
+pub struct ratspeak_ipc::transport::FrameReader
+impl ratspeak_ipc::transport::FrameReader
+pub fn ratspeak_ipc::transport::FrameReader::new(ratspeak_ipc::transport::Reader, usize) -> Self
+pub async fn ratspeak_ipc::transport::FrameReader::next(&mut self) -> core::result::Result<core::option::Option<ratspeak_ipc::Frame>, ratspeak_ipc::transport::TransportError>
+pub struct ratspeak_ipc::transport::Listener
+impl ratspeak_ipc::transport::Listener
+pub async fn ratspeak_ipc::transport::Listener::accept(&mut self) -> core::io::error::Result<ratspeak_ipc::transport::Connection>
+pub async fn ratspeak_ipc::transport::Listener::bind(&ratspeak_ipc::endpoint::Endpoint) -> core::io::error::Result<Self>
+impl core::ops::drop::Drop for ratspeak_ipc::transport::Listener
+pub fn ratspeak_ipc::transport::Listener::drop(&mut self)
+pub fn ratspeak_ipc::transport::adopt(std::os::unix::net::stream::UnixStream) -> core::io::error::Result<ratspeak_ipc::transport::Connection>
+pub async fn ratspeak_ipc::transport::connect(&ratspeak_ipc::endpoint::Endpoint) -> core::io::error::Result<ratspeak_ipc::transport::Connection>
+pub fn ratspeak_ipc::transport::set_handoff_connector(ratspeak_ipc::transport::HandoffConnector) -> bool
+pub async fn ratspeak_ipc::transport::write_frame(&mut ratspeak_ipc::transport::Writer, &ratspeak_ipc::Frame, usize) -> core::result::Result<(), ratspeak_ipc::transport::TransportError>
+pub type ratspeak_ipc::transport::HandoffConnector = alloc::boxed::Box<(dyn core::ops::function::Fn() -> core::io::error::Result<std::os::fd::owned::OwnedFd> + core::marker::Send + core::marker::Sync)>
+pub type ratspeak_ipc::transport::Reader = core::pin::Pin<alloc::boxed::Box<(dyn tokio::io::async_read::AsyncRead + core::marker::Send)>>
+pub type ratspeak_ipc::transport::Writer = core::pin::Pin<alloc::boxed::Box<(dyn tokio::io::async_write::AsyncWrite + core::marker::Send)>>
+pub enum ratspeak_ipc::ClientKind
+pub ratspeak_ipc::ClientKind::Browser
+pub ratspeak_ipc::ClientKind::Cli
+pub ratspeak_ipc::ClientKind::Messenger
+pub ratspeak_ipc::ClientKind::NetworkApp
+pub ratspeak_ipc::ClientKind::ThirdParty
+pub enum ratspeak_ipc::ClientMessage
+pub ratspeak_ipc::ClientMessage::Call
+pub ratspeak_ipc::ClientMessage::Call::id: u64
+pub ratspeak_ipc::ClientMessage::Call::igen: core::option::Option<u64>
+pub ratspeak_ipc::ClientMessage::Call::name: alloc::string::String
+pub ratspeak_ipc::ClientMessage::Call::payload: serde_json::value::Value
+pub ratspeak_ipc::ClientMessage::FileResolve
+pub ratspeak_ipc::ClientMessage::FileResolve::id: u64
+pub ratspeak_ipc::ClientMessage::FileResolve::token: alloc::string::String
+pub ratspeak_ipc::ClientMessage::Hello
+pub ratspeak_ipc::ClientMessage::Hello::api: core::option::Option<ratspeak_api::ApiRange>
+pub ratspeak_ipc::ClientMessage::Hello::app_version: alloc::string::String
+pub ratspeak_ipc::ClientMessage::Hello::capabilities: alloc::vec::Vec<alloc::string::String>
+pub ratspeak_ipc::ClientMessage::Hello::client: ratspeak_ipc::ClientKind
+pub ratspeak_ipc::ClientMessage::Hello::protocol: ratspeak_ipc::ProtocolVersion
+pub ratspeak_ipc::ClientMessage::Hello::token: core::option::Option<ratspeak_api::Secret>
+pub ratspeak_ipc::ClientMessage::SetVisibility
+pub ratspeak_ipc::ClientMessage::SetVisibility::visible: bool
+pub ratspeak_ipc::ClientMessage::Shutdown
+pub ratspeak_ipc::ClientMessage::Shutdown::reason: alloc::string::String
+pub ratspeak_ipc::ClientMessage::Subscribe
+pub ratspeak_ipc::ClientMessage::Subscribe::after: core::option::Option<ratspeak_ipc::Cursor>
+impl ratspeak_ipc::ClientMessage
+pub fn ratspeak_ipc::ClientMessage::scrub(&mut self)
+pub enum ratspeak_ipc::Endpoint
+pub ratspeak_ipc::Endpoint::Handoff
+pub ratspeak_ipc::Endpoint::Pipe(alloc::string::String)
+pub ratspeak_ipc::Endpoint::Socket(std::path::PathBuf)
+impl ratspeak_ipc::endpoint::Endpoint
+pub fn ratspeak_ipc::endpoint::Endpoint::for_data_root(&std::path::Path) -> Self
+pub fn ratspeak_ipc::endpoint::Endpoint::host_running(&self, &std::path::Path) -> core::io::error::Result<bool>
+pub fn ratspeak_ipc::endpoint::Endpoint::usable(&self) -> core::io::error::Result<()>
+pub enum ratspeak_ipc::EventClass
+pub ratspeak_ipc::EventClass::Change
+pub ratspeak_ipc::EventClass::Snapshot
+pub enum ratspeak_ipc::Frame
+pub ratspeak_ipc::Frame::Binary
+pub ratspeak_ipc::Frame::Binary::data: alloc::vec::Vec<u8>
+pub ratspeak_ipc::Frame::Binary::id: u64
+pub ratspeak_ipc::Frame::Message(zeroize::Zeroizing<alloc::vec::Vec<u8>>)
+pub ratspeak_ipc::Frame::Stream
+pub ratspeak_ipc::Frame::Stream::data: alloc::vec::Vec<u8>
+pub ratspeak_ipc::Frame::Stream::stream: u32
+impl ratspeak_ipc::Frame
+pub fn ratspeak_ipc::Frame::encode(&self, usize) -> core::result::Result<zeroize::Zeroizing<alloc::vec::Vec<u8>>, ratspeak_ipc::FrameError>
+pub fn ratspeak_ipc::Frame::message<T: serde_core::ser::Serialize>(&T) -> core::result::Result<Self, ratspeak_ipc::FrameError>
+pub fn ratspeak_ipc::Frame::parse<T: serde_core::de::DeserializeOwned>(&self) -> core::result::Result<T, ratspeak_ipc::FrameError>
+pub fn ratspeak_ipc::Frame::wire_len(&self) -> usize
+pub enum ratspeak_ipc::FrameError
+pub ratspeak_ipc::FrameError::Json(alloc::string::String)
+pub ratspeak_ipc::FrameError::Malformed
+pub ratspeak_ipc::FrameError::TooLarge(usize)
+pub ratspeak_ipc::FrameError::UnknownKind(u8)
+pub enum ratspeak_ipc::HostMessage
+pub ratspeak_ipc::HostMessage::Event(ratspeak_ipc::EventEnvelope)
+pub ratspeak_ipc::HostMessage::Rejected
+pub ratspeak_ipc::HostMessage::Rejected::error: ratspeak_ipc::ErrorBody
+pub ratspeak_ipc::HostMessage::Reply
+pub ratspeak_ipc::HostMessage::Reply::error: core::option::Option<ratspeak_ipc::ErrorBody>
+pub ratspeak_ipc::HostMessage::Reply::id: u64
+pub ratspeak_ipc::HostMessage::Reply::igen: core::option::Option<u64>
+pub ratspeak_ipc::HostMessage::Reply::result: core::option::Option<serde_json::value::Value>
+pub ratspeak_ipc::HostMessage::Resync
+pub ratspeak_ipc::HostMessage::Resync::epoch: alloc::string::String
+pub ratspeak_ipc::HostMessage::Resync::igen: u64
+pub ratspeak_ipc::HostMessage::Resync::reason: ratspeak_ipc::ResyncReason
+pub ratspeak_ipc::HostMessage::Welcome
+pub ratspeak_ipc::HostMessage::Welcome::api: core::option::Option<ratspeak_api::ApiVersion>
+pub ratspeak_ipc::HostMessage::Welcome::epoch: alloc::string::String
+pub ratspeak_ipc::HostMessage::Welcome::host_version: alloc::string::String
+pub ratspeak_ipc::HostMessage::Welcome::identity: ratspeak_ipc::IdentityState
+pub ratspeak_ipc::HostMessage::Welcome::igen: u64
+pub ratspeak_ipc::HostMessage::Welcome::protocol: ratspeak_ipc::ProtocolVersion
+pub ratspeak_ipc::HostMessage::Welcome::rgen: u64
+impl ratspeak_ipc::HostMessage
+pub fn ratspeak_ipc::HostMessage::err(u64, ratspeak_ipc::ErrorBody) -> Self
+pub fn ratspeak_ipc::HostMessage::in_session(self, u64) -> Self
+pub fn ratspeak_ipc::HostMessage::ok(u64, serde_json::value::Value) -> Self
+pub fn ratspeak_ipc::HostMessage::scrub(&mut self)
+pub enum ratspeak_ipc::ResyncReason
+pub ratspeak_ipc::ResyncReason::EpochChanged
+pub ratspeak_ipc::ResyncReason::Gap
+pub ratspeak_ipc::ResyncReason::IdentityChanged
+pub enum ratspeak_ipc::Update
+pub ratspeak_ipc::Update::App
+pub ratspeak_ipc::Update::Both
+pub ratspeak_ipc::Update::Network
+pub struct ratspeak_ipc::Cursor
+pub ratspeak_ipc::Cursor::epoch: alloc::string::String
+pub ratspeak_ipc::Cursor::igen: u64
+pub ratspeak_ipc::Cursor::seq: u64
+pub struct ratspeak_ipc::EndpointTooLong
+impl core::error::Error for ratspeak_ipc::endpoint::EndpointTooLong
+impl core::fmt::Display for ratspeak_ipc::endpoint::EndpointTooLong
+pub fn ratspeak_ipc::endpoint::EndpointTooLong::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+pub struct ratspeak_ipc::ErrorBody
+pub ratspeak_ipc::ErrorBody::code: alloc::string::String
+pub ratspeak_ipc::ErrorBody::message: alloc::string::String
+pub ratspeak_ipc::ErrorBody::tries_left: core::option::Option<u8>
+pub ratspeak_ipc::ErrorBody::update: core::option::Option<ratspeak_ipc::Update>
+impl ratspeak_ipc::ErrorBody
+pub fn ratspeak_ipc::ErrorBody::new(impl core::convert::Into<alloc::string::String>, impl core::convert::Into<alloc::string::String>) -> Self
+pub fn ratspeak_ipc::ErrorBody::with_tries_left(self, core::option::Option<u8>) -> Self
+pub fn ratspeak_ipc::ErrorBody::with_update(self, ratspeak_ipc::Update) -> Self
+pub struct ratspeak_ipc::EventEnvelope
+pub ratspeak_ipc::EventEnvelope::epoch: alloc::string::String
+pub ratspeak_ipc::EventEnvelope::igen: u64
+pub ratspeak_ipc::EventEnvelope::name: alloc::string::String
+pub ratspeak_ipc::EventEnvelope::payload: serde_json::value::Value
+pub ratspeak_ipc::EventEnvelope::rgen: u64
+pub ratspeak_ipc::EventEnvelope::seq: u64
+pub struct ratspeak_ipc::FrameDecoder
+impl ratspeak_ipc::FrameDecoder
+pub fn ratspeak_ipc::FrameDecoder::is_empty(&self) -> bool
+pub fn ratspeak_ipc::FrameDecoder::new(usize) -> Self
+pub fn ratspeak_ipc::FrameDecoder::next_frame(&mut self) -> core::result::Result<core::option::Option<ratspeak_ipc::Frame>, ratspeak_ipc::FrameError>
+pub fn ratspeak_ipc::FrameDecoder::push(&mut self, &[u8])
+pub struct ratspeak_ipc::IdentityState
+pub ratspeak_ipc::IdentityState::active: core::option::Option<alloc::string::String>
+pub ratspeak_ipc::IdentityState::locked: bool
+pub struct ratspeak_ipc::ProtocolVersion
+pub ratspeak_ipc::ProtocolVersion::major: u16
+pub ratspeak_ipc::ProtocolVersion::minor: u16
+impl ratspeak_ipc::ProtocolVersion
+pub fn ratspeak_ipc::ProtocolVersion::has_streams(self) -> bool
+pub struct ratspeak_ipc::ReplayRing
+impl ratspeak_ipc::ReplayRing
+pub fn ratspeak_ipc::ReplayRing::cursor(&self) -> ratspeak_ipc::Cursor
+pub fn ratspeak_ipc::ReplayRing::epoch(&self) -> &str
+pub fn ratspeak_ipc::ReplayRing::igen(&self) -> u64
+pub fn ratspeak_ipc::ReplayRing::new(impl core::convert::Into<alloc::string::String>, u64, u64, usize) -> Self
+pub fn ratspeak_ipc::ReplayRing::push(&mut self, ratspeak_ipc::EventClass, u64, impl core::convert::Into<alloc::string::String>, serde_json::value::Value) -> core::option::Option<ratspeak_ipc::EventEnvelope>
+pub fn ratspeak_ipc::ReplayRing::rgen(&self) -> u64
+pub fn ratspeak_ipc::ReplayRing::set_limits(&mut self, usize, usize)
+pub fn ratspeak_ipc::ReplayRing::set_rgen(&mut self, u64)
+pub fn ratspeak_ipc::ReplayRing::since(&self, &ratspeak_ipc::Cursor) -> core::result::Result<alloc::vec::Vec<ratspeak_ipc::EventEnvelope>, ratspeak_ipc::ResyncReason>
+pub fn ratspeak_ipc::ReplayRing::switch_identity(&mut self, u64, u64)
+pub fn ratspeak_ipc::ReplayRing::with_byte_budget(self, usize) -> Self
+pub const ratspeak_ipc::ALERTS_ONLY: &str
+pub const ratspeak_ipc::CORE_IDENTIFIER: &str
+pub const ratspeak_ipc::DATA_IDENTIFIER: &str
+pub const ratspeak_ipc::MAX_FRAME_LEN: usize
+pub const ratspeak_ipc::OWNER_LOCK_FILE: &str
+pub const ratspeak_ipc::PROTOCOL: ratspeak_ipc::ProtocolVersion
+pub fn ratspeak_ipc::check_api(core::option::Option<ratspeak_api::ApiVersion>, &str, core::option::Option<ratspeak_api::ApiRange>) -> core::result::Result<(), ratspeak_ipc::ErrorBody>
+pub fn ratspeak_ipc::core_app_dir() -> core::option::Option<std::path::PathBuf>
+pub fn ratspeak_ipc::default_data_root() -> core::io::error::Result<std::path::PathBuf>
+pub fn ratspeak_ipc::host_running(&std::path::Path) -> core::io::error::Result<bool>
+pub fn ratspeak_ipc::negotiate(ratspeak_ipc::ProtocolVersion, ratspeak_ipc::ProtocolVersion) -> core::result::Result<ratspeak_ipc::ProtocolVersion, ratspeak_ipc::ErrorBody>
+pub fn ratspeak_ipc::scrub(&mut serde_json::value::Value)

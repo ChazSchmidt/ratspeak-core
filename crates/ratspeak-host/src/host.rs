@@ -1,0 +1,651 @@
+//! Host lifecycle: storage under the profile owner lock, the runtime, then the
+//! IPC endpoint. One host per profile; a second start fails with `ResourceBusy`.
+
+use std::collections::HashSet;
+use std::io;
+use std::path::{Path, PathBuf};
+use std::sync::{Arc, Mutex, OnceLock};
+use std::time::Duration;
+
+#[cfg(unix)]
+use ratspeak_ipc::ClientKind;
+use ratspeak_ipc::Endpoint;
+use ratspeak_ipc::transport::Listener;
+
+use crate::events::EventBus;
+use crate::limits::HostLimits;
+pub use crate::server::ClientTrust;
+use crate::server::{self, Server};
+use crate::state::AppState;
+
+pub type HostError = Box<dyn std::error::Error + Send + Sync>;
+
+pub struct Host {
+    pub state: Arc<AppState>,
+    pub server: Arc<Server>,
+    endpoint: Endpoint,
+    serving: Option<tokio::task::JoinHandle<()>>,
+    #[cfg(feature = "web-gateway")]
+    gateway: Option<crate::web_gateway::GatewayTask>,
+    root: PathBuf,
+    limits: HostLimits,
+}
+
+/// How a host serves its apps.
+#[derive(Clone, Default)]
+pub struct HostOptions {
+    /// Where apps connect. `None` opens no listener and leaves no socket
+    /// file: apps reach the host only through connections handed to
+    /// [`Host::adopt`].
+    pub endpoint: Option<Endpoint>,
+    /// What Ratspeak Core and the CLI prove when they connect.
+    pub trust: ClientTrust,
+    /// Where alerts apps registered for are shown; `None` shows none.
+    pub alert_sink: Option<Arc<dyn crate::client_alerts::AlertSink>>,
+    /// What the host may run where it runs; the platform's unless set.
+    pub profile: crate::profile::Profile,
+    /// Take a profile standalone Ratspeak staged here, whole, when this
+    /// profile has no identity (iOS: [`crate::profile_move`]).
+    pub adopt_handover: bool,
+    /// Adopt a Ratspeak 1.x profile once ([`crate::db::adoption`]). Only
+    /// Ratspeak Core's own hosts set it, and a terminal app's after the person
+    /// agreed; without it such a profile is refused untouched
+    /// ([`is_legacy_profile`]).
+    pub adopt_legacy: bool,
+    /// Open only a profile whose stored schema is exactly this build's, and
+    /// leave any other untouched ([`SchemaMismatch`]): the offline host.
+    pub exact_schema: bool,
+}
+
+/// A profile whose schema is not exactly this build's, refused untouched
+/// under [`HostOptions::exact_schema`]; `None` without a database.
+#[derive(Debug)]
+pub struct SchemaMismatch {
+    pub found: Option<i64>,
+}
+
+impl std::fmt::Display for SchemaMismatch {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self.found {
+            Some(found) => write!(
+                formatter,
+                "the profile's schema {found} is not this build's {}",
+                crate::db::adoption::CURRENT_SCHEMA
+            ),
+            None => formatter.write_str("the profile has no database"),
+        }
+    }
+}
+
+impl std::error::Error for SchemaMismatch {}
+
+/// True when `error` is [`SchemaMismatch`].
+pub fn is_schema_mismatch(error: &HostError) -> bool {
+    error.is::<SchemaMismatch>()
+}
+
+impl HostOptions {
+    /// Listening at `endpoint`.
+    pub fn at(endpoint: Endpoint) -> Self {
+        Self {
+            endpoint: Some(endpoint),
+            ..Self::default()
+        }
+    }
+}
+
+/// Profiles hosted by this process. The owner lock is re-entrant within a
+/// process (Android may rerun startup), so it cannot stop a second host here.
+fn hosted() -> &'static Mutex<HashSet<PathBuf>> {
+    static HOSTED: OnceLock<Mutex<HashSet<PathBuf>>> = OnceLock::new();
+    HOSTED.get_or_init(Mutex::default)
+}
+
+fn claim(root: &Path) -> io::Result<PathBuf> {
+    let root = std::path::absolute(root)?;
+    let mut hosted = hosted().lock().unwrap_or_else(|error| error.into_inner());
+    if !hosted.insert(root.clone()) {
+        return Err(io::Error::new(
+            io::ErrorKind::ResourceBusy,
+            "this process already hosts the profile",
+        ));
+    }
+    Ok(root)
+}
+
+/// The profile directory, created if needed and closed to other users.
+fn private_root(root: &Path) -> io::Result<()> {
+    std::fs::create_dir_all(root)?;
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        std::fs::set_permissions(root, std::fs::Permissions::from_mode(0o700))?;
+    }
+    Ok(())
+}
+
+fn release(root: &Path) {
+    hosted()
+        .lock()
+        .unwrap_or_else(|error| error.into_inner())
+        .remove(root);
+}
+
+/// Browser access's certificates, at the top of the data root.
+pub(crate) const BROWSER_ACCESS_DIR: &str = "browser-access";
+
+/// Every entry a host may keep at the top of its data root: what moving a
+/// profile to another data root moves. The owner lock, its records
+/// ([`ratspeak_ipc::owner`]) and the socket stay.
+pub const PROFILE_ENTRIES: [&str; 4] = {
+    let [app, ready, witness] = ratspeak_runtime::lxmf::STORAGE_ROOT_ENTRIES;
+    [app, ready, witness, BROWSER_ACCESS_DIR]
+};
+
+/// The [`PROFILE_ENTRIES`] present under `data_root`.
+pub fn profile_entries(data_root: &Path) -> io::Result<Vec<&'static str>> {
+    let mut present = Vec::new();
+    for name in PROFILE_ENTRIES {
+        match std::fs::symlink_metadata(data_root.join(name)) {
+            Ok(_) => present.push(name),
+            Err(error) if error.kind() == io::ErrorKind::NotFound => {}
+            Err(error) => return Err(error),
+        }
+    }
+    Ok(present)
+}
+
+/// True when `error` means another host already owns the profile.
+pub fn is_profile_busy(error: &HostError) -> bool {
+    error
+        .downcast_ref::<io::Error>()
+        .is_some_and(|error| error.kind() == io::ErrorKind::ResourceBusy)
+}
+
+/// True when no local socket path for the profile fits the system's limit.
+pub fn is_endpoint_too_long(error: &HostError) -> bool {
+    error
+        .downcast_ref::<io::Error>()
+        .and_then(io::Error::get_ref)
+        .is_some_and(|inner| inner.is::<ratspeak_ipc::EndpointTooLong>())
+}
+
+/// True when `error` means the profile is Ratspeak 1.x data, which this host
+/// was not asked to adopt.
+pub fn is_legacy_profile(error: &HostError) -> bool {
+    legacy_schema(error).is_some()
+}
+
+fn legacy_schema(error: &HostError) -> Option<i64> {
+    use crate::db::LegacySchema;
+    error
+        .downcast_ref::<LegacySchema>()
+        .or_else(|| {
+            error
+                .downcast_ref::<io::Error>()
+                .and_then(io::Error::get_ref)
+                .and_then(|inner| inner.downcast_ref::<LegacySchema>())
+        })
+        .map(|legacy| legacy.found)
+}
+
+/// The adoption that failed, when `error` is one; the 1.x data is unchanged.
+pub fn adoption_failure(error: &HostError) -> Option<&crate::db::adoption::AdoptionError> {
+    error.downcast_ref()
+}
+
+/// What a launcher shows for a host that could not open the profile, when
+/// it is one of the profile's own reasons.
+pub fn failure_record(error: &HostError) -> Option<ratspeak_ipc::owner::FailureRecord> {
+    use ratspeak_ipc::owner::FailureRecord;
+    let record = |reason: &str| FailureRecord {
+        reason: reason.into(),
+        schema: None,
+        short_by: None,
+        detail: None,
+    };
+    if let Some(found) = legacy_schema(error) {
+        return Some(FailureRecord {
+            schema: Some(found),
+            ..record("legacy_profile")
+        });
+    }
+    if let Some(failure) = adoption_failure(error) {
+        return Some(FailureRecord {
+            short_by: failure.short_by(),
+            detail: Some(failure.to_string()),
+            ..record(failure.reason())
+        });
+    }
+    let newer = error.downcast_ref::<crate::db::NewerSchema>().or_else(|| {
+        error
+            .downcast_ref::<io::Error>()
+            .and_then(io::Error::get_ref)
+            .and_then(|inner| inner.downcast_ref::<crate::db::NewerSchema>())
+    });
+    newer.map(|newer| FailureRecord {
+        schema: Some(newer.found),
+        ..record("newer_schema")
+    })
+}
+
+/// The owner record of a host that holds `root`: written right after the lock,
+/// rewritten as it moves on, removed when it stops.
+struct OwnerNote {
+    root: PathBuf,
+    record: ratspeak_ipc::owner::OwnerRecord,
+}
+
+impl OwnerNote {
+    fn new(root: &Path, version: &str) -> Self {
+        let app = std::env::current_exe()
+            .ok()
+            .and_then(|exe| {
+                exe.file_stem()
+                    .map(|stem| stem.to_string_lossy().into_owned())
+            })
+            .unwrap_or_else(|| "ratspeak-host".into());
+        let note = Self {
+            root: root.to_path_buf(),
+            record: ratspeak_ipc::owner::OwnerRecord {
+                app,
+                version: version.into(),
+                pid: std::process::id(),
+                phase: ratspeak_ipc::owner::Phase::Starting,
+                stage: None,
+                bytes: None,
+            },
+        };
+        note.write();
+        note
+    }
+
+    fn write(&self) {
+        if let Err(error) = ratspeak_ipc::owner::write_owner(&self.root, &self.record) {
+            tracing::warn!(
+                reason = "owner_record_not_written",
+                kind = ?error.kind(),
+                "could not write the owner record"
+            );
+        }
+    }
+
+    fn phase(
+        &mut self,
+        phase: ratspeak_ipc::owner::Phase,
+        stage: Option<&str>,
+        bytes: Option<u64>,
+    ) {
+        self.record.phase = phase;
+        self.record.stage = stage.map(str::to_owned);
+        self.record.bytes = bytes;
+        self.write();
+    }
+}
+
+/// Adopt a 1.x profile when allowed, else refuse it; nothing to do otherwise.
+/// Runs under the owner lock, before storage init touches anything.
+async fn adopt_if_legacy(
+    root: &Path,
+    allowed: bool,
+    note: &mut OwnerNote,
+) -> Result<(), HostError> {
+    let probe = root.to_path_buf();
+    let found = tokio::task::spawn_blocking(move || crate::db::adoption::legacy_schema(&probe))
+        .await
+        .map_err(|_| io::Error::other("the profile check panicked"))??;
+    let Some(found) = found else {
+        return Ok(());
+    };
+    if !allowed {
+        return Err(Box::new(crate::db::LegacySchema { found }));
+    }
+    note.phase(ratspeak_ipc::owner::Phase::Adopting, Some("copy"), None);
+    let (stages, mut heard) = tokio::sync::mpsc::unbounded_channel();
+    let adopting = root.to_path_buf();
+    let work = tokio::task::spawn_blocking(move || {
+        crate::db::adoption::adopt(&adopting, &mut |stage| {
+            let _ = stages.send(stage);
+        })
+    });
+    while let Some(stage) = heard.recv().await {
+        let bytes = match stage {
+            crate::db::adoption::Stage::Copy { bytes } => Some(bytes),
+            _ => note.record.bytes,
+        };
+        note.phase(
+            ratspeak_ipc::owner::Phase::Adopting,
+            Some(stage.name()),
+            bytes,
+        );
+    }
+    work.await
+        .map_err(|_| io::Error::other("the adoption task panicked"))??;
+    Ok(())
+}
+
+/// True when `error` means the profile's database was written by a newer
+/// Ratspeak Core, which this build refuses before writing anything.
+pub fn is_newer_schema(error: &HostError) -> bool {
+    use crate::db::NewerSchema;
+    error.is::<NewerSchema>()
+        || error
+            .downcast_ref::<io::Error>()
+            .and_then(io::Error::get_ref)
+            .is_some_and(|inner| inner.is::<NewerSchema>())
+}
+
+impl Host {
+    /// [`Self::start_with`] the desktop's limits.
+    pub async fn start(
+        data_root: PathBuf,
+        host_version: impl Into<String>,
+    ) -> Result<Self, HostError> {
+        Self::start_with(data_root, host_version, HostLimits::desktop()).await
+    }
+
+    /// Serve `data_root` within `limits`, on a runtime built from them
+    /// ([`HostLimits::runtime`]).
+    pub async fn start_with(
+        data_root: PathBuf,
+        host_version: impl Into<String>,
+        limits: HostLimits,
+    ) -> Result<Self, HostError> {
+        let endpoint = Endpoint::for_data_root(&data_root);
+        Self::start_with_options(data_root, host_version, limits, HostOptions::at(endpoint)).await
+    }
+
+    /// As [`Self::start_with`], listening at `endpoint` instead of the data
+    /// root's own: iOS apps reach a short socket in the App Group container.
+    pub async fn start_at(
+        data_root: PathBuf,
+        endpoint: Endpoint,
+        host_version: impl Into<String>,
+        limits: HostLimits,
+    ) -> Result<Self, HostError> {
+        Self::start_with_options(data_root, host_version, limits, HostOptions::at(endpoint)).await
+    }
+
+    /// Serve `data_root` within `limits` as `options` say.
+    pub async fn start_with_options(
+        data_root: PathBuf,
+        host_version: impl Into<String>,
+        limits: HostLimits,
+        options: HostOptions,
+    ) -> Result<Self, HostError> {
+        // Without a listener, apps arrive only as handed-over connections.
+        #[cfg(unix)]
+        let endpoint = options.endpoint.clone().unwrap_or(Endpoint::Handoff);
+        #[cfg(not(unix))]
+        let endpoint = options.endpoint.clone().ok_or_else(|| {
+            io::Error::new(
+                io::ErrorKind::Unsupported,
+                "a host without a listener needs handed-over connections",
+            )
+        })?;
+        let root = claim(&data_root)?;
+        match Self::launch(data_root, options, host_version.into(), &limits).await {
+            Ok((state, server, serving)) => {
+                #[cfg(feature = "web-gateway")]
+                let gateway = ratspeak_runtime::browser_access::OFFERED.then(|| {
+                    crate::web_gateway::GatewayTask::spawn(
+                        state.clone(),
+                        server.event_bus(),
+                        server.clone(),
+                    )
+                });
+                Ok(Self {
+                    state,
+                    server,
+                    endpoint,
+                    serving,
+                    #[cfg(feature = "web-gateway")]
+                    gateway,
+                    root,
+                    limits,
+                })
+            }
+            Err(error) => {
+                release(&root);
+                Err(error)
+            }
+        }
+    }
+
+    async fn launch(
+        data_root: PathBuf,
+        options: HostOptions,
+        host_version: String,
+        limits: &HostLimits,
+    ) -> Result<
+        (
+            Arc<AppState>,
+            Arc<Server>,
+            Option<tokio::task::JoinHandle<()>>,
+        ),
+        HostError,
+    > {
+        private_root(&data_root)?;
+        // Refused before storage is touched: no app could ever reach this host.
+        if let Some(endpoint) = &options.endpoint {
+            endpoint.usable()?;
+        }
+        // Storage init takes the same lock again; the record says it is this host's.
+        ratspeak_runtime::owner_lock::acquire_owner_lock(&data_root)?;
+        let _ = ratspeak_ipc::owner::remove_failure(&data_root);
+        let mut note = OwnerNote::new(&data_root, &host_version);
+        match Self::open(&data_root, &options, host_version, limits, &mut note).await {
+            Ok(opened) => {
+                let phase = if options.profile.is_offline() {
+                    ratspeak_ipc::owner::Phase::Offline
+                } else {
+                    ratspeak_ipc::owner::Phase::Serving
+                };
+                note.phase(phase, None, None);
+                Ok(opened)
+            }
+            Err(error) => {
+                if let Some(record) = failure_record(&error)
+                    && let Err(write) = ratspeak_ipc::owner::write_failure(&data_root, &record)
+                {
+                    tracing::warn!(%write, "could not record why the host stopped");
+                }
+                let _ = ratspeak_ipc::owner::remove_owner(&data_root);
+                Err(error)
+            }
+        }
+    }
+
+    async fn open(
+        data_root: &Path,
+        options: &HostOptions,
+        host_version: String,
+        limits: &HostLimits,
+        note: &mut OwnerNote,
+    ) -> Result<
+        (
+            Arc<AppState>,
+            Arc<Server>,
+            Option<tokio::task::JoinHandle<()>>,
+        ),
+        HostError,
+    > {
+        let data_root = data_root.to_path_buf();
+        let offline = options.profile.is_offline();
+        if options.exact_schema {
+            let probe = data_root.clone();
+            let found = tokio::task::spawn_blocking(move || {
+                crate::db::adoption::stored_schema(&probe).ok().flatten()
+            })
+            .await
+            .map_err(|_| io::Error::other("the profile check panicked"))?;
+            if found != Some(crate::db::adoption::CURRENT_SCHEMA) {
+                return Err(Box::new(SchemaMismatch { found }));
+            }
+        }
+        if offline {
+            note.phase(ratspeak_ipc::owner::Phase::Offline, None, None);
+        }
+        if options.adopt_handover && !offline {
+            let root = data_root.clone();
+            let adopted =
+                tokio::task::spawn_blocking(move || crate::profile_move::adopt(&root)).await??;
+            if adopted {
+                tracing::info!("took the profile Ratspeak handed over");
+            }
+        }
+        // A profile handed over whole is adopted like one found in place.
+        adopt_if_legacy(&data_root, options.adopt_legacy && !offline, note).await?;
+        let bus = EventBus::with_limits(uuid::Uuid::new_v4().simple().to_string(), limits);
+        let state =
+            crate::init_core_as(data_root.clone(), bus.clone(), limits, options.profile).await?;
+        let settling = data_root.clone();
+        match tokio::task::spawn_blocking(move || {
+            if offline {
+                Ok(None)
+            } else {
+                crate::db::adoption::settle(&settling)
+            }
+        })
+        .await
+        {
+            Ok(Ok(_)) => {}
+            Ok(Err(_)) => tracing::warn!(
+                reason = "adoption_not_settled",
+                "could not settle the adoption's copy"
+            ),
+            Err(_) => tracing::warn!("the adoption settle task panicked"),
+        }
+        bus.attach(&state);
+        // Bound only after storage init took the owner lock, so a leftover
+        // socket from a dead host is safe to replace.
+        let listener = match &options.endpoint {
+            Some(endpoint) => Some(Listener::bind(endpoint).await?),
+            None => None,
+        };
+        let server = Server::with_options(Arc::clone(&state), bus, host_version, limits, options);
+        let serving =
+            listener.map(|listener| tokio::spawn(server::serve(Arc::clone(&server), listener)));
+        Ok((state, server, serving))
+    }
+
+    /// Where apps connect: its socket or pipe, or [`Endpoint::Handoff`] for a
+    /// host started without a listener.
+    pub fn endpoint(&self) -> &Endpoint {
+        &self.endpoint
+    }
+
+    pub fn limits(&self) -> &HostLimits {
+        &self.limits
+    }
+
+    /// The token Ratspeak Core and the CLI connect with, made for this run
+    /// when started with [`ClientTrust::AppToken`].
+    pub fn app_token(&self) -> Option<&ratspeak_api::Secret> {
+        self.server.app_token()
+    }
+
+    /// [`Server::client_alert_action`]: what Ratspeak Core's tunnel runs
+    /// for an alert's action.
+    pub async fn client_alert_action(
+        &self,
+        alert_id: &str,
+        decline: bool,
+        seen: bool,
+    ) -> Result<ratspeak_api::system::ClientAlertOutcome, ratspeak_ipc::ErrorBody> {
+        self.server
+            .client_alert_action(alert_id, decline, seen)
+            .await
+    }
+
+    /// [`Server::memory_pressure`].
+    pub fn memory_pressure(&self, pressure: crate::memory::MemoryPressure) {
+        self.server.memory_pressure(pressure);
+    }
+
+    /// [`Server::adopt`]: serve a handed-over connection for `allowed` only.
+    #[cfg(unix)]
+    pub fn adopt(
+        &self,
+        stream: std::os::unix::net::UnixStream,
+        allowed: ClientKind,
+    ) -> io::Result<()> {
+        self.server.adopt(stream, allowed)
+    }
+
+    /// Close the endpoint, then stop the runtime in the order the app shell
+    /// used at exit.
+    pub async fn stop(self) {
+        self.server.request_shutdown();
+        #[cfg(feature = "web-gateway")]
+        if let Some(gateway) = self.gateway {
+            gateway.join().await;
+        }
+        if let Some(serving) = self.serving {
+            let _ = serving.await;
+        }
+        let state = self.state;
+        // The offline host ran no runtime: stopping is the pool and the lock.
+        if state.profile().is_offline() {
+            let _ = ratspeak_ipc::owner::remove_owner(&self.root);
+            release(&self.root);
+            return;
+        }
+        let shutdown = async {
+            let _identity_lifecycle = state.identity_switch_lock.lock().await;
+            crate::shutdown_rns_lxmf(&state).await?;
+            let _activity_control = state.activity_control_lock.lock().await;
+            state.activity.shutdown().await
+        };
+        match tokio::time::timeout(Duration::from_secs(5), shutdown).await {
+            Ok(Ok(())) => {}
+            Ok(Err(_)) => tracing::error!(
+                reason = "lifecycle_failed",
+                "host shutdown lifecycle boundary failed"
+            ),
+            Err(_) => tracing::error!(reason = "lifecycle_timeout", "host shutdown timed out"),
+        }
+        let _ = ratspeak_ipc::owner::remove_owner(&self.root);
+        // Release the WinRT GattServiceProvider so Windows leaves no stale
+        // BLE advertisement behind.
+        #[cfg(not(any(target_os = "android", target_os = "ios")))]
+        let _ =
+            tokio::time::timeout(Duration::from_secs(2), crate::shutdown_ble_peer_for_exit()).await;
+        release(&self.root);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    // A database a newer build wrote is told apart from other failures,
+    // whether storage init or the schema step refuses it.
+    #[tokio::test]
+    async fn a_newer_database_is_told_apart_from_other_failures() {
+        let root = tempfile::tempdir().unwrap();
+        ratspeak_runtime::lxmf::initialize_storage_namespace(root.path()).unwrap();
+        let pool = crate::db::init_pool(root.path()).unwrap();
+        crate::db::init_schema(&pool).unwrap();
+        pool.get()
+            .unwrap()
+            .execute("UPDATE schema_version SET version = version + 1", [])
+            .unwrap();
+        drop(pool);
+        let Err(error) =
+            crate::init_core(root.path().into(), Arc::new(ratspeak_common::NoopEmitter)).await
+        else {
+            panic!("a newer database was opened");
+        };
+        assert!(is_newer_schema(&error), "{error}");
+        assert!(!is_profile_busy(&error));
+
+        let schema: HostError = Box::new(crate::db::NewerSchema {
+            found: 2,
+            supported: 1,
+        });
+        assert!(is_newer_schema(&schema));
+        let other: HostError = Box::new(io::Error::other("disk full"));
+        assert!(!is_newer_schema(&other));
+    }
+}

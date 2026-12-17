@@ -1,0 +1,1326 @@
+/*
+ * Named appearance families. The resolved light/dark mode remains on
+ * data-theme so existing component selectors continue to work. Every block
+ * supplies the same complete palette contract; component CSS consumes semantic
+ * role tokens from 00-tokens.css instead of knowing a family name.
+ */
+
+:root[data-theme-family]:not([data-theme-family="ratspeak"]) {
+    --accent-a05: rgba(var(--accent-rgb), 0.05);
+    --accent-a12: rgba(var(--accent-rgb), 0.12);
+    --accent-a15: rgba(var(--accent-rgb), 0.15);
+    --accent-a18: rgba(var(--accent-rgb), 0.18);
+    --accent-a20: rgba(var(--accent-rgb), 0.20);
+    --accent-a25: rgba(var(--accent-rgb), 0.25);
+    --accent-a40: rgba(var(--accent-rgb), 0.40);
+    --accent-a45: rgba(var(--accent-rgb), 0.45);
+
+    --accent-bg: rgba(var(--accent-rgb), 0.09);
+    --accent-bg-strong: rgba(var(--accent-rgb), 0.15);
+    --accent-border: rgba(var(--accent-rgb), 0.32);
+
+    --status-online-bg: rgba(var(--status-online-rgb), 0.10);
+    --status-online-bg-strong: rgba(var(--status-online-rgb), 0.16);
+    --status-online-border: rgba(var(--status-online-rgb), 0.28);
+    --status-error-bg: rgba(var(--status-error-rgb), 0.10);
+    --status-error-border: rgba(var(--status-error-rgb), 0.28);
+    --status-info-bg: rgba(var(--status-info-rgb), 0.10);
+    --status-info-border: rgba(var(--status-info-rgb), 0.28);
+    --status-warning-bg: rgba(var(--status-warning-rgb), 0.11);
+    --status-warning-border: rgba(var(--status-warning-rgb), 0.30);
+    --status-purple-bg: rgba(var(--status-purple-rgb), 0.12);
+    --status-purple-border: rgba(var(--status-purple-rgb), 0.28);
+    --ble-bg: rgba(var(--ble-accent-rgb), 0.10);
+    --ble-bg-strong: rgba(var(--ble-accent-rgb), 0.16);
+    --ble-border: rgba(var(--ble-accent-rgb), 0.28);
+
+    --gradient-header: var(--bg-primary);
+    --surface-row-selected: var(--accent-bg-strong);
+    --button-shadow-hover: 0 4px 16px var(--accent-bg-strong);
+    --focus-ring: var(--theme-focus);
+    --focus-ring-bg: var(--accent-bg);
+    --text-link: var(--accent);
+    --text-link-hover: var(--accent-dim);
+    --input-bg: var(--bg-primary);
+    --input-border: var(--border-control);
+    --input-text: var(--text-primary);
+    --input-placeholder: var(--text-muted);
+}
+
+:root[data-theme-family]:not([data-theme-family="ratspeak"])[data-theme="light"] {
+    color-scheme: light;
+    --glass-bg: rgba(var(--theme-page-rgb), 0.88);
+    --glass-border: rgba(var(--theme-border-rgb), 0.82);
+    --surface-sunken: rgba(var(--theme-ink-rgb), 0.045);
+    --surface-overlay: rgba(12, 16, 22, 0.38);
+    --divider: rgba(var(--theme-border-rgb), 0.68);
+    --divider-strong: rgba(var(--theme-strong-border-rgb), 0.92);
+    --badge-neutral-bg: rgba(var(--theme-ink-rgb), 0.07);
+    --hover-subtle: rgba(var(--theme-ink-rgb), 0.045);
+    --hover-light: rgba(var(--theme-ink-rgb), 0.07);
+    --hover-medium: rgba(var(--theme-ink-rgb), 0.10);
+    --shadow-sm: 0 1px 2px rgba(25, 31, 42, 0.05), 0 5px 14px rgba(25, 31, 42, 0.045);
+    --shadow-md: 0 2px 4px rgba(25, 31, 42, 0.07), 0 14px 34px rgba(25, 31, 42, 0.09);
+    --shadow-xl: 0 8px 30px rgba(25, 31, 42, 0.12), 0 2px 9px rgba(25, 31, 42, 0.07);
+    --shadow-modal: 0 20px 62px rgba(25, 31, 42, 0.16), 0 4px 16px rgba(25, 31, 42, 0.09);
+    --shadow-hover: 0 8px 24px rgba(25, 31, 42, 0.13);
+    --shadow-panel: var(--shadow-sm);
+    --shadow-panel-hover: var(--shadow-sm);
+    --shadow-card: var(--shadow-sm);
+    --shadow-card-hover: var(--shadow-md);
+    --shadow-popover: var(--shadow-xl);
+    --glass-dark-bg: rgba(var(--theme-page-rgb), 0.90);
+    --glass-dark-bg-muted: rgba(var(--theme-page-rgb), 0.58);
+    --sheet-bg: rgba(var(--theme-page-rgb), 0.95);
+    --sheet-handle: rgba(var(--theme-ink-rgb), 0.20);
+    --sheet-divider: var(--divider);
+    --sheet-border: var(--border-card);
+    --sheet-shadow: 0 -4px 32px rgba(25, 31, 42, 0.10);
+}
+
+:root[data-theme-family]:not([data-theme-family="ratspeak"])[data-theme="dark"] {
+    color-scheme: dark;
+    --glass-bg: rgba(var(--theme-page-rgb), 0.82);
+    --glass-border: rgba(var(--theme-border-rgb), 0.76);
+    --surface-sunken: rgba(0, 0, 0, 0.22);
+    --surface-overlay: rgba(0, 0, 0, 0.67);
+    --divider: rgba(var(--theme-border-rgb), 0.80);
+    --divider-strong: rgba(var(--theme-strong-border-rgb), 0.92);
+    --badge-neutral-bg: rgba(var(--theme-ink-rgb), 0.085);
+    --hover-subtle: rgba(var(--theme-ink-rgb), 0.05);
+    --hover-light: rgba(var(--theme-ink-rgb), 0.08);
+    --hover-medium: rgba(var(--theme-ink-rgb), 0.12);
+    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.34), 0 8px 22px rgba(0, 0, 0, 0.19);
+    --shadow-md: 0 2px 4px rgba(0, 0, 0, 0.40), 0 14px 36px rgba(0, 0, 0, 0.26);
+    --shadow-xl: 0 8px 34px rgba(0, 0, 0, 0.46), 0 2px 10px rgba(0, 0, 0, 0.30);
+    --shadow-modal: 0 24px 82px rgba(0, 0, 0, 0.54);
+    --shadow-hover: 0 5px 18px rgba(0, 0, 0, 0.42);
+    --shadow-panel: var(--shadow-sm);
+    --shadow-panel-hover: var(--shadow-sm);
+    --shadow-card: var(--shadow-sm);
+    --shadow-card-hover: var(--shadow-md);
+    --shadow-popover: var(--shadow-xl);
+    --glass-dark-bg: rgba(var(--theme-page-rgb), 0.90);
+    --glass-dark-bg-muted: rgba(var(--theme-page-rgb), 0.58);
+    --sheet-bg: rgba(var(--theme-page-rgb), 0.95);
+    --sheet-handle: rgba(var(--theme-ink-rgb), 0.20);
+    --sheet-divider: var(--divider);
+    --sheet-border: var(--border);
+    --sheet-shadow: 0 -4px 34px rgba(0, 0, 0, 0.44);
+}
+
+/* Nord — Polar Night / Snow Storm with an accessible Frost derivative. */
+:root[data-theme-family="nord"][data-theme="light"] {
+    --theme-page-rgb: 236, 239, 244;
+    --theme-ink-rgb: 46, 52, 64;
+    --theme-border-rgb: 197, 206, 218;
+    --theme-strong-border-rgb: 116, 128, 150;
+    --theme-focus: #5E81AC;
+    --bg-primary: #ECEFF4;
+    --bg-secondary: #E5E9F0;
+    --bg-tertiary: #D8DEE9;
+    --bg-card: #F8FAFC;
+    --bg-dark: #2E3440;
+    --border: #C5CEDA;
+    --border-light: #AAB6C5;
+    --border-subtle: #D8DEE9;
+    --border-card: #C5CEDA;
+    --border-control: #748096;
+    --text-primary: #2E3440;
+    --text-secondary: #3B4252;
+    --text-muted: #4C566A;
+    --text-disabled: #7C8797;
+    --accent: #46658A;
+    --accent-dim: #385473;
+    --accent-dark: #2F465F;
+    --accent-light: #D3DFEA;
+    --accent-rgb: 70, 101, 138;
+    --on-accent: #FFFFFF;
+    --status-online: #A3BE8C;
+    --status-online-fg: #4F6B3F;
+    --status-online-rgb: 163, 190, 140;
+    --status-error: #BF616A;
+    --status-error-fg: #8F3F49;
+    --status-error-rgb: 191, 97, 106;
+    --status-warning: #EBCB8B;
+    --status-warning-fg: #6C5600;
+    --status-warning-rgb: 235, 203, 139;
+    --status-info: #5E81AC;
+    --status-info-fg: #405F87;
+    --status-info-rgb: 94, 129, 172;
+    --status-purple: #B48EAD;
+    --status-purple-fg: #735583;
+    --status-purple-rgb: 180, 142, 173;
+    --ble-accent: #8FBCBB;
+    --ble-accent-fg: #3F6F70;
+    --ble-accent-rgb: 143, 188, 187;
+    --surface-elevation-0: #E5E9F0;
+    --surface-elevation-1: #ECEFF4;
+    --surface-elevation-2: #E5E9F0;
+    --surface-elevation-3: #D8DEE9;
+    --surface-elevation-4: #C5CEDA;
+    --surface-elevation-5: #AAB6C5;
+    --status-discovered: #748096;
+    --status-discovered-rgb: 116, 128, 150;
+}
+
+:root[data-theme-family="nord"][data-theme="dark"] {
+    --theme-page-rgb: 37, 42, 52;
+    --theme-ink-rgb: 236, 239, 244;
+    --theme-border-rgb: 76, 86, 106;
+    --theme-strong-border-rgb: 130, 144, 164;
+    --theme-focus: #88C0D0;
+    --bg-primary: #252A34;
+    --bg-secondary: #2E3440;
+    --bg-tertiary: #434C5E;
+    --bg-card: #3B4252;
+    --bg-dark: #ECEFF4;
+    --border: #4C566A;
+    --border-light: #667387;
+    --border-subtle: #3B4252;
+    --border-card: #4C566A;
+    --border-control: #8290A4;
+    --text-primary: #ECEFF4;
+    --text-secondary: #D8DEE9;
+    --text-muted: #B7C1CE;
+    --text-disabled: #7D899A;
+    --accent: #88C0D0;
+    --accent-dim: #92C8D6;
+    --accent-dark: #5E81AC;
+    --accent-light: #344B57;
+    --accent-rgb: 136, 192, 208;
+    --on-accent: #2E3440;
+    --status-online: #A3BE8C;
+    --status-online-fg: #A3BE8C;
+    --status-online-rgb: 163, 190, 140;
+    --status-error: #E88A93;
+    --status-error-fg: #E99EA6;
+    --status-error-rgb: 232, 138, 147;
+    --status-warning: #EBCB8B;
+    --status-warning-fg: #EBCB8B;
+    --status-warning-rgb: 235, 203, 139;
+    --status-info: #9DB9D3;
+    --status-info-fg: #9DB9D3;
+    --status-info-rgb: 157, 185, 211;
+    --status-purple: #C0A1C7;
+    --status-purple-fg: #C0A1C7;
+    --status-purple-rgb: 192, 161, 199;
+    --ble-accent: #8FBCBB;
+    --ble-accent-fg: #8FBCBB;
+    --ble-accent-rgb: 143, 188, 187;
+    --surface-elevation-0: #2E3440;
+    --surface-elevation-1: #353C4A;
+    --surface-elevation-2: #3B4252;
+    --surface-elevation-3: #434C5E;
+    --surface-elevation-4: #4C566A;
+    --surface-elevation-5: #5C687E;
+    --status-discovered: #8290A4;
+    --status-discovered-rgb: 130, 144, 164;
+}
+
+/* Everforest — warm forest neutrals with accessible moss-green actions. */
+:root[data-theme-family="everforest"][data-theme="light"] {
+    --theme-page-rgb: 239, 235, 212;
+    --theme-ink-rgb: 68, 81, 88;
+    --theme-border-rgb: 190, 197, 178;
+    --theme-strong-border-rgb: 109, 121, 108;
+    --theme-focus: #526B2F;
+    --bg-primary: #EFEBD4;
+    --bg-secondary: #F4F0D9;
+    --bg-tertiary: #E6E2CC;
+    --bg-card: #FDF6E3;
+    --bg-dark: #232A2E;
+    --border: #BEC5B2;
+    --border-light: #A6B0A0;
+    --border-subtle: #D8D5C0;
+    --border-card: #BEC5B2;
+    --border-control: #6D796C;
+    --text-primary: #445158;
+    --text-secondary: #4E5B63;
+    --text-muted: #5C6A72;
+    --text-disabled: #829181;
+    --accent: #526B2F;
+    --accent-dim: #415819;
+    --accent-dark: #33470F;
+    --accent-light: #E1E7DD;
+    --accent-rgb: 82, 107, 47;
+    --on-accent: #FFFFFF;
+    --status-online: #8DA101;
+    --status-online-fg: #526B2F;
+    --status-online-rgb: 141, 161, 1;
+    --status-error: #F85552;
+    --status-error-fg: #AE3634;
+    --status-error-rgb: 248, 85, 82;
+    --status-warning: #DFA000;
+    --status-warning-fg: #715A00;
+    --status-warning-rgb: 223, 160, 0;
+    --status-info: #3A94C5;
+    --status-info-fg: #296B83;
+    --status-info-rgb: 58, 148, 197;
+    --status-purple: #DF69BA;
+    --status-purple-fg: #833B71;
+    --status-purple-rgb: 223, 105, 186;
+    --ble-accent: #35A77C;
+    --ble-accent-fg: #1E7359;
+    --ble-accent-rgb: 53, 167, 124;
+    --surface-elevation-0: #E6E2CC;
+    --surface-elevation-1: #EFEBD4;
+    --surface-elevation-2: #F4F0D9;
+    --surface-elevation-3: #E0DCC7;
+    --surface-elevation-4: #BEC5B2;
+    --surface-elevation-5: #A6B0A0;
+    --status-discovered: #6D796C;
+    --status-discovered-rgb: 109, 121, 108;
+}
+
+:root[data-theme-family="everforest"][data-theme="dark"] {
+    --theme-page-rgb: 35, 42, 46;
+    --theme-ink-rgb: 211, 198, 170;
+    --theme-border-rgb: 71, 82, 88;
+    --theme-strong-border-rgb: 122, 132, 120;
+    --theme-focus: #A7C080;
+    --bg-primary: #232A2E;
+    --bg-secondary: #2D353B;
+    --bg-tertiary: #343F44;
+    --bg-card: #2D353B;
+    --bg-dark: #FDF6E3;
+    --border: #475258;
+    --border-light: #56635F;
+    --border-subtle: #343F44;
+    --border-card: #475258;
+    --border-control: #7A8478;
+    --text-primary: #D3C6AA;
+    --text-secondary: #C6BBA0;
+    --text-muted: #9DA9A0;
+    --text-disabled: #7A8478;
+    --accent: #A7C080;
+    --accent-dim: #B7CF91;
+    --accent-dark: #8DA101;
+    --accent-light: #425047;
+    --accent-rgb: 167, 192, 128;
+    --on-accent: #232A2E;
+    --status-online: #A7C080;
+    --status-online-fg: #A7C080;
+    --status-online-rgb: 167, 192, 128;
+    --status-error: #E67E80;
+    --status-error-fg: #E67E80;
+    --status-error-rgb: 230, 126, 128;
+    --status-warning: #DBBC7F;
+    --status-warning-fg: #DBBC7F;
+    --status-warning-rgb: 219, 188, 127;
+    --status-info: #7FBBB3;
+    --status-info-fg: #7FBBB3;
+    --status-info-rgb: 127, 187, 179;
+    --status-purple: #D699B6;
+    --status-purple-fg: #D699B6;
+    --status-purple-rgb: 214, 153, 182;
+    --ble-accent: #83C092;
+    --ble-accent-fg: #83C092;
+    --ble-accent-rgb: 131, 192, 146;
+    --surface-elevation-0: #232A2E;
+    --surface-elevation-1: #2D353B;
+    --surface-elevation-2: #343F44;
+    --surface-elevation-3: #3D484D;
+    --surface-elevation-4: #475258;
+    --surface-elevation-5: #56635F;
+    --status-discovered: #859289;
+    --status-discovered-rgb: 133, 146, 137;
+}
+
+/* Gruvbox — retro groove neutrals with aqua actions instead of Classic rust. */
+:root[data-theme-family="gruvbox"][data-theme="light"] {
+    --theme-page-rgb: 251, 241, 199;
+    --theme-ink-rgb: 40, 40, 40;
+    --theme-border-rgb: 189, 174, 147;
+    --theme-strong-border-rgb: 124, 111, 100;
+    --theme-focus: #076678;
+    --bg-primary: #FBF1C7;
+    --bg-secondary: #EBDBB2;
+    --bg-tertiary: #D5C4A1;
+    --bg-card: #F9F5D7;
+    --bg-dark: #282828;
+    --border: #BDAE93;
+    --border-light: #A89984;
+    --border-subtle: #DED2AC;
+    --border-card: #BDAE93;
+    --border-control: #7C6F64;
+    --text-primary: #282828;
+    --text-secondary: #504945;
+    --text-muted: #665C54;
+    --text-disabled: #928374;
+    --accent: #076678;
+    --accent-dim: #075766;
+    --accent-dark: #054550;
+    --accent-light: #D5E0D1;
+    --accent-rgb: 7, 102, 120;
+    --on-accent: #FFFFFF;
+    --status-online: #79740E;
+    --status-online-fg: #356A49;
+    --status-online-rgb: 121, 116, 14;
+    --status-error: #9D0006;
+    --status-error-fg: #9D0006;
+    --status-error-rgb: 157, 0, 6;
+    --status-warning: #B57614;
+    --status-warning-fg: #7A5700;
+    --status-warning-rgb: 181, 118, 20;
+    --status-info: #076678;
+    --status-info-fg: #076678;
+    --status-info-rgb: 7, 102, 120;
+    --status-purple: #8F3F71;
+    --status-purple-fg: #7A315F;
+    --status-purple-rgb: 143, 63, 113;
+    --ble-accent: #427B58;
+    --ble-accent-fg: #356A49;
+    --ble-accent-rgb: 66, 123, 88;
+    --surface-elevation-0: #EBDBB2;
+    --surface-elevation-1: #FBF1C7;
+    --surface-elevation-2: #EBDBB2;
+    --surface-elevation-3: #D5C4A1;
+    --surface-elevation-4: #BDAE93;
+    --surface-elevation-5: #A89984;
+    --status-discovered: #7C6F64;
+    --status-discovered-rgb: 124, 111, 100;
+}
+
+:root[data-theme-family="gruvbox"][data-theme="dark"] {
+    --theme-page-rgb: 29, 32, 33;
+    --theme-ink-rgb: 251, 241, 199;
+    --theme-border-rgb: 80, 73, 69;
+    --theme-strong-border-rgb: 139, 124, 112;
+    --theme-focus: #83A598;
+    --bg-primary: #1D2021;
+    --bg-secondary: #282828;
+    --bg-tertiary: #3C3836;
+    --bg-card: #32302F;
+    --bg-dark: #FBF1C7;
+    --border: #504945;
+    --border-light: #665C54;
+    --border-subtle: #3C3836;
+    --border-card: #504945;
+    --border-control: #8B7C70;
+    --text-primary: #FBF1C7;
+    --text-secondary: #D5C4A1;
+    --text-muted: #BDAE93;
+    --text-disabled: #7C6F64;
+    --accent: #83A598;
+    --accent-dim: #8AAFA1;
+    --accent-dark: #5C7A70;
+    --accent-light: #354447;
+    --accent-rgb: 131, 165, 152;
+    --on-accent: #282828;
+    --status-online: #B8BB26;
+    --status-online-fg: #B8BB26;
+    --status-online-rgb: 184, 187, 38;
+    --status-error: #FF7C6C;
+    --status-error-fg: #FF7C6C;
+    --status-error-rgb: 255, 124, 108;
+    --status-warning: #FABD2F;
+    --status-warning-fg: #FABD2F;
+    --status-warning-rgb: 250, 189, 47;
+    --status-info: #9CB8AE;
+    --status-info-fg: #9CB8AE;
+    --status-info-rgb: 156, 184, 174;
+    --status-purple: #D3869B;
+    --status-purple-fg: #D3869B;
+    --status-purple-rgb: 211, 134, 155;
+    --ble-accent: #8EC07C;
+    --ble-accent-fg: #8EC07C;
+    --ble-accent-rgb: 142, 192, 124;
+    --surface-elevation-0: #282828;
+    --surface-elevation-1: #2D2B2A;
+    --surface-elevation-2: #32302F;
+    --surface-elevation-3: #3C3836;
+    --surface-elevation-4: #504945;
+    --surface-elevation-5: #665C54;
+    --status-discovered: #8B7C70;
+    --status-discovered-rgb: 139, 124, 112;
+}
+
+/* Catppuccin — Latte / Mocha, with Mauve as the family signature. */
+:root[data-theme-family="catppuccin"][data-theme="light"] {
+    --theme-page-rgb: 239, 241, 245;
+    --theme-ink-rgb: 76, 79, 105;
+    --theme-border-rgb: 188, 192, 204;
+    --theme-strong-border-rgb: 124, 127, 147;
+    --theme-focus: #8839EF;
+    --bg-primary: #EFF1F5;
+    --bg-secondary: #E6E9EF;
+    --bg-tertiary: #CCD0DA;
+    --bg-card: #F8F9FC;
+    --bg-dark: #4C4F69;
+    --border: #BCC0CC;
+    --border-light: #9CA0B0;
+    --border-subtle: #DCE0E8;
+    --border-card: #BCC0CC;
+    --border-control: #7C7F93;
+    --text-primary: #4C4F69;
+    --text-secondary: #545770;
+    --text-muted: #64687E;
+    --text-disabled: #8C8FA1;
+    --accent: #8839EF;
+    --accent-dim: #7130C7;
+    --accent-dark: #5D249F;
+    --accent-light: #E6D9F5;
+    --accent-rgb: 136, 57, 239;
+    --on-accent: #FFFFFF;
+    --status-online: #40A02B;
+    --status-online-fg: #286B20;
+    --status-online-rgb: 64, 160, 43;
+    --status-error: #D20F39;
+    --status-error-fg: #B90D32;
+    --status-error-rgb: 210, 15, 57;
+    --status-warning: #DF8E1D;
+    --status-warning-fg: #8A5700;
+    --status-warning-rgb: 223, 142, 29;
+    --status-info: #1E66F5;
+    --status-info-fg: #1859D1;
+    --status-info-rgb: 30, 102, 245;
+    --status-purple: #8839EF;
+    --status-purple-fg: #7130C7;
+    --status-purple-rgb: 136, 57, 239;
+    --ble-accent: #179299;
+    --ble-accent-fg: #0E747C;
+    --ble-accent-rgb: 23, 146, 153;
+    --surface-elevation-0: #E6E9EF;
+    --surface-elevation-1: #EFF1F5;
+    --surface-elevation-2: #E6E9EF;
+    --surface-elevation-3: #DCE0E8;
+    --surface-elevation-4: #CCD0DA;
+    --surface-elevation-5: #BCC0CC;
+    --status-discovered: #7C7F93;
+    --status-discovered-rgb: 124, 127, 147;
+}
+
+:root[data-theme-family="catppuccin"][data-theme="dark"] {
+    --theme-page-rgb: 17, 17, 27;
+    --theme-ink-rgb: 205, 214, 244;
+    --theme-border-rgb: 88, 91, 112;
+    --theme-strong-border-rgb: 127, 132, 156;
+    --theme-focus: #B4BEFE;
+    --bg-primary: #11111B;
+    --bg-secondary: #1E1E2E;
+    --bg-tertiary: #45475A;
+    --bg-card: #313244;
+    --bg-dark: #CDD6F4;
+    --border: #585B70;
+    --border-light: #6C7086;
+    --border-subtle: #45475A;
+    --border-card: #585B70;
+    --border-control: #7F849C;
+    --text-primary: #CDD6F4;
+    --text-secondary: #BAC2DE;
+    --text-muted: #A6ADC8;
+    --text-disabled: #6C7086;
+    --accent: #CBA6F7;
+    --accent-dim: #B893E6;
+    --accent-dark: #A77CD8;
+    --accent-light: #3B3350;
+    --accent-rgb: 203, 166, 247;
+    --on-accent: #1E1E2E;
+    --status-online: #A6E3A1;
+    --status-online-fg: #A6E3A1;
+    --status-online-rgb: 166, 227, 161;
+    --status-error: #F38BA8;
+    --status-error-fg: #F38BA8;
+    --status-error-rgb: 243, 139, 168;
+    --status-warning: #F9E2AF;
+    --status-warning-fg: #F9E2AF;
+    --status-warning-rgb: 249, 226, 175;
+    --status-info: #89B4FA;
+    --status-info-fg: #89B4FA;
+    --status-info-rgb: 137, 180, 250;
+    --status-purple: #CBA6F7;
+    --status-purple-fg: #CBA6F7;
+    --status-purple-rgb: 203, 166, 247;
+    --ble-accent: #94E2D5;
+    --ble-accent-fg: #94E2D5;
+    --ble-accent-rgb: 148, 226, 213;
+    --surface-elevation-0: #1E1E2E;
+    --surface-elevation-1: #262637;
+    --surface-elevation-2: #313244;
+    --surface-elevation-3: #45475A;
+    --surface-elevation-4: #585B70;
+    --surface-elevation-5: #6C7086;
+    --status-discovered: #7F849C;
+    --status-discovered-rgb: 127, 132, 156;
+}
+
+/* Rosé Pine — Dawn / Moon, with accessible Rose actions and status text. */
+:root[data-theme-family="rose-pine"][data-theme="light"] {
+    --theme-page-rgb: 250, 244, 237;
+    --theme-ink-rgb: 87, 82, 121;
+    --theme-border-rgb: 206, 202, 205;
+    --theme-strong-border-rgb: 121, 117, 147;
+    --theme-focus: #9C4D69;
+    --bg-primary: #FAF4ED;
+    --bg-secondary: #F4EDE8;
+    --bg-tertiary: #F2E9E1;
+    --bg-card: #FFFAF3;
+    --bg-dark: #232136;
+    --border: #CECACD;
+    --border-light: #B8B2BD;
+    --border-subtle: #DFDAD9;
+    --border-card: #CECACD;
+    --border-control: #797593;
+    --text-primary: #575279;
+    --text-secondary: #5C587C;
+    --text-muted: #696480;
+    --text-disabled: #9893A5;
+    --accent: #9C4D69;
+    --accent-dim: #843C56;
+    --accent-dark: #73364C;
+    --accent-light: #F1DFE3;
+    --accent-rgb: 156, 77, 105;
+    --on-accent: #FFFFFF;
+    --status-online: #56949F;
+    --status-online-fg: #286983;
+    --status-online-rgb: 86, 148, 159;
+    --status-error: #B4637A;
+    --status-error-fg: #923E59;
+    --status-error-rgb: 180, 99, 122;
+    --status-warning: #EA9D34;
+    --status-warning-fg: #765000;
+    --status-warning-rgb: 234, 157, 52;
+    --status-info: #286983;
+    --status-info-fg: #286983;
+    --status-info-rgb: 40, 105, 131;
+    --status-purple: #907AA9;
+    --status-purple-fg: #6E5687;
+    --status-purple-rgb: 144, 122, 169;
+    --ble-accent: #56949F;
+    --ble-accent-fg: #286983;
+    --ble-accent-rgb: 86, 148, 159;
+    --surface-elevation-0: #F4EDE8;
+    --surface-elevation-1: #FAF4ED;
+    --surface-elevation-2: #F4EDE8;
+    --surface-elevation-3: #F2E9E1;
+    --surface-elevation-4: #DFDAD9;
+    --surface-elevation-5: #CECACD;
+    --status-discovered: #797593;
+    --status-discovered-rgb: 121, 117, 147;
+}
+
+:root[data-theme-family="rose-pine"][data-theme="dark"] {
+    --theme-page-rgb: 35, 33, 54;
+    --theme-ink-rgb: 224, 222, 244;
+    --theme-border-rgb: 86, 82, 110;
+    --theme-strong-border-rgb: 144, 140, 170;
+    --theme-focus: #EA9A97;
+    --bg-primary: #232136;
+    --bg-secondary: #2A273F;
+    --bg-tertiary: #393552;
+    --bg-card: #2A273F;
+    --bg-dark: #E0DEF4;
+    --border: #56526E;
+    --border-light: #6E6A86;
+    --border-subtle: #393552;
+    --border-card: #56526E;
+    --border-control: #908CAA;
+    --text-primary: #E0DEF4;
+    --text-secondary: #C9C6E1;
+    --text-muted: #AAA6C3;
+    --text-disabled: #6E6A86;
+    --accent: #EA9A97;
+    --accent-dim: #F0AAA7;
+    --accent-dark: #C97F7C;
+    --accent-light: #493447;
+    --accent-rgb: 234, 154, 151;
+    --on-accent: #232136;
+    --status-online: #9CCFD8;
+    --status-online-fg: #9CCFD8;
+    --status-online-rgb: 156, 207, 216;
+    --status-error: #EB6F92;
+    --status-error-fg: #EB6F92;
+    --status-error-rgb: 235, 111, 146;
+    --status-warning: #F6C177;
+    --status-warning-fg: #F6C177;
+    --status-warning-rgb: 246, 193, 119;
+    --status-info: #9CCFD8;
+    --status-info-fg: #9CCFD8;
+    --status-info-rgb: 156, 207, 216;
+    --status-purple: #C4A7E7;
+    --status-purple-fg: #C4A7E7;
+    --status-purple-rgb: 196, 167, 231;
+    --ble-accent: #9CCFD8;
+    --ble-accent-fg: #9CCFD8;
+    --ble-accent-rgb: 156, 207, 216;
+    --surface-elevation-0: #2A273F;
+    --surface-elevation-1: #302D48;
+    --surface-elevation-2: #393552;
+    --surface-elevation-3: #44415A;
+    --surface-elevation-4: #56526E;
+    --surface-elevation-5: #6E6A86;
+    --status-discovered: #908CAA;
+    --status-discovered-rgb: 144, 140, 170;
+}
+
+/* Burrow — oat, cocoa and fresh mint: a warm, low-glare den for long sessions. */
+:root[data-theme-family="burrow"][data-theme="light"] {
+    --theme-page-rgb: 246, 239, 230;
+    --theme-ink-rgb: 43, 33, 28;
+    --theme-border-rgb: 220, 205, 187;
+    --theme-strong-border-rgb: 138, 117, 98;
+    --theme-focus: #18694E;
+    --bg-primary: #F6EFE6;
+    --bg-secondary: #EFE6DA;
+    --bg-tertiary: #E5D9CA;
+    --bg-card: #FFFBF5;
+    --bg-dark: #2B211C;
+    --border: #DCCDBB;
+    --border-light: #CDBBA6;
+    --border-subtle: #E9DED0;
+    --border-card: #DCCDBB;
+    --border-control: #8A7562;
+    --text-primary: #2B211C;
+    --text-secondary: #45372E;
+    --text-muted: #66564A;
+    --text-disabled: #A08F80;
+    --accent: #18694E;
+    --accent-dim: #125841;
+    --accent-dark: #0D4733;
+    --accent-light: #DCEFE6;
+    --accent-rgb: 24, 105, 78;
+    --on-accent: #FFFFFF;
+    --status-online: #5E9A3A;
+    --status-online-fg: #3F6F24;
+    --status-online-rgb: 94, 154, 58;
+    --status-error: #C8463A;
+    --status-error-fg: #A3352B;
+    --status-error-rgb: 200, 70, 58;
+    --status-warning: #D99A20;
+    --status-warning-fg: #7A5600;
+    --status-warning-rgb: 217, 154, 32;
+    --status-info: #3C74B8;
+    --status-info-fg: #2F5F98;
+    --status-info-rgb: 60, 116, 184;
+    --status-purple: #8E5BA8;
+    --status-purple-fg: #744589;
+    --status-purple-rgb: 142, 91, 168;
+    --ble-accent: #2A9A9F;
+    --ble-accent-fg: #1D7377;
+    --ble-accent-rgb: 42, 154, 159;
+    --surface-elevation-0: #EFE6DA;
+    --surface-elevation-1: #F6EFE6;
+    --surface-elevation-2: #EFE6DA;
+    --surface-elevation-3: #E5D9CA;
+    --surface-elevation-4: #E9DED0;
+    --surface-elevation-5: #DCCDBB;
+    --status-discovered: #8A7562;
+    --status-discovered-rgb: 138, 117, 98;
+}
+
+:root[data-theme-family="burrow"][data-theme="dark"] {
+    --theme-page-rgb: 28, 22, 19;
+    --theme-ink-rgb: 241, 230, 218;
+    --theme-border-rgb: 61, 49, 41;
+    --theme-strong-border-rgb: 140, 122, 107;
+    --theme-focus: #7FD8B2;
+    --bg-primary: #1C1613;
+    --bg-secondary: #241D19;
+    --bg-tertiary: #33291F;
+    --bg-card: #29211C;
+    --bg-dark: #F1E6DA;
+    --border: #3D3129;
+    --border-light: #4F4036;
+    --border-subtle: #2E251F;
+    --border-card: #3D3129;
+    --border-control: #8C7A6B;
+    --text-primary: #F1E6DA;
+    --text-secondary: #D9C9B8;
+    --text-muted: #B5A391;
+    --text-disabled: #7A6A5C;
+    --accent: #7FD8B2;
+    --accent-dim: #93E0BF;
+    --accent-dark: #5DBE96;
+    --accent-light: #233A31;
+    --accent-rgb: 127, 216, 178;
+    --on-accent: #1C1613;
+    --status-online: #B5D46A;
+    --status-online-fg: #B5D46A;
+    --status-online-rgb: 181, 212, 106;
+    --status-error: #F2877A;
+    --status-error-fg: #F2877A;
+    --status-error-rgb: 242, 135, 122;
+    --status-warning: #F0C066;
+    --status-warning-fg: #F0C066;
+    --status-warning-rgb: 240, 192, 102;
+    --status-info: #8FB8E8;
+    --status-info-fg: #8FB8E8;
+    --status-info-rgb: 143, 184, 232;
+    --status-purple: #C9A0DC;
+    --status-purple-fg: #C9A0DC;
+    --status-purple-rgb: 201, 160, 220;
+    --ble-accent: #6FD0D6;
+    --ble-accent-fg: #6FD0D6;
+    --ble-accent-rgb: 111, 208, 214;
+    --surface-elevation-0: #241D19;
+    --surface-elevation-1: #29211C;
+    --surface-elevation-2: #2E251F;
+    --surface-elevation-3: #33291F;
+    --surface-elevation-4: #3D3129;
+    --surface-elevation-5: #4F4036;
+    --status-discovered: #9A8878;
+    --status-discovered-rgb: 154, 136, 120;
+}
+
+/* Broadsheet — newsprint, black ink and one editor's red: stark, typographic, highest contrast. */
+:root[data-theme-family="broadsheet"][data-theme="light"] {
+    --theme-page-rgb: 244, 242, 236;
+    --theme-ink-rgb: 20, 20, 20;
+    --theme-border-rgb: 211, 207, 197;
+    --theme-strong-border-rgb: 111, 107, 99;
+    --theme-focus: #141414;
+    --bg-primary: #F4F2EC;
+    --bg-secondary: #ECE9E1;
+    --bg-tertiary: #E1DDD3;
+    --bg-card: #FBFAF6;
+    --bg-dark: #141414;
+    --border: #D3CFC5;
+    --border-light: #BDB8AC;
+    --border-subtle: #E3E0D8;
+    --border-card: #D3CFC5;
+    --border-control: #6F6B63;
+    --text-primary: #141414;
+    --text-secondary: #2E2D2A;
+    --text-muted: #55524C;
+    --text-disabled: #959189;
+    --accent: #B5121A;
+    --accent-dim: #980F15;
+    --accent-dark: #820E12;
+    --accent-light: #F6DEDB;
+    --accent-rgb: 181, 18, 26;
+    --on-accent: #FFFFFF;
+    --status-online: #2F7D46;
+    --status-online-fg: #23643A;
+    --status-online-rgb: 47, 125, 70;
+    --status-error: #9E1B32;
+    --status-error-fg: #9E1B32;
+    --status-error-rgb: 158, 27, 50;
+    --status-warning: #C98A00;
+    --status-warning-fg: #6E5200;
+    --status-warning-rgb: 201, 138, 0;
+    --status-info: #1F5FA8;
+    --status-info-fg: #1F5FA8;
+    --status-info-rgb: 31, 95, 168;
+    --status-purple: #6B4AA0;
+    --status-purple-fg: #5E3F8F;
+    --status-purple-rgb: 107, 74, 160;
+    --ble-accent: #1E7F86;
+    --ble-accent-fg: #17666C;
+    --ble-accent-rgb: 30, 127, 134;
+    --surface-elevation-0: #ECE9E1;
+    --surface-elevation-1: #F4F2EC;
+    --surface-elevation-2: #ECE9E1;
+    --surface-elevation-3: #E1DDD3;
+    --surface-elevation-4: #E3E0D8;
+    --surface-elevation-5: #D3CFC5;
+    --status-discovered: #6F6B63;
+    --status-discovered-rgb: 111, 107, 99;
+    --selection-bg: rgba(20, 20, 20, 0.09);
+}
+
+:root[data-theme-family="broadsheet"][data-theme="dark"] {
+    --theme-page-rgb: 18, 18, 18;
+    --theme-ink-rgb: 242, 240, 234;
+    --theme-border-rgb: 51, 51, 49;
+    --theme-strong-border-rgb: 133, 130, 123;
+    --theme-focus: #F2F0EA;
+    --bg-primary: #121212;
+    --bg-secondary: #1A1A19;
+    --bg-tertiary: #262624;
+    --bg-card: #1C1C1B;
+    --bg-dark: #F2F0EA;
+    --border: #333331;
+    --border-light: #42413E;
+    --border-subtle: #252523;
+    --border-card: #333331;
+    --border-control: #85827B;
+    --text-primary: #F2F0EA;
+    --text-secondary: #D6D3CB;
+    --text-muted: #A9A59C;
+    --text-disabled: #6B6861;
+    --accent: #FF5A4F;
+    --accent-dim: #FF7268;
+    --accent-dark: #E0443A;
+    --accent-light: #3A1C1A;
+    --accent-rgb: 255, 90, 79;
+    --on-accent: #121212;
+    --status-online: #6CC788;
+    --status-online-fg: #6CC788;
+    --status-online-rgb: 108, 199, 136;
+    --status-error: #FF8FA0;
+    --status-error-fg: #FF8FA0;
+    --status-error-rgb: 255, 143, 160;
+    --status-warning: #F0C04A;
+    --status-warning-fg: #F0C04A;
+    --status-warning-rgb: 240, 192, 74;
+    --status-info: #7FB0F0;
+    --status-info-fg: #7FB0F0;
+    --status-info-rgb: 127, 176, 240;
+    --status-purple: #B9A0E8;
+    --status-purple-fg: #B9A0E8;
+    --status-purple-rgb: 185, 160, 232;
+    --ble-accent: #5FC8CF;
+    --ble-accent-fg: #5FC8CF;
+    --ble-accent-rgb: 95, 200, 207;
+    --surface-elevation-0: #1A1A19;
+    --surface-elevation-1: #1C1C1B;
+    --surface-elevation-2: #212120;
+    --surface-elevation-3: #262624;
+    --surface-elevation-4: #333331;
+    --surface-elevation-5: #42413E;
+    --status-discovered: #85827B;
+    --status-discovered-rgb: 133, 130, 123;
+    --selection-bg: rgba(242, 240, 234, 0.12);
+}
+
+/* Delft — porcelain white and cobalt glaze by day, cobalt night and brass by night. */
+:root[data-theme-family="delft"][data-theme="light"] {
+    --theme-page-rgb: 245, 247, 251;
+    --theme-ink-rgb: 15, 30, 70;
+    --theme-border-rgb: 204, 213, 230;
+    --theme-strong-border-rgb: 106, 122, 156;
+    --theme-focus: #1F48B8;
+    --bg-primary: #F5F7FB;
+    --bg-secondary: #ECF0F7;
+    --bg-tertiary: #DFE5F0;
+    --bg-card: #FFFFFF;
+    --bg-dark: #0F1E46;
+    --border: #CCD5E6;
+    --border-light: #B5C1D8;
+    --border-subtle: #E2E8F2;
+    --border-card: #CCD5E6;
+    --border-control: #6A7A9C;
+    --text-primary: #0F1E46;
+    --text-secondary: #233366;
+    --text-muted: #46557F;
+    --text-disabled: #8E99B5;
+    --accent: #1F48B8;
+    --accent-dim: #183B99;
+    --accent-dark: #122E7A;
+    --accent-light: #DCE4F8;
+    --accent-rgb: 31, 72, 184;
+    --on-accent: #FFFFFF;
+    --status-online: #23845A;
+    --status-online-fg: #1B6B49;
+    --status-online-rgb: 35, 132, 90;
+    --status-error: #C23A3A;
+    --status-error-fg: #A12E2E;
+    --status-error-rgb: 194, 58, 58;
+    --status-warning: #C98A0E;
+    --status-warning-fg: #6E5200;
+    --status-warning-rgb: 201, 138, 14;
+    --status-info: #2A72B5;
+    --status-info-fg: #225F99;
+    --status-info-rgb: 42, 114, 181;
+    --status-purple: #6A4FB0;
+    --status-purple-fg: #5A3F9E;
+    --status-purple-rgb: 106, 79, 176;
+    --ble-accent: #17899A;
+    --ble-accent-fg: #11707E;
+    --ble-accent-rgb: 23, 137, 154;
+    --surface-elevation-0: #ECF0F7;
+    --surface-elevation-1: #F5F7FB;
+    --surface-elevation-2: #ECF0F7;
+    --surface-elevation-3: #DFE5F0;
+    --surface-elevation-4: #E2E8F2;
+    --surface-elevation-5: #CCD5E6;
+    --status-discovered: #6A7A9C;
+    --status-discovered-rgb: 106, 122, 156;
+}
+
+:root[data-theme-family="delft"][data-theme="dark"] {
+    --theme-page-rgb: 13, 21, 48;
+    --theme-ink-rgb: 238, 242, 251;
+    --theme-border-rgb: 42, 55, 102;
+    --theme-strong-border-rgb: 117, 132, 176;
+    --theme-focus: #E2B657;
+    --bg-primary: #0D1530;
+    --bg-secondary: #121C3D;
+    --bg-tertiary: #1E2A55;
+    --bg-card: #16214A;
+    --bg-dark: #EEF2FB;
+    --border: #2A3766;
+    --border-light: #36457A;
+    --border-subtle: #1A2550;
+    --border-card: #2A3766;
+    --border-control: #7584B0;
+    --text-primary: #EEF2FB;
+    --text-secondary: #CBD4EC;
+    --text-muted: #A3AFD1;
+    --text-disabled: #63709A;
+    --accent: #E2B657;
+    --accent-dim: #EAC573;
+    --accent-dark: #C99A3A;
+    --accent-light: #2C2B3B;
+    --accent-rgb: 226, 182, 87;
+    --on-accent: #0D1530;
+    --status-online: #6FD39A;
+    --status-online-fg: #6FD39A;
+    --status-online-rgb: 111, 211, 154;
+    --status-error: #FF8A8A;
+    --status-error-fg: #FF8A8A;
+    --status-error-rgb: 255, 138, 138;
+    --status-warning: #F5A65B;
+    --status-warning-fg: #F5A65B;
+    --status-warning-rgb: 245, 166, 91;
+    --status-info: #8DB4FF;
+    --status-info-fg: #8DB4FF;
+    --status-info-rgb: 141, 180, 255;
+    --status-purple: #B9A2F5;
+    --status-purple-fg: #B9A2F5;
+    --status-purple-rgb: 185, 162, 245;
+    --ble-accent: #62CFE0;
+    --ble-accent-fg: #62CFE0;
+    --ble-accent-rgb: 98, 207, 224;
+    --surface-elevation-0: #121C3D;
+    --surface-elevation-1: #16214A;
+    --surface-elevation-2: #1A2550;
+    --surface-elevation-3: #1E2A55;
+    --surface-elevation-4: #2A3766;
+    --surface-elevation-5: #36457A;
+    --status-discovered: #8190BE;
+    --status-discovered-rgb: 129, 144, 190;
+    --accent-bg-strong: rgba(80, 120, 230, 0.28);
+    --selection-bg: rgba(80, 120, 230, 0.30);
+    --tint-bg: rgba(80, 120, 230, 0.24);
+    --tint-bg-hover: rgba(80, 120, 230, 0.30);
+    --tint-bg-active: rgba(80, 120, 230, 0.36);
+}
+
+/* Funhouse — big-top canvas, raspberry, marquee gold and carnival teal; its accents cycle (motion below). */
+:root[data-theme-family="funhouse"][data-theme="light"] {
+    --theme-page-rgb: 255, 246, 236;
+    --theme-ink-rgb: 36, 22, 58;
+    --theme-border-rgb: 232, 210, 198;
+    --theme-strong-border-rgb: 140, 106, 132;
+    --theme-focus: #6E2CC0;
+    --bg-primary: #FFF6EC;
+    --bg-secondary: #FCEEE2;
+    --bg-tertiary: #F5E2D5;
+    --bg-card: #FFFFFF;
+    --bg-dark: #24163A;
+    --border: #E8D2C6;
+    --border-light: #DCBFB2;
+    --border-subtle: #F2E3D9;
+    --border-card: #E8D2C6;
+    --border-control: #8C6A84;
+    --text-primary: #24163A;
+    --text-secondary: #3B2A55;
+    --text-muted: #5C4A72;
+    --text-disabled: #9C8BAA;
+    --accent: #B3105A;
+    --accent-dim: #940C4A;
+    --accent-dark: #760A3B;
+    --accent-light: #FBE0EC;
+    --accent-rgb: 179, 16, 90;
+    --on-accent: #FFFFFF;
+    --status-online: #12A37A;
+    --status-online-fg: #0B6E52;
+    --status-online-rgb: 18, 163, 122;
+    --status-error: #E0213F;
+    --status-error-fg: #B3122F;
+    --status-error-rgb: 224, 33, 63;
+    --status-warning: #F2B705;
+    --status-warning-fg: #7A5600;
+    --status-warning-rgb: 242, 183, 5;
+    --status-info: #1C7ED6;
+    --status-info-fg: #155FA8;
+    --status-info-rgb: 28, 126, 214;
+    --status-purple: #8B3FE0;
+    --status-purple-fg: #6E2CC0;
+    --status-purple-rgb: 139, 63, 224;
+    --ble-accent: #0EA5A0;
+    --ble-accent-fg: #0B6F6B;
+    --ble-accent-rgb: 14, 165, 160;
+    --surface-elevation-0: #FCEEE2;
+    --surface-elevation-1: #FFF6EC;
+    --surface-elevation-2: #FCEEE2;
+    --surface-elevation-3: #F5E2D5;
+    --surface-elevation-4: #F2E3D9;
+    --surface-elevation-5: #E8D2C6;
+    --status-discovered: #8C7A9C;
+    --status-discovered-rgb: 140, 122, 156;
+}
+
+:root[data-theme-family="funhouse"][data-theme="dark"] {
+    --theme-page-rgb: 22, 14, 38;
+    --theme-ink-rgb: 247, 241, 255;
+    --theme-border-rgb: 59, 46, 92;
+    --theme-strong-border-rgb: 142, 125, 188;
+    --theme-focus: #FFD23F;
+    --bg-primary: #160E26;
+    --bg-secondary: #1E1533;
+    --bg-tertiary: #2C2147;
+    --bg-card: #221838;
+    --bg-dark: #F7F1FF;
+    --border: #3B2E5C;
+    --border-light: #4C3D72;
+    --border-subtle: #2A2044;
+    --border-card: #3B2E5C;
+    --border-control: #8E7DBC;
+    --text-primary: #F7F1FF;
+    --text-secondary: #DDD2F5;
+    --text-muted: #B8A9DB;
+    --text-disabled: #7A6C9E;
+    --accent: #FF6BD6;
+    --accent-dim: #FF85DF;
+    --accent-dark: #D94BB4;
+    --accent-light: #3D1F48;
+    --accent-rgb: 255, 107, 214;
+    --on-accent: #1A0F2B;
+    --status-online: #4BE3A6;
+    --status-online-fg: #4BE3A6;
+    --status-online-rgb: 75, 227, 166;
+    --status-error: #FF6B7F;
+    --status-error-fg: #FF7A8C;
+    --status-error-rgb: 255, 107, 127;
+    --status-warning: #FFD23F;
+    --status-warning-fg: #FFD23F;
+    --status-warning-rgb: 255, 210, 63;
+    --status-info: #5CC8FF;
+    --status-info-fg: #5CC8FF;
+    --status-info-rgb: 92, 200, 255;
+    --status-purple: #B69CFF;
+    --status-purple-fg: #B69CFF;
+    --status-purple-rgb: 182, 156, 255;
+    --ble-accent: #2EE6D0;
+    --ble-accent-fg: #2EE6D0;
+    --ble-accent-rgb: 46, 230, 208;
+    --surface-elevation-0: #1E1533;
+    --surface-elevation-1: #251A3B;
+    --surface-elevation-2: #2C2147;
+    --surface-elevation-3: #33274F;
+    --surface-elevation-4: #3B2E5C;
+    --surface-elevation-5: #4C3D72;
+    --status-discovered: #9A8CC4;
+    --status-discovered-rgb: 154, 140, 196;
+}
+
+/* Labels on an accent, success, or error tint: at least 4.5:1 at rest and on hover in every family. */
+:root {
+    --accent-ink: var(--accent-dark);
+    --danger-ink: color-mix(in srgb, var(--status-error-fg) 75%, var(--text-primary));
+    --success-ink: color-mix(in srgb, var(--status-online-fg) 70%, var(--text-primary));
+}
+
+[data-theme="dark"] {
+    --accent-ink: color-mix(in srgb, var(--accent) 50%, var(--text-primary));
+    --danger-ink: color-mix(in srgb, var(--status-error) 50%, var(--text-primary));
+}
+
+/* Battery levels: red at 20% or less, orange to 49%, green above. Orange is fixed: palette
+   yellows vanish on light surfaces and mix to brown. */
+:root {
+    --batt-low: var(--status-error-fg);
+    --batt-mid: #C85D00;
+    --batt-high: var(--status-online-fg);
+}
+
+[data-theme="dark"] {
+    --batt-low: var(--status-error);
+    --batt-mid: #FAA453;
+    --batt-high: var(--status-online);
+}
+
+/* Mirrors [data-theme="dark"] above for the pre-JS paint. */
+@media (prefers-color-scheme: dark) {
+    :root:not([data-theme]) {
+        --accent-ink: color-mix(in srgb, var(--accent) 50%, var(--text-primary));
+        --danger-ink: color-mix(in srgb, var(--status-error) 50%, var(--text-primary));
+        --batt-low: var(--status-error);
+        --batt-mid: #FAA453;
+        --batt-high: var(--status-online);
+    }
+}
+
+/*
+ * Funhouse: a carnival. Acid trip, circus, funhouse mirror and clown, in CSS alone. Moving colours keep one
+ * OKLCH lightness chosen per role (fills light enough under ink, buttons dark enough under their label),
+ * so text holds AA at every hue. One hue cycle takes 16 s in small steps; nothing changes a pixel's
+ * luminance more than about twice a second. Reduce Motion, or an engine without @property, holds 330deg.
+ */
+@property --fh-hue { syntax: '<angle>'; inherits: true; initial-value: 330deg; }
+@property --fh-tilt { syntax: '<angle>'; inherits: false; initial-value: 105deg; }
+@keyframes fh-cycle { from { --fh-hue: 330deg; } to { --fh-hue: 690deg; } }
+@keyframes fh-wave { from { background-position: 0% 0; } to { background-position: 100% 0; } }
+@keyframes fh-mirror { from { background-position: 0% 0, 0% 0; } to { background-position: 100% 0, 100% 0; } }
+@keyframes fh-tilt { from { --fh-tilt: 80deg; } to { --fh-tilt: 130deg; } }
+@keyframes fh-pole { from { background-position: 0 0; } to { background-position: 22.07px 0; } }
+@keyframes fh-warp {
+    0% { border-radius: 50%; transform: scale(1, 1); }
+    33% { border-radius: 60% 40% 56% 44% / 44% 58% 42% 56%; transform: scale(1.06, .95); }
+    66% { border-radius: 42% 58% 46% 54% / 58% 42% 60% 40%; transform: scale(.95, 1.07); }
+    100% { border-radius: 54% 46% 40% 60% / 46% 60% 40% 54%; transform: scale(1.03, 1); }
+}
+@keyframes fh-boing { 0% { transform: scale(.6) rotate(-12deg); } 55% { transform: scale(1.18) rotate(6deg); } 100% { transform: scale(1) rotate(0); } }
+
+:root[data-theme-family="funhouse"][data-theme="light"] {
+    --fh-ring-l: 50%; --fh-ring-c: 0.19;
+    --fh-mark-l: 52%; --fh-mark-c: 0.20;
+    --fh-edge-l: 64%; --fh-edge-c: 0.22;
+    --fh-wash-l: 80%; --fh-wash-c: 0.15;
+    --fh-btn-l: 50%; --fh-btn-l-press: 46%; --fh-btn-c: 0.20;
+    --fh-sheen: rgba(255, 255, 255, 0.55);
+    --fh-red: #D10F3A; --fh-gold: #F2B705; --fh-teal: #0EA5A0;
+}
+
+:root[data-theme-family="funhouse"][data-theme="dark"] {
+    --fh-ring-l: 80%; --fh-ring-c: 0.15;
+    --fh-mark-l: 78%; --fh-mark-c: 0.16;
+    --fh-edge-l: 76%; --fh-edge-c: 0.17;
+    --fh-wash-l: 42%; --fh-wash-c: 0.17;
+    --fh-btn-l: 78%; --fh-btn-l-press: 82%; --fh-btn-c: 0.15;
+    --fh-sheen: rgba(0, 0, 0, 0.30);
+    --fh-red: #D10F3A; --fh-gold: #FFD23F; --fh-teal: #2EE6D0;
+}
+
+/* Clown: a red nose for every count. */
+:root[data-theme-family="funhouse"] .ui-count:not(.ui-count--neutral) {
+    background: radial-gradient(circle at 30% 28%, rgba(255, 255, 255, 0.42) 0 1.5px, transparent 2.5px), var(--fh-red);
+    color: #FFFFFF;
+}
+:root[data-theme-family="funhouse"] .ui-unread {
+    background: radial-gradient(circle at 32% 30%, rgba(255, 255, 255, 0.55) 0 1px, transparent 1.6px), var(--fh-red);
+}
+
+
+/* Bouncy: a tapped tile or button springs back, and a tab bounces when it becomes current. */
+:root[data-theme-family="funhouse"] :is(.settings-choice, .ui-btn--primary, .ui-fab) {
+    transition: background-color .15s ease, transform .4s cubic-bezier(.34, 1.56, .64, 1);
+}
+:root[data-theme-family="funhouse"] :is(.settings-choice, .ui-btn--primary, .ui-fab):active:not(:disabled) { transform: scale(.94); }
+
+@supports (color: oklch(50% 0.1 10deg)) and (color: color-mix(in srgb, red, blue)) {
+    /* Acid trip: the mark, focus rings, badges and every moving edge drift through the spectrum. */
+    :root[data-theme-family="funhouse"] .ui-brand svg { fill: oklch(var(--fh-mark-l) var(--fh-mark-c) var(--fh-hue, 330deg)); }
+    :root[data-theme-family="funhouse"] :focus-visible { --focus-ring: oklch(var(--fh-ring-l) var(--fh-ring-c) var(--fh-hue, 330deg)); }
+    :root[data-theme-family="funhouse"] .ui-count:not(.ui-count--neutral) {
+        box-shadow: 0 0 0 2px oklch(var(--fh-edge-l) var(--fh-edge-c) calc(var(--fh-hue, 330deg) + 180deg));
+    }
+
+    /* Sent bubbles: a drifting wash under the ink (AA at every hue) inside a rainbow rim. */
+    :root[data-theme-family="funhouse"] .msg-row--out:not(.is-selected):not(.is-pressed) .msg-bubble:not(.msg-bubble--media):not(.msg-bubble--emoji) {
+        border: 2px solid transparent;
+        padding: 5px 10px;
+        background: linear-gradient(120deg,
+                oklch(var(--fh-wash-l) var(--fh-wash-c) var(--fh-hue, 330deg) / 0.55),
+                oklch(var(--fh-wash-l) var(--fh-wash-c) calc(var(--fh-hue, 330deg) + 90deg) / 0.55)) padding-box,
+            linear-gradient(var(--surface-panel), var(--surface-panel)) padding-box,
+            linear-gradient(120deg, oklch(var(--fh-edge-l) var(--fh-edge-c) var(--fh-hue, 330deg)),
+                oklch(var(--fh-edge-l) var(--fh-edge-c) calc(var(--fh-hue, 330deg) + 120deg)),
+                oklch(var(--fh-edge-l) var(--fh-edge-c) calc(var(--fh-hue, 330deg) + 240deg))) border-box;
+    }
+    :root[data-theme-family="funhouse"] .msg-row--out:not(.is-selected):not(.is-pressed) .msg-bubble--voice { padding: 4px 10px 4px 4px; }
+
+    /* The composer's rim and every pane's headline rule run the spectrum. */
+    :root[data-theme-family="funhouse"] .cmp-pill {
+        margin: -1px;
+        border: 2px solid transparent;
+        background: linear-gradient(var(--input-bg), var(--input-bg)) padding-box,
+            linear-gradient(90deg, oklch(var(--fh-ring-l) var(--fh-ring-c) var(--fh-hue, 330deg)),
+                oklch(var(--fh-ring-l) var(--fh-ring-c) calc(var(--fh-hue, 330deg) + 90deg)),
+                oklch(var(--fh-ring-l) var(--fh-ring-c) calc(var(--fh-hue, 330deg) + 180deg)),
+                oklch(var(--fh-ring-l) var(--fh-ring-c) calc(var(--fh-hue, 330deg) + 270deg)),
+                oklch(var(--fh-ring-l) var(--fh-ring-c) var(--fh-hue, 330deg))) 0 0 / 200% 100% border-box;
+    }
+    :root[data-theme-family="funhouse"] .ui-pane-head { position: relative; }
+    :root[data-theme-family="funhouse"] .ui-pane-head::after {
+        content: ''; position: absolute; left: calc(var(--ui-gutter) + 6px); right: calc(var(--ui-gutter) + 6px); bottom: 0;
+        height: 3px; border-radius: 999px; pointer-events: none;
+        -webkit-mask: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent);
+        mask: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent);
+        background: linear-gradient(90deg, oklch(var(--fh-edge-l) var(--fh-edge-c) var(--fh-hue, 330deg)),
+            oklch(var(--fh-edge-l) var(--fh-edge-c) calc(var(--fh-hue, 330deg) + 90deg)),
+            oklch(var(--fh-edge-l) var(--fh-edge-c) calc(var(--fh-hue, 330deg) + 180deg)),
+            oklch(var(--fh-edge-l) var(--fh-edge-c) calc(var(--fh-hue, 330deg) + 270deg)),
+            oklch(var(--fh-edge-l) var(--fh-edge-c) var(--fh-hue, 330deg))) 0 0 / 200% 100%;
+    }
+    @media (max-width: 768px) {
+        :root[data-theme-family="funhouse"] .ui-pane-head::after {
+            left: 0; right: 0; border-radius: 0; -webkit-mask: none; mask: none;
+        }
+    }
+
+    /* Primary actions: a spectrum at the one lightness their label reads on (AA at every hue). */
+    :root[data-theme-family="funhouse"] :is(.ui-btn--primary:not(.ui-btn--danger), .ui-fab, .ui-send:not(:disabled)) {
+        background: linear-gradient(115deg, oklch(var(--fh-btn-l) var(--fh-btn-c) var(--fh-hue, 330deg)),
+            oklch(var(--fh-btn-l) var(--fh-btn-c) calc(var(--fh-hue, 330deg) + 60deg)),
+            oklch(var(--fh-btn-l) var(--fh-btn-c) calc(var(--fh-hue, 330deg) + 120deg))) 0 0 / 200% 100%;
+    }
+    :root[data-theme-family="funhouse"] :is(.ui-btn--primary:not(.ui-btn--danger), .ui-fab, .ui-send:not(:disabled)):is(:hover, .is-hover, :active, .is-press) {
+        --fh-btn-l: var(--fh-btn-l-press);
+    }
+
+    /* Circus: the current page is a big-top stripe that marches like a barber's pole. Its bands differ in hue at
+       one lightness, so the march moves colour, not brightness. */
+    :root[data-theme-family="funhouse"] .ui-nav-item[aria-current="page"] {
+        background: repeating-linear-gradient(115deg,
+            oklch(var(--fh-wash-l) var(--fh-wash-c) var(--fh-hue, 330deg) / 0.55) 0 10px,
+            oklch(var(--fh-wash-l) var(--fh-wash-c) calc(var(--fh-hue, 330deg) + 150deg) / 0.55) 10px 20px);
+    }
+    :root[data-theme-family="funhouse"] .ui-tab { isolation: isolate; }
+    :root[data-theme-family="funhouse"] .ui-tab[aria-current="page"]::before {
+        content: ''; position: absolute; z-index: -1; left: 50%; top: 50%; width: 60px; height: 34px; margin: -17px 0 0 -30px;
+        border-radius: 17px; pointer-events: none;
+        box-shadow: inset 0 0 0 1.5px oklch(var(--fh-edge-l) var(--fh-edge-c) calc(var(--fh-hue, 330deg) + 180deg));
+        background: repeating-linear-gradient(115deg,
+            oklch(var(--fh-wash-l) var(--fh-wash-c) var(--fh-hue, 330deg) / 0.70) 0 10px,
+            oklch(var(--fh-wash-l) var(--fh-wash-c) calc(var(--fh-hue, 330deg) + 150deg) / 0.70) 10px 20px);
+    }
+
+    /* Funhouse mirror: selected things are warped glass, a tilting sheen sweeping over a drifting wash. */
+    :root[data-theme-family="funhouse"] :is(.ui-row:is([aria-current="true"], [aria-current="page"]),
+        .settings-choice[aria-checked="true"], .ui-seg > button[aria-checked="true"], .ui-chip[aria-checked="true"]) {
+        background: linear-gradient(var(--fh-tilt, 105deg), transparent 32%, var(--fh-sheen) 50%, transparent 68%) 0 0 / 300% 100%,
+            linear-gradient(100deg,
+                oklch(var(--fh-wash-l) var(--fh-wash-c) var(--fh-hue, 330deg) / 0.50),
+                oklch(var(--fh-wash-l) var(--fh-wash-c) calc(var(--fh-hue, 330deg) + 70deg) / 0.22) 35%,
+                oklch(var(--fh-wash-l) var(--fh-wash-c) calc(var(--fh-hue, 330deg) + 140deg) / 0.55) 65%,
+                oklch(var(--fh-wash-l) var(--fh-wash-c) calc(var(--fh-hue, 330deg) + 210deg) / 0.25)) 0 0 / 220% 100%;
+    }
+    /* The caller seen through a warped, rainbow-wig mirror. It hangs on .call-who, which the call screen keeps
+       while it redraws the avatar every second, so the motion never restarts. */
+    :root[data-theme-family="funhouse"] .call-who { --fh-halo: 132px; position: relative; isolation: isolate; padding-top: 12px; }
+    :root[data-theme-family="funhouse"][data-text-scale-tier="xlarge"] .call-who { --fh-halo: 84px; }
+    @media (max-height: 640px) { :root[data-theme-family="funhouse"] .call-who { --fh-halo: 84px; } }
+    :root[data-theme-family="funhouse"] .call-who::before {
+        content: ''; position: absolute; z-index: -1; top: 2px; left: 50%; width: var(--fh-halo); height: var(--fh-halo);
+        margin-left: calc(var(--fh-halo) / -2); border-radius: 50%; pointer-events: none;
+        background: conic-gradient(oklch(var(--fh-edge-l) 0.2 var(--fh-hue, 330deg)), oklch(var(--fh-edge-l) 0.2 calc(var(--fh-hue, 330deg) + 60deg)),
+            oklch(var(--fh-edge-l) 0.2 calc(var(--fh-hue, 330deg) + 120deg)), oklch(var(--fh-edge-l) 0.2 calc(var(--fh-hue, 330deg) + 180deg)),
+            oklch(var(--fh-edge-l) 0.2 calc(var(--fh-hue, 330deg) + 240deg)), oklch(var(--fh-edge-l) 0.2 calc(var(--fh-hue, 330deg) + 300deg)),
+            oklch(var(--fh-edge-l) 0.2 var(--fh-hue, 330deg)));
+    }
+    /* Motion: small elements only, stepped, never with Reduce Motion. */
+    @media (prefers-reduced-motion: no-preference) {
+        :root[data-theme-family="funhouse"] .ui-tab[aria-current="page"]::before,
+        :root[data-theme-family="funhouse"] .msg-row--out .msg-bubble:not(.msg-highlight),
+        :root[data-theme-family="funhouse"] .ui-count:not(.ui-count--neutral),
+        :root[data-theme-family="funhouse"] :focus-visible:not(.msg-highlight):not(.welcome-shake):not(.ttt-cell) {
+            animation: fh-cycle 16s steps(128) infinite;
+        }
+        :root[data-theme-family="funhouse"] .ui-brand svg {
+            animation: fh-cycle 16s steps(128) infinite;
+        }
+        :root[data-theme-family="funhouse"] .ui-nav-item[aria-current="page"] {
+            animation: fh-cycle 16s steps(128) infinite, fh-pole 2.2s steps(22) infinite;
+        }
+        :root[data-theme-family="funhouse"] .cmp-pill,
+        :root[data-theme-family="funhouse"] .ui-pane-head::after,
+        :root[data-theme-family="funhouse"] .ui-btn--primary:not(.ui-btn--danger),
+        :root[data-theme-family="funhouse"] .ui-fab,
+        :root[data-theme-family="funhouse"] .ui-send:not(:disabled) {
+            animation: fh-cycle 16s steps(128) infinite, fh-wave 6s steps(60) infinite alternate;
+        }
+        :root[data-theme-family="funhouse"] :is(.ui-row:is([aria-current="true"], [aria-current="page"]),
+            .settings-choice[aria-checked="true"], .ui-seg > button[aria-checked="true"], .ui-chip[aria-checked="true"]) {
+            animation: fh-cycle 16s steps(128) infinite, fh-mirror 5s steps(50) infinite alternate,
+                fh-tilt 3.4s steps(34) infinite alternate;
+        }
+        :root[data-theme-family="funhouse"] .call-who::before {
+            animation: fh-cycle 16s steps(128) infinite, fh-warp 5s ease-in-out infinite alternate;
+        }
+        :root[data-theme-family="funhouse"] .ui-tab[aria-current="page"] .ui-ico { animation: fh-boing .7s cubic-bezier(.34, 1.56, .64, 1); }
+    }
+}

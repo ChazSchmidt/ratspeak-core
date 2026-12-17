@@ -1,0 +1,11 @@
+{
+  "build": {
+    "beforeBuildCommand": "bash src-tauri/scripts/build-host-sidecar.sh"
+  },
+  "bundle": {
+    "externalBin": [
+      "binaries/ratspeakd",
+      "binaries/ratspeakctl"
+    ]
+  }
+}

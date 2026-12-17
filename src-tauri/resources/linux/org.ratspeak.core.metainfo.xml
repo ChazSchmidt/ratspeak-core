@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>org.ratspeak.core</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>LicenseRef-Reticulum-License</project_license>
+  <name>Ratspeak Core</name>
+  <summary>The Reticulum network service behind Ratspeak</summary>
+  <description>
+    <p>Ratspeak Core runs the Reticulum node behind Ratspeak: your identities, connections and hosting. It keeps running when Ratspeak is closed, so messages still arrive.</p>
+  </description>
+  <developer_name>Ratspeak LLC</developer_name>
+  <developer id="org.ratspeak">
+    <name>Ratspeak LLC</name>
+  </developer>
+  <url type="homepage">https://ratspeak.org</url>
+  <launchable type="desktop-id">Ratspeak Core.desktop</launchable>
+  <icon type="stock">ratspeak-core</icon>
+  <categories>
+    <category>Network</category>
+    <category>Utility</category>
+  </categories>
+  <provides>
+    <binary>ratspeak-core</binary>
+  </provides>
+</component>

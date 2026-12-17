@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>Label</key>
+	<string>org.ratspeak.core.host</string>
+	<key>AssociatedBundleIdentifiers</key>
+	<array>
+		<string>org.ratspeak.core</string>
+	</array>
+	<key>BundleProgram</key>
+	<string>Contents/Helpers/Ratspeak Core Host.app/Contents/MacOS/ratspeakd</string>
+	<key>ProgramArguments</key>
+	<array>
+		<string>ratspeakd</string>
+		<string>--wait</string>
+		<string>15</string>
+		<string>--supervised</string>
+		<string>--adopt</string>
+		<string>--core-agreement</string>
+	</array>
+	<key>RunAtLoad</key>
+	<true/>
+	<key>KeepAlive</key>
+	<dict>
+		<key>SuccessfulExit</key>
+		<false/>
+	</dict>
+	<key>ExitTimeOut</key>
+	<integer>15</integer>
+	<key>ProcessType</key>
+	<string>Interactive</string>
+</dict>
+</plist>

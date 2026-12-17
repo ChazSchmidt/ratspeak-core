@@ -1,0 +1,174 @@
+//! Adopting a Ratspeak 1.x profile through the host: only with consent, one
+//! owner record while it holds the profile, the reason left behind when it
+//! cannot open it, the one-time notice, and one identity creation.
+
+use std::path::Path;
+
+use ratspeak_host::host::{Host, HostOptions, is_legacy_profile};
+use ratspeak_ipc::owner::{self, Phase};
+use ratspeak_ipc_client::{CallReply, ClientKind, HostClient};
+use serde_json::{Value, json};
+
+/// Ratspeak 1.0.36's profile (schema 46), in WAL mode as 1.0.36 leaves it.
+fn production_profile(root: &Path) {
+    let dir = root.join(".ratspeak");
+    std::fs::create_dir_all(&dir).unwrap();
+    let conn = rusqlite::Connection::open(dir.join("ratspeak.db")).unwrap();
+    conn.execute_batch(include_str!(
+        "../../ratspeak-db/tests/fixtures/production-1.0.36.sql"
+    ))
+    .unwrap();
+    conn.execute_batch("PRAGMA journal_mode=WAL;").unwrap();
+}
+
+fn options(root: &Path, adopt: bool) -> HostOptions {
+    HostOptions {
+        adopt_legacy: adopt,
+        ..HostOptions::at(ratspeak_ipc::Endpoint::for_data_root(root))
+    }
+}
+
+async fn start(root: &Path, adopt: bool) -> Result<Host, ratspeak_host::host::HostError> {
+    Host::start_with_options(
+        root.to_path_buf(),
+        "test",
+        ratspeak_host::HostLimits::desktop(),
+        options(root, adopt),
+    )
+    .await
+}
+
+async fn json(client: &HostClient, name: &str, payload: Value) -> Value {
+    match client.call(name, payload).await.unwrap() {
+        CallReply::Json(value) => value,
+        CallReply::Binary(_) => panic!("{name} replied with bytes"),
+    }
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn a_1x_profile_is_adopted_only_with_consent_and_said_once() {
+    let root = tempfile::tempdir().unwrap();
+    production_profile(root.path());
+    let db = root.path().join(".ratspeak/ratspeak.db");
+    let bytes = std::fs::read(&db).unwrap();
+
+    // A host nobody asked to adopt leaves 1.x data exactly as it was, and says why.
+    let Err(error) = start(root.path(), false).await else {
+        panic!("a 1.x profile opened without consent");
+    };
+    assert!(is_legacy_profile(&error), "{error}");
+    assert_eq!(std::fs::read(&db).unwrap(), bytes);
+    let failure = owner::read_failure(root.path()).expect("the reason is left behind");
+    assert_eq!(
+        (failure.reason.as_str(), failure.schema),
+        ("legacy_profile", Some(46))
+    );
+    assert!(
+        owner::read_owner(root.path()).is_none(),
+        "no owner once it gave up"
+    );
+
+    // Ratspeak Core's host adopts it, and holds it under its owner record.
+    let host = start(root.path(), true).await.unwrap();
+    let record = owner::read_owner(root.path()).expect("the owner record");
+    assert_eq!(
+        (record.pid, record.phase),
+        (std::process::id(), Phase::Serving)
+    );
+    assert!(
+        owner::read_failure(root.path()).is_none(),
+        "a start clears the last failure"
+    );
+
+    let (network, _events) = HostClient::connect(host.endpoint(), ClientKind::NetworkApp, "test")
+        .await
+        .unwrap();
+    let (messenger, _messages) =
+        HostClient::connect(host.endpoint(), ClientKind::Messenger, "test")
+            .await
+            .unwrap();
+    let info = json(&messenger, "host_info", json!({})).await;
+    assert_eq!(info["schema"], 100);
+    assert_eq!(info["core_version"], ratspeak_common::display_version());
+    assert_eq!(info["adoption"]["state"], "done");
+    assert_eq!(info["adoption"]["from_schema"], 46);
+    assert_eq!(info["adoption"]["notice"], true);
+    assert!(info["adoption"]["copy_until"].as_u64().is_some());
+
+    // The messenger marks the notice seen, for every app.
+    json(&messenger, "api_adoption_notice_seen", json!({})).await;
+    let info = json(&network, "host_info", json!({})).await;
+    assert_eq!(info["adoption"]["notice"], false);
+
+    drop((network, messenger));
+    host.stop().await;
+    assert!(owner::read_owner(root.path()).is_none(), "removed on stop");
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn a_fresh_profile_has_no_adoption_and_needs_no_consent() {
+    let root = tempfile::tempdir().unwrap();
+    let host = start(root.path(), false).await.unwrap();
+    let (client, _events) = HostClient::connect(host.endpoint(), ClientKind::Messenger, "test")
+        .await
+        .unwrap();
+    let info = json(&client, "host_info", json!({})).await;
+    assert_eq!(info["adoption"], json!({ "state": "none" }));
+    drop(client);
+    host.stop().await;
+}
+
+/// One identity creation per profile, even when none is active.
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn the_welcome_creates_no_second_identity_beside_an_inactive_one() {
+    let root = tempfile::tempdir().unwrap();
+    let host = start(root.path(), false).await.unwrap();
+    let (network, _events) = HostClient::connect(host.endpoint(), ClientKind::NetworkApp, "test")
+        .await
+        .unwrap();
+    let created = json(
+        &network,
+        "api_setup_create",
+        json!({ "displayName": "Ada" }),
+    )
+    .await;
+    assert_eq!(created["ok"], true, "{created}");
+    let hash = created["identity_hash"].as_str().unwrap().to_owned();
+    // An identity left saved but not in use, as an older build or a switch-away leaves it.
+    ratspeak_host::db::deactivate_identity(&host.state.db, &hash).unwrap();
+    let again = network
+        .call("api_setup_create", json!({ "displayName": "Bea" }))
+        .await;
+    let error = again.expect_err("a second identity was created");
+    assert_eq!(error.code, ratspeak_ipc::codes::CONFLICT, "{error:?}");
+    assert_eq!(
+        ratspeak_host::db::get_all_identities(&host.state.db).len(),
+        1
+    );
+    drop(network);
+    host.stop().await;
+}
+
+/// Never two writers: while another process holds the lock (Ratspeak 1.x), even
+/// a host allowed to adopt changes nothing.
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn a_held_profile_is_never_adopted() {
+    let root = tempfile::tempdir().unwrap();
+    production_profile(root.path());
+    let db = root.path().join(".ratspeak/ratspeak.db");
+    let bytes = std::fs::read(&db).unwrap();
+    // An independent handle stands in for Ratspeak 1.1's process.
+    let lock = std::fs::File::create(root.path().join(ratspeak_ipc::OWNER_LOCK_FILE)).unwrap();
+    lock.try_lock().unwrap();
+    let Err(error) = start(root.path(), true).await else {
+        panic!("adopted beside another owner");
+    };
+    assert!(ratspeak_host::host::is_profile_busy(&error), "{error}");
+    assert_eq!(std::fs::read(&db).unwrap(), bytes);
+    assert!(!root.path().join(".ratspeak/backups").exists());
+    assert!(owner::read_owner(root.path()).is_none());
+    assert!(
+        owner::read_failure(root.path()).is_none(),
+        "a busy profile is not the host's to mark"
+    );
+}

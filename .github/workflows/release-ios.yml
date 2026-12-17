@@ -1,0 +1,305 @@
+name: Release iOS
+
+# Ratspeak Core for iPhone and iPad (org.ratspeak.core) with its packet tunnel
+# (org.ratspeak.core.tunnel), both in the App Group group.org.ratspeak.core:
+# archived, signed with App Store profiles and uploaded to App Store Connect.
+# testflight builds any reviewed candidate; appstore builds only the exact
+# annotated release tag.
+
+on:
+  workflow_dispatch:
+    inputs:
+      source_ref:
+        description: "Commit or ref to build; defaults to the selected dispatch ref."
+        required: false
+        type: string
+      release_tag:
+        description: "Release tag (vX.Y.Z): the artifact label, and for appstore the exact annotated tag."
+        required: false
+        type: string
+      build_mode:
+        description: "testflight: a reviewed candidate for TestFlight. appstore: the release tag, for App Store submission."
+        required: true
+        default: testflight
+        type: choice
+        options:
+          - testflight
+          - appstore
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-ios-${{ inputs.release_tag || github.ref }}
+  cancel-in-progress: false
+
+env:
+  TOOLCHAINS: com.apple.dt.toolchain.XcodeDefault
+  IOS_APP_BUNDLE_ID: org.ratspeak.core
+  IOS_TUNNEL_BUNDLE_ID: org.ratspeak.core.tunnel
+  IOS_APP_GROUP: group.org.ratspeak.core
+
+jobs:
+  build:
+    name: iOS
+    runs-on: xcode-27
+    timeout-minutes: 150
+    steps:
+      - name: Checkout Ratspeak Core
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          path: Ratspeak
+          fetch-depth: 0
+          ref: ${{ inputs.source_ref || github.sha }}
+
+      - name: Setup source qualification Node
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 22.22.0
+
+      - name: Load reviewed source set
+        id: source
+        shell: bash
+        working-directory: Ratspeak
+        run: node scripts/release/source-integrity.mjs github-outputs >> "$GITHUB_OUTPUT"
+
+      - name: Checkout rsReticulum
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          repository: ${{ github.repository_owner }}/rsReticulum
+          ref: ${{ steps.source.outputs.rsreticulum_ref }}
+          path: rsReticulum
+          fetch-depth: 0
+
+      - name: Checkout rsLXMF
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          repository: ${{ github.repository_owner }}/rsLXMF
+          ref: ${{ steps.source.outputs.rslxmf_ref }}
+          path: rsLXMF
+          fetch-depth: 0
+
+      - name: Checkout rsLXST
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          repository: ${{ github.repository_owner }}/rsLXST
+          ref: ${{ steps.source.outputs.rslxst_ref }}
+          path: rsLXST
+          fetch-depth: 0
+
+      - name: Checkout lrgp-rs
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          repository: ${{ github.repository_owner }}/lrgp-rs
+          ref: ${{ steps.source.outputs.lrgp_ref }}
+          path: lrgp-rs
+          fetch-depth: 0
+
+      - name: Verify reviewed source set
+        shell: bash
+        working-directory: Ratspeak
+        run: node scripts/release/source-integrity.mjs verify-release-source
+
+      - name: Verify the release tag
+        if: ${{ inputs.build_mode == 'appstore' }}
+        shell: bash
+        working-directory: Ratspeak
+        env:
+          RELEASE_REF: ${{ inputs.release_tag }}
+        run: node scripts/release/source-integrity.mjs verify-release-ref "$RELEASE_REF"
+
+      - name: Label the build
+        shell: bash
+        env:
+          RELEASE_VERSION: ${{ inputs.release_tag || github.ref_name }}
+        run: |
+          case "${RELEASE_VERSION:?Missing release version.}" in
+            */*|*\\*)
+              echo "Release version must not contain path separators: $RELEASE_VERSION" >&2
+              exit 1
+              ;;
+          esac
+          echo "RATSPEAK_RELEASE_LABEL=$RELEASE_VERSION" >> "$GITHUB_ENV"
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@6c977a6ca4077a0ceb28ffbe03f59d46e9ac8772
+        with:
+          toolchain: ${{ steps.source.outputs.rust_toolchain }}
+          targets: aarch64-apple-ios
+
+      - name: Cache cargo
+        uses: Swatinem/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6
+        with:
+          key: ios
+          # ios/build-rust.sh builds both workspaces into Ratspeak/target.
+          workspaces: |
+            Ratspeak -> target
+            Ratspeak/src-tauri -> ../target
+          save-if: ${{ github.ref == 'refs/heads/main' }}
+
+      - name: Select reviewed Xcode
+        run: sudo xcode-select -s /Applications/Xcode_27.2.app
+
+      - name: Validate Apple toolchain
+        shell: bash
+        working-directory: Ratspeak
+        run: bash scripts/release/assert-apple-toolchain.sh
+
+      - name: Validate iOS project metadata
+        shell: bash
+        working-directory: Ratspeak
+        run: bash scripts/release/assert-ios-project-metadata.sh .
+
+      - name: Validate signing configuration
+        shell: bash
+        env:
+          IOS_DISTRIBUTION_CERTIFICATE_BASE64: ${{ secrets.IOS_DISTRIBUTION_CERTIFICATE_BASE64 }}
+          IOS_DISTRIBUTION_CERTIFICATE_PASSWORD: ${{ secrets.IOS_DISTRIBUTION_CERTIFICATE_PASSWORD }}
+          IOS_PROVISIONING_PROFILE_BASE64: ${{ secrets.IOS_PROVISIONING_PROFILE_BASE64 }}
+          IOS_TUNNEL_PROVISIONING_PROFILE_BASE64: ${{ secrets.IOS_TUNNEL_PROVISIONING_PROFILE_BASE64 }}
+          APPSTORE_API_PRIVATE_KEY: ${{ secrets.APPSTORE_API_PRIVATE_KEY }}
+          APPLE_TEAM_ID: ${{ vars.APPLE_TEAM_ID }}
+          APPSTORE_API_KEY_ID: ${{ vars.APPSTORE_API_KEY_ID }}
+          APPSTORE_ISSUER_ID: ${{ vars.APPSTORE_ISSUER_ID }}
+        run: |
+          for name in \
+            IOS_DISTRIBUTION_CERTIFICATE_BASE64 \
+            IOS_DISTRIBUTION_CERTIFICATE_PASSWORD \
+            IOS_PROVISIONING_PROFILE_BASE64 \
+            IOS_TUNNEL_PROVISIONING_PROFILE_BASE64 \
+            APPSTORE_API_PRIVATE_KEY \
+            APPLE_TEAM_ID \
+            APPSTORE_API_KEY_ID \
+            APPSTORE_ISSUER_ID; do
+            if [ -z "${!name:-}" ]; then
+              echo "Missing required signing configuration: $name" >&2
+              exit 1
+            fi
+          done
+
+      - name: Import iOS signing credentials
+        shell: bash
+        env:
+          IOS_DISTRIBUTION_CERTIFICATE_BASE64: ${{ secrets.IOS_DISTRIBUTION_CERTIFICATE_BASE64 }}
+          IOS_DISTRIBUTION_CERTIFICATE_PASSWORD: ${{ secrets.IOS_DISTRIBUTION_CERTIFICATE_PASSWORD }}
+          IOS_PROVISIONING_PROFILE_BASE64: ${{ secrets.IOS_PROVISIONING_PROFILE_BASE64 }}
+          IOS_TUNNEL_PROVISIONING_PROFILE_BASE64: ${{ secrets.IOS_TUNNEL_PROVISIONING_PROFILE_BASE64 }}
+          APPLE_TEAM_ID: ${{ vars.APPLE_TEAM_ID }}
+        run: |
+          set -euo pipefail
+          certificate="$RUNNER_TEMP/ios_distribution.p12"
+          keychain="$RUNNER_TEMP/app-signing.keychain-db"
+          password="$(uuidgen)"
+          echo "RATSPEAK_SIGNING_KEYCHAIN=$keychain" >> "$GITHUB_ENV"
+
+          printf '%s' "$IOS_DISTRIBUTION_CERTIFICATE_BASE64" | base64 --decode > "$certificate"
+          security create-keychain -p "$password" "$keychain"
+          security set-keychain-settings -lut 21600 "$keychain"
+          security unlock-keychain -p "$password" "$keychain"
+          security import "$certificate" -P "$IOS_DISTRIBUTION_CERTIFICATE_PASSWORD" -A -t cert -f pkcs12 -k "$keychain"
+          security set-key-partition-list -S apple-tool:,apple: -s -k "$password" "$keychain"
+          security list-keychain -d user -s "$keychain"
+          rm -f "$certificate"
+          security find-identity -v -p codesigning "$keychain" | grep -Eq '[1-9][0-9]* valid identities found'
+
+          # One App Store profile per target: the app's carries time-sensitive alerts, the tunnel's multicast.
+          printf '%s' "$IOS_PROVISIONING_PROFILE_BASE64" | base64 --decode > "$RUNNER_TEMP/app.mobileprovision"
+          printf '%s' "$IOS_TUNNEL_PROVISIONING_PROFILE_BASE64" | base64 --decode > "$RUNNER_TEMP/tunnel.mobileprovision"
+          app_uuid="$(bash Ratspeak/scripts/release/assert-ios-signing-profile.sh \
+            "$RUNNER_TEMP/app.mobileprovision" "$APPLE_TEAM_ID" "$IOS_APP_BUNDLE_ID" "$IOS_APP_GROUP" --time-sensitive)"
+          tunnel_uuid="$(bash Ratspeak/scripts/release/assert-ios-signing-profile.sh \
+            "$RUNNER_TEMP/tunnel.mobileprovision" "$APPLE_TEAM_ID" "$IOS_TUNNEL_BUNDLE_ID" "$IOS_APP_GROUP" --multicast)"
+          for directory in \
+            "$HOME/Library/MobileDevice/Provisioning Profiles" \
+            "$HOME/Library/Developer/Xcode/UserData/Provisioning Profiles"; do
+            mkdir -p "$directory"
+            cp "$RUNNER_TEMP/app.mobileprovision" "$directory/$app_uuid.mobileprovision"
+            cp "$RUNNER_TEMP/tunnel.mobileprovision" "$directory/$tunnel_uuid.mobileprovision"
+          done
+          echo "RATSPEAK_APP_PROFILE_UUID=$app_uuid" >> "$GITHUB_ENV"
+          echo "RATSPEAK_TUNNEL_PROFILE_UUID=$tunnel_uuid" >> "$GITHUB_ENV"
+
+      # The Xcode project builds both Rust libraries through ios/build-rust.sh.
+      # Each target takes its own profile: the app's WRAPPER_EXTENSION is app,
+      # the tunnel's appex. Release builds keep the tunnel's memory log off.
+      - name: Archive and export the IPA
+        shell: bash
+        working-directory: Ratspeak
+        env:
+          APPLE_TEAM_ID: ${{ vars.APPLE_TEAM_ID }}
+          # The display version: the release tag, else VERSION (ratspeak-common's build script).
+          RATSPEAK_DISPLAY_VERSION: ${{ inputs.release_tag }}
+        run: |
+          set -euo pipefail
+          archive="$RUNNER_TEMP/RatspeakCore.xcarchive"
+          # shellcheck disable=SC2016 # Xcode, not the shell, expands the profile setting.
+          xcodebuild -project src-tauri/gen/apple/ratspeak-core.xcodeproj -scheme ratspeak-core_iOS \
+            -configuration release -destination 'generic/platform=iOS' \
+            -derivedDataPath "$RUNNER_TEMP/ios-derived-data" -archivePath "$archive" \
+            CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM="$APPLE_TEAM_ID" \
+            CODE_SIGN_IDENTITY="Apple Distribution" \
+            RATSPEAK_PROFILE_app="$RATSPEAK_APP_PROFILE_UUID" \
+            RATSPEAK_PROFILE_appex="$RATSPEAK_TUNNEL_PROFILE_UUID" \
+            'PROVISIONING_PROFILE_SPECIFIER=$(RATSPEAK_PROFILE_$(WRAPPER_EXTENSION))' \
+            RATSPEAK_MEMORY_LOG=NO \
+            OTHER_CODE_SIGN_FLAGS="--keychain $RATSPEAK_SIGNING_KEYCHAIN" archive
+          options="$RUNNER_TEMP/ExportOptions.plist"
+          plutil -create xml1 "$options"
+          plutil -insert method -string app-store-connect "$options"
+          plutil -insert signingStyle -string manual "$options"
+          plutil -insert teamID -string "$APPLE_TEAM_ID" "$options"
+          plutil -insert destination -string export "$options"
+          plutil -insert provisioningProfiles -dictionary "$options"
+          plutil -insert "provisioningProfiles.${IOS_APP_BUNDLE_ID//./\\.}" -string "$RATSPEAK_APP_PROFILE_UUID" "$options"
+          plutil -insert "provisioningProfiles.${IOS_TUNNEL_BUNDLE_ID//./\\.}" -string "$RATSPEAK_TUNNEL_PROFILE_UUID" "$options"
+          export_dir="$RUNNER_TEMP/ios-export"
+          xcodebuild -exportArchive -archivePath "$archive" -exportOptionsPlist "$options" -exportPath "$export_dir"
+          mkdir -p dist/ios
+          mv "$export_dir/Ratspeak Core.ipa" "dist/ios/RatspeakCore-${RATSPEAK_RELEASE_LABEL}-ios.ipa"
+
+      - name: Validate the IPA
+        shell: bash
+        working-directory: Ratspeak
+        run: |
+          set -euo pipefail
+          ipa="dist/ios/RatspeakCore-${RATSPEAK_RELEASE_LABEL}-ios.ipa"
+          bash scripts/release/assert-ios-bundle.sh testflight "$ipa"
+          unpacked="$(mktemp -d "$RUNNER_TEMP/ratspeak-core-ipa.XXXXXX")"
+          ditto -x -k "$ipa" "$unpacked"
+          bash scripts/release/assert-no-tauri-dev-url.sh "$unpacked"
+          rm -rf "$unpacked"
+
+      - name: Generate source BOM
+        shell: bash
+        working-directory: Ratspeak
+        env:
+          RELEASE_REF: ${{ inputs.build_mode == 'appstore' && inputs.release_tag || '' }}
+        run: |
+          set -euo pipefail
+          args=(bom --output "dist/ios/RatspeakCore-${RATSPEAK_RELEASE_LABEL}-ios-source-bom.json")
+          if [[ -n "$RELEASE_REF" ]]; then
+            args+=(--release-ref "$RELEASE_REF")
+          fi
+          node scripts/release/source-integrity.mjs "${args[@]}"
+          (cd dist/ios && shasum -a 256 -- * > checksums-ios.txt)
+
+      - name: Upload artifacts
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: ratspeak-core-ios
+          path: Ratspeak/dist/ios/*
+          if-no-files-found: error
+          retention-days: 7
+
+      - name: Upload to App Store Connect
+        uses: apple-actions/upload-testflight-build@9fd28d4e690396e43caca69cef54cccccce77034
+        with:
+          app-path: Ratspeak/dist/ios/RatspeakCore-${{ env.RATSPEAK_RELEASE_LABEL }}-ios.ipa
+          issuer-id: ${{ vars.APPSTORE_ISSUER_ID }}
+          api-key-id: ${{ vars.APPSTORE_API_KEY_ID }}
+          api-private-key: ${{ secrets.APPSTORE_API_PRIVATE_KEY }}
+
+      - name: Remove temporary signing keychain
+        if: ${{ always() && env.RATSPEAK_SIGNING_KEYCHAIN != '' }}
+        shell: bash
+        run: security delete-keychain "$RATSPEAK_SIGNING_KEYCHAIN" || true

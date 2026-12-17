@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CFBundleDevelopmentRegion</key>
+	<string>$(DEVELOPMENT_LANGUAGE)</string>
+	<key>CFBundleDisplayName</key>
+	<string>Ratspeak Core</string>
+	<key>CFBundleExecutable</key>
+	<string>$(EXECUTABLE_NAME)</string>
+	<key>CFBundleIdentifier</key>
+	<string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
+	<key>CFBundleInfoDictionaryVersion</key>
+	<string>6.0</string>
+	<key>CFBundleName</key>
+	<string>$(PRODUCT_NAME)</string>
+	<key>CFBundlePackageType</key>
+	<string>APPL</string>
+	<key>CFBundleShortVersionString</key>
+	<string>1.0.0</string>
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleURLName</key>
+			<string>org.ratspeak.core</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>ratspeak-core</string>
+			</array>
+		</dict>
+	</array>
+	<key>CFBundleVersion</key>
+	<string>1101</string>
+	<key>LSApplicationQueriesSchemes</key>
+	<array>
+		<string>ratspeak</string>
+		<string>ratspeak-2</string>
+	</array>
+	<key>LSRequiresIPhoneOS</key>
+	<true/>
+	<key>NSBluetoothAlwaysUsageDescription</key>
+	<string>Ratspeak Core uses Bluetooth to connect to radios and nearby phones when you turn them on.</string>
+	<key>NSCameraUsageDescription</key>
+	<string>Ratspeak Core uses the camera to scan the QR code of a computer you add.</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>Ratspeak Core uses your approximate location only when you tap Use current location to place a radio you show on the public map.</string>
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>Required when you enable a TCP or Local interface in Network settings so Ratspeak Core can reach other nodes on your local network.</string>
+	<key>RatspeakAppGroup</key>
+	<string>group.$(RATSPEAK_BUNDLE_ID)</string>
+	<key>RatspeakTunnelBundle</key>
+	<string>$(RATSPEAK_BUNDLE_ID).tunnel</string>
+	<key>UIApplicationSceneManifest</key>
+	<dict>
+		<key>UIApplicationSupportsMultipleScenes</key>
+		<false/>
+	</dict>
+	<key>UILaunchStoryboardName</key>
+	<string>LaunchScreen</string>
+	<key>UIRequiredDeviceCapabilities</key>
+	<array>
+		<string>arm64</string>
+		<string>metal</string>
+	</array>
+	<key>UISupportedInterfaceOrientations</key>
+	<array>
+		<string>UIInterfaceOrientationPortrait</string>
+	</array>
+	<key>UISupportedInterfaceOrientations~ipad</key>
+	<array>
+		<string>UIInterfaceOrientationPortrait</string>
+		<string>UIInterfaceOrientationPortraitUpsideDown</string>
+		<string>UIInterfaceOrientationLandscapeLeft</string>
+		<string>UIInterfaceOrientationLandscapeRight</string>
+	</array>
+</dict>
+</plist>

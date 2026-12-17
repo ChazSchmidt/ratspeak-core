@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="en" data-channel-hosting="off">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-visual">
+    <meta name="theme-color" content="#ECEFF4">
+    <script src="/static/js/theme.js?v=ui-20260924-4"></script>
+    <script src="/static/js/text_scale.js?v=ui-20260924-4"></script>
+    <!-- Safe-area insets (--sat/--sab/--sal/--sar) are defined in 00-tokens.css
+         via env(safe-area-inset-*). iOS feeds env() through viewport-fit=cover +
+         WKWebView contentInsetAdjustmentBehavior=.never; Android MainActivity
+         injects pixel values via evaluateJavascript; desktop falls back to 0. -->
+    <title>Ratspeak Core</title>
+    <link rel="stylesheet" href="/static/fonts/fonts.css?v=ui-20260924-4">
+    <link rel="stylesheet" href="/static/style.css?v=ui-20260924-4">
+</head>
+<body class="checking-setup">
+
+<div class="app-layout">
+
+    <nav class="ui-sidebar shell-sidebar" id="sidebar" aria-label="Main">
+        <div class="shell-brand-row">
+            <div class="ui-brand"><svg viewBox="243 243 282 282" aria-hidden="true" focusable="false"><path d="M337.394 492.442C354.546 499.698 372.606 502.549 391.12 501.432C430.143 499.077 461.157 481.838 483.765 449.935C488.956 442.609 492.878 434.451 495.593 425.789C496.34 423.407 496.11 421.715 493.903 420.233C488.765 416.781 486.501 411.76 486.863 405.675C487.078 402.08 485.744 399.846 482.66 397.953C460.744 384.501 437.768 373.843 411.933 370.578C402.813 369.426 393.658 369.383 384.519 370.441C375.259 371.514 371.809 371.729 368.91 361.449C367.286 355.69 364.875 350.18 361.403 345.183C355.444 336.607 345.845 332.73 336.617 335.343C328.091 337.757 320.994 347.181 320.482 356.848C319.799 369.713 326.193 385.634 345.831 388.59C349.237 389.103 351.754 390.692 352.331 394.456C352.863 397.917 351.19 400.243 348.495 401.964C346.566 403.196 344.297 403.106 342.17 402.721C324.868 399.589 313.006 389.724 307.896 372.951C302.849 356.38 305.79 341.199 319.107 329.135C335.581 314.212 360.407 317.568 372.569 336.223C375.302 340.414 377.862 344.774 379.358 349.547C380.577 353.438 382.729 354.741 386.706 354.481C405.662 353.241 424.315 354.971 442.455 360.893C468.372 369.353 491.8 382.536 513.632 398.687C520.671 403.894 520.183 411.329 518.92 418.719C514.264 445.962 500.449 468.113 480.182 486.336C459.649 504.798 435.709 516.63 408.363 521.229C384.936 525.169 361.941 523.417 339.343 516.01C331.576 513.464 324.061 510.075 316.897 506.14C289.101 490.868 267.345 466.573 255.223 437.266C243.101 407.96 241.337 375.395 250.224 344.95C259.111 314.506 278.116 288.003 304.101 269.82C330.086 251.637 361.496 242.861 393.142 244.942C424.789 247.022 454.779 259.835 478.16 281.263C501.54 302.692 516.912 331.455 521.737 362.8C522.17 365.618 521.467 368.493 519.781 370.792C518.095 373.091 515.565 374.627 512.747 375.06C509.929 375.494 507.055 374.791 504.755 373.105C502.456 371.419 500.921 368.889 500.487 366.071C496.407 339.561 483.406 315.236 463.633 297.113C443.859 278.991 418.496 268.155 391.732 266.395C364.967 264.636 338.404 272.058 316.428 287.436C294.452 302.814 278.379 325.227 270.863 350.975C263.347 376.722 264.838 404.263 275.09 429.048C285.342 453.834 303.742 474.381 327.25 487.296C330.573 489.122 333.902 490.965 337.394 492.442Z"/><path d="M413.359 349.096C404.919 349.646 396.814 348.577 388.705 349.554C386.166 349.86 384.95 347.768 383.968 345.78C379.901 337.544 375.376 329.66 367.941 323.878C365.646 322.093 366.394 320.716 368.598 319.336C378.7 313.009 388.783 312.929 398.353 320.198C407.69 327.29 413.242 336.805 413.359 349.096z"/><path d="M416.259 403.921C409.831 402.488 406.506 398.314 407.266 393.149C407.978 388.313 412.475 384.62 417.476 384.765C422.283 384.905 426.108 388.728 426.433 393.715C426.797 399.32 423.344 402.931 416.259 403.921z"/><path d="M429.996 432.425C428.635 432.945 427.755 433.966 426.193 433.304C425.977 431.311 427.687 430.538 428.939 429.779C440.791 422.589 453.018 416.276 466.958 414.13C468.616 413.875 470.243 413.535 471.859 414.238C473.59 414.99 474.4 416.368 474.26 418.205C474.088 420.461 472.438 421.315 470.506 421.507C464.878 422.066 459.283 422.766 453.754 424.01C445.609 425.843 437.731 428.396 429.996 432.425z"/><path d="M447.801 446.334C454.332 438.529 460.71 431.013 469.38 426.065C472.339 424.376 476.492 421.189 478.867 425.889C481.255 430.614 476.074 431.38 473.14 432.701C464.067 436.787 456.552 443.062 449.014 449.34C447.84 450.318 447.113 452.136 444.96 451.752C444.784 449.433 446.559 448.205 447.801 446.334z"/></svg><span class="shell-brand-name">Ratspeak<small>Core</small></span></div>
+            <button type="button" class="ui-icon-btn ui-icon-btn--sm" id="sidebar-collapse-btn" aria-label="Collapse sidebar" title="Collapse sidebar"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="9" y1="3" x2="9" y2="21"/></svg></button>
+        </div>
+        <a class="ui-nav-item" data-view="network" href="#network"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="2" y="2" width="6" height="6" rx="1"/><rect x="16" y="2" width="6" height="6" rx="1"/><rect x="9" y="16" width="6" height="6" rx="1"/><path d="M5 8v3a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8"/><line x1="12" y1="13" x2="12" y2="16"/></svg><span class="lbl">Network</span><span class="ui-tooltip shell-tip" aria-hidden="true">Network</span></a>
+        <a class="ui-nav-item" data-view="hosting" href="#hosting"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="1.6" fill="currentColor" stroke="none"/><path d="M8.7 8.7a4.7 4.7 0 0 0 0 6.6M15.3 15.3a4.7 4.7 0 0 0 0-6.6"/><path d="M5.3 5.3a9.5 9.5 0 0 0 0 13.4M18.7 18.7a9.5 9.5 0 0 0 0-13.4"/></svg><span class="lbl">Hosting</span><span class="ui-tooltip shell-tip" aria-hidden="true">Hosting</span></a>
+        <a class="ui-nav-item" data-view="activity" href="#activity"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg><span class="lbl">Activity</span><span class="ui-tag ui-tag--accent" data-new-tag="activity" hidden>New</span><span class="ui-tooltip shell-tip" aria-hidden="true">Activity</span></a>
+        <a class="ui-nav-item" data-view="identity" href="#identity"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M2.6 17.4A2 2 0 0 0 2 18.8V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.2a2 2 0 0 0 1.4-.6l.8-.8A6.5 6.5 0 1 0 9.4 10.6z"/><circle cx="16.5" cy="7.5" r="1.5"/></svg><span class="lbl">Identity</span><span class="ui-tooltip shell-tip" aria-hidden="true">Identity</span></a>
+        <a class="ui-nav-item" data-view="settings" href="#settings"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span class="lbl">Settings</span><span class="ui-tooltip shell-tip" aria-hidden="true">Settings</span></a>
+        <div class="shell-foot">
+            <a class="ui-nav-item shell-me shell-me--reach is-reach-muted" id="sidebar-identity" data-view="identity" href="#identity" title="Open Identity"><span class="ui-avatar ui-avatar--32 shell-reach-ring" id="sidebar-identity-icon" aria-hidden="true"></span><span class="lbl"><span class="shell-me-name" id="sidebar-identity-name"></span><span class="ui-netstatus-word" id="sidebar-reach-word" role="status"></span></span><span class="ui-tooltip shell-tip" id="sidebar-identity-tip" aria-hidden="true"></span></a>
+        </div>
+    </nav>
+
+    <nav class="ui-tabbar shell-tabbar" id="bottom-bar" aria-label="Main">
+        <button type="button" class="ui-tab" data-view="network" aria-label="Network"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="2" y="2" width="6" height="6" rx="1"/><rect x="16" y="2" width="6" height="6" rx="1"/><rect x="9" y="16" width="6" height="6" rx="1"/><path d="M5 8v3a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8"/><line x1="12" y1="13" x2="12" y2="16"/></svg></button>
+        <button type="button" class="ui-tab" data-view="hosting" aria-label="Hosting"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="1.6" fill="currentColor" stroke="none"/><path d="M8.7 8.7a4.7 4.7 0 0 0 0 6.6M15.3 15.3a4.7 4.7 0 0 0 0-6.6"/><path d="M5.3 5.3a9.5 9.5 0 0 0 0 13.4M18.7 18.7a9.5 9.5 0 0 0 0-13.4"/></svg></button>
+        <button type="button" class="ui-tab" data-view="activity" aria-label="Activity"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></button>
+        <button type="button" class="ui-tab" data-view="identity" aria-label="Identity"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M2.6 17.4A2 2 0 0 0 2 18.8V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.2a2 2 0 0 0 1.4-.6l.8-.8A6.5 6.5 0 1 0 9.4 10.6z"/><circle cx="16.5" cy="7.5" r="1.5"/></svg></button>
+        <button type="button" class="ui-tab" data-view="settings" aria-label="Settings"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
+    </nav>
+
+    <div class="main-content" role="main">
+
+        <div class="view" id="view-setup">
+            <div class="solo ui-scroll">
+                <section class="ui-card solo-card">
+                    <span class="solo-mark" aria-hidden="true">
+                        <svg viewBox="243 243 282 282" focusable="false">
+                            <path d="M337.394 492.442C354.546 499.698 372.606 502.549 391.12 501.432C430.143 499.077 461.157 481.838 483.765 449.935C488.956 442.609 492.878 434.451 495.593 425.789C496.34 423.407 496.11 421.715 493.903 420.233C488.765 416.781 486.501 411.76 486.863 405.675C487.078 402.08 485.744 399.846 482.66 397.953C460.744 384.501 437.768 373.843 411.933 370.578C402.813 369.426 393.658 369.383 384.519 370.441C375.259 371.514 371.809 371.729 368.91 361.449C367.286 355.69 364.875 350.18 361.403 345.183C355.444 336.607 345.845 332.73 336.617 335.343C328.091 337.757 320.994 347.181 320.482 356.848C319.799 369.713 326.193 385.634 345.831 388.59C349.237 389.103 351.754 390.692 352.331 394.456C352.863 397.917 351.19 400.243 348.495 401.964C346.566 403.196 344.297 403.106 342.17 402.721C324.868 399.589 313.006 389.724 307.896 372.951C302.849 356.38 305.79 341.199 319.107 329.135C335.581 314.212 360.407 317.568 372.569 336.223C375.302 340.414 377.862 344.774 379.358 349.547C380.577 353.438 382.729 354.741 386.706 354.481C405.662 353.241 424.315 354.971 442.455 360.893C468.372 369.353 491.8 382.536 513.632 398.687C520.671 403.894 520.183 411.329 518.92 418.719C514.264 445.962 500.449 468.113 480.182 486.336C459.649 504.798 435.709 516.63 408.363 521.229C384.936 525.169 361.941 523.417 339.343 516.01C331.576 513.464 324.061 510.075 316.897 506.14C289.101 490.868 267.345 466.573 255.223 437.266C243.101 407.96 241.337 375.395 250.224 344.95C259.111 314.506 278.116 288.003 304.101 269.82C330.086 251.637 361.496 242.861 393.142 244.942C424.789 247.022 454.779 259.835 478.16 281.263C501.54 302.692 516.912 331.455 521.737 362.8C522.17 365.618 521.467 368.493 519.781 370.792C518.095 373.091 515.565 374.627 512.747 375.06C509.929 375.494 507.055 374.791 504.755 373.105C502.456 371.419 500.921 368.889 500.487 366.071C496.407 339.561 483.406 315.236 463.633 297.113C443.859 278.991 418.496 268.155 391.732 266.395C364.967 264.636 338.404 272.058 316.428 287.436C294.452 302.814 278.379 325.227 270.863 350.975C263.347 376.722 264.838 404.263 275.09 429.048C285.342 453.834 303.742 474.381 327.25 487.296C330.573 489.122 333.902 490.965 337.394 492.442Z"/>
+                            <path d="M413.359 349.096C404.919 349.646 396.814 348.577 388.705 349.554C386.166 349.86 384.95 347.768 383.968 345.78C379.901 337.544 375.376 329.66 367.941 323.878C365.646 322.093 366.394 320.716 368.598 319.336C378.7 313.009 388.783 312.929 398.353 320.198C407.69 327.29 413.242 336.805 413.359 349.096z"/>
+                            <path d="M416.259 403.921C409.831 402.488 406.506 398.314 407.266 393.149C407.978 388.313 412.475 384.62 417.476 384.765C422.283 384.905 426.108 388.728 426.433 393.715C426.797 399.32 423.344 402.931 416.259 403.921z"/>
+                            <path d="M429.996 432.425C428.635 432.945 427.755 433.966 426.193 433.304C425.977 431.311 427.687 430.538 428.939 429.779C440.791 422.589 453.018 416.276 466.958 414.13C468.616 413.875 470.243 413.535 471.859 414.238C473.59 414.99 474.4 416.368 474.26 418.205C474.088 420.461 472.438 421.315 470.506 421.507C464.878 422.066 459.283 422.766 453.754 424.01C445.609 425.843 437.731 428.396 429.996 432.425z"/>
+                            <path d="M447.801 446.334C454.332 438.529 460.71 431.013 469.38 426.065C472.339 424.376 476.492 421.189 478.867 425.889C481.255 430.614 476.074 431.38 473.14 432.701C464.067 436.787 456.552 443.062 449.014 449.34C447.84 450.318 447.113 452.136 444.96 451.752C444.784 449.433 446.559 448.205 447.801 446.334z"/>
+                        </svg>
+                    </span>
+                    <div class="setup-step" id="setup-step-1">
+                        <h1 class="solo-title" id="setup-welcome-title" tabindex="-1">Welcome to Ratspeak Core</h1>
+                        <p class="solo-lead" id="setup-welcome-lead">New networks, new freedoms.</p>
+                        <div class="solo-actions">
+                            <button type="button" class="ui-btn ui-btn--primary ui-btn--lg ui-btn--block" id="setup-generate-btn">Create identity</button>
+                            <div class="setup-alt">
+                                <button type="button" class="ui-btn ui-btn--quiet" id="setup-import-identity-btn">Restore an identity</button>
+                                <button type="button" class="ui-btn ui-btn--quiet" id="setup-hardware-key-btn">Use a hardware key</button>
+                                <button type="button" class="ui-btn ui-btn--quiet setup-restore-back" id="setup-restore-back-btn" hidden>Back to Ratspeak</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="setup-step" id="setup-step-ready" style="display:none;">
+                        <h1 class="solo-title" tabindex="-1">Welcome to Ratspeak Core</h1>
+                        <p class="solo-lead">Ratspeak’s identities are ready to move in. Turn on Ratspeak Core to keep them reachable.</p>
+                        <div class="solo-actions">
+                            <button type="button" class="ui-btn ui-btn--primary ui-btn--lg ui-btn--block" id="setup-ready-btn">Continue</button>
+                        </div>
+                    </div>
+                    <div class="setup-step" id="setup-step-bring" style="display:none;"></div>
+                    <div class="setup-step" id="setup-step-older" style="display:none;"></div>
+                    <div class="setup-step" id="setup-step-moving" style="display:none;">
+                        <h1 class="solo-title" tabindex="-1">Moving your identities in</h1>
+                        <p class="solo-lead">Ratspeak’s identities, messages, and contacts are coming over. This happens once, and can take a minute with a lot of photos.</p>
+                        <ol class="progress-steps is-running">
+                            <li class="progress-step is-active"><span class="progress-step-dot" aria-hidden="true"></span><span class="progress-step-label">Moving them from Ratspeak</span><span class="progress-step-meta"></span></li>
+                            <li class="progress-step"><span class="progress-step-dot" aria-hidden="true"></span><span class="progress-step-label">Starting Ratspeak Core</span><span class="progress-step-meta"></span></li>
+                        </ol>
+                        <div class="ui-sr" role="status">Moving your identities in</div>
+                    </div>
+                    <div class="setup-step" id="setup-step-agreement" style="display:none;"></div>
+                    <div class="setup-step" id="setup-step-vpn-off" style="display:none;">
+                        <h1 class="solo-title" tabindex="-1">VPN not allowed</h1>
+                        <p class="solo-lead">Ratspeak Core can’t connect without its VPN. Tap Try again, then choose Allow. Your browsing never goes through it.</p>
+                        <div class="solo-actions">
+                            <button type="button" class="ui-btn ui-btn--primary ui-btn--lg ui-btn--block" id="setup-vpn-on-btn">Try again</button>
+                        </div>
+                    </div>
+                    <div class="setup-step" id="setup-step-generating" style="display:none;">
+                        <h1 class="solo-title" tabindex="-1">Creating your identity</h1>
+                        <p class="solo-lead">This takes a moment.</p>
+                        <ol class="progress-steps is-running" id="setup-generate-steps">
+                            <li class="progress-step" id="setup-gen-keys"><span class="progress-step-dot" aria-hidden="true"></span><span class="progress-step-label">Generating your keys</span><span class="progress-step-meta"></span></li>
+                            <li class="progress-step" id="setup-gen-address"><span class="progress-step-dot" aria-hidden="true"></span><span class="progress-step-label">Deriving your LXMF address</span><span class="progress-step-meta"></span></li>
+                        </ol>
+                        <div class="ui-sr" role="status" id="setup-generate-live"></div>
+                    </div>
+                    <div class="setup-step" id="setup-step-backup" style="display:none;">
+                        <h1 class="solo-title" tabindex="-1">Save your recovery phrase</h1>
+                        <p class="solo-lead">These 12 words bring your identity back on a new device. Write them down in order and keep them somewhere safe.</p>
+                        <div class="setup-block">
+                            <div class="ui-notice ui-notice--warning"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg><div class="ui-notice-body">Anyone with these words can connect and act as you.</div></div>
+                            <div class="ui-phrase is-covered" id="setup-mnemonic-shell">
+                                <ol id="setup-mnemonic-grid" aria-hidden="true"></ol>
+                                <button type="button" class="ui-phrase-cover" id="setup-mnemonic-cover"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>Show phrase</button>
+                            </div>
+                            <button type="button" class="ui-btn ui-btn--block" id="setup-mnemonic-copy-btn" disabled><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>Copy phrase</button>
+                            <label class="ui-check-row"><input type="checkbox" id="setup-mnemonic-confirm" disabled><span class="ui-check"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><polyline points="20 6 9 17 4 12"/></svg></span><span>I wrote down all 12 words.</span></label>
+                        </div>
+                        <div class="solo-actions">
+                            <button type="button" class="ui-btn ui-btn--primary ui-btn--lg ui-btn--block" id="setup-mnemonic-continue-btn" disabled>Continue</button>
+                        </div>
+                    </div>
+                    <div class="setup-step" id="setup-step-2" style="display:none;">
+                        <h1 class="solo-title" tabindex="-1">Your identity</h1>
+                        <p class="solo-lead">People reach you at this LXMF address. Share it, or let them find you nearby.</p>
+                        <div class="setup-block">
+                            <div class="ui-field">
+                                <span class="ui-label setup-field-label" id="setup-lxmf-label">LXMF address<button type="button" class="ui-icon-btn ui-icon-btn--sm" aria-label="About your LXMF address" data-tooltip="Your address comes from your keys, so only you can receive messages sent to it."><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg></button></span>
+                                <div class="setup-hash" id="setup-lxmf-hash" role="group" aria-labelledby="setup-lxmf-label">&mdash;</div>
+                            </div>
+                            <div class="ui-field">
+                                <label class="ui-label" for="setup-display-name">Display name</label>
+                                <input type="text" id="setup-display-name" class="ui-input" placeholder="Optional" maxlength="32" autocorrect="off" autocapitalize="none" spellcheck="false" aria-describedby="setup-display-name-help">
+                                <p class="ui-help" id="setup-display-name-help">Shown to people who hear your announces. You can change it later.</p>
+                            </div>
+                        </div>
+                        <div class="solo-actions">
+                            <button type="button" class="ui-btn ui-btn--primary ui-btn--lg ui-btn--block" id="setup-finish-btn">Start the network</button>
+                        </div>
+                    </div>
+                    <div class="setup-step" id="setup-step-connecting" style="display:none;">
+                        <h1 class="solo-title" id="setup-start-title" tabindex="-1">Starting Ratspeak Core</h1>
+                        <p class="solo-lead" id="setup-start-lead">Getting everything ready. This takes a moment.</p>
+                        <ol class="progress-steps is-running" id="setup-start-steps">
+                            <li class="progress-step" id="setup-start-identity"><span class="progress-step-dot" aria-hidden="true"></span><span class="progress-step-label">Loading your identity</span><span class="progress-step-meta"></span></li>
+                            <li class="progress-step" id="setup-start-network"><span class="progress-step-dot" aria-hidden="true"></span><span class="progress-step-label">Starting the network</span><span class="progress-step-meta"></span></li>
+                            <li class="progress-step" id="setup-start-stamp"><span class="progress-step-dot" aria-hidden="true"></span><span class="progress-step-label">Making your announce stamp</span><span class="progress-step-meta"></span></li>
+                        </ol>
+                        <div class="solo-actions" id="setup-start-wait" hidden>
+                            <button type="button" class="ui-btn ui-btn--primary ui-btn--lg ui-btn--block" id="setup-stamp-continue">Continue</button>
+                        </div>
+                        <p class="solo-foot" id="setup-start-wait-note" hidden>You can continue. The stamp finishes in the background, and your first announce goes out when it’s done.</p>
+                        <div class="solo-actions" id="setup-start-actions" hidden>
+                            <button type="button" class="ui-btn ui-btn--primary ui-btn--lg ui-btn--block" id="setup-retry-btn">Try again</button>
+                            <button type="button" class="ui-link" id="setup-copy-details-btn">Copy details</button>
+                        </div>
+                        <div class="ui-sr" role="status" id="setup-start-live"></div>
+                        <div class="ui-sr" role="alert" id="setup-start-alert"></div>
+                    </div>
+                    <div class="setup-step" id="setup-step-alerts" style="display:none;">
+                        <h1 class="solo-title" tabindex="-1">Get message alerts</h1>
+                        <p class="solo-lead">Ratspeak Core shows Ratspeak’s messages and calls while Ratspeak is closed.</p>
+                        <div class="solo-actions">
+                            <button type="button" class="ui-btn ui-btn--primary ui-btn--lg ui-btn--block" id="setup-alerts-on-btn">Turn on notifications</button>
+                            <button type="button" class="ui-link" id="setup-alerts-later">Not now</button>
+                        </div>
+                    </div>
+                    <div class="setup-step" id="setup-step-arrived" style="display:none;"></div>
+                    <div class="setup-step" id="setup-step-on" style="display:none;"></div>
+                </section>
+            </div>
+        </div>
+
+        <div class="view" id="view-network">
+            <div class="network-layout">
+                <div id="network-owner-notice" class="ui-notice ui-notice--warning network-owner-notice" role="status" hidden></div>
+                <div id="network-owner-interfaces" class="network-owner-interfaces" hidden></div>
+                <div class="netmap-root" id="network-root"></div>
+            </div>
+        </div>
+
+
+        <div class="view" id="view-hosting">
+            <div class="ui-split settings-page hosting-page" id="hosting-page">
+                <section class="ui-pane settings-nav-pane" aria-labelledby="hosting-title">
+                    <header class="ui-pane-head"><h1 class="ui-pane-title" id="hosting-title">Hosting</h1></header>
+                    <div class="ui-pane-scroll">
+                        <nav class="settings-nav hosting-nav ui-desk-only" id="hosting-section-nav" aria-label="Hosting services"><button type="button" class="ui-nav-item hosting-nav-item" data-hosting-panel="hosting-panel-servers" data-hosting-title="Servers"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="2" y="3" width="20" height="8" rx="2"/><rect x="2" y="13" width="20" height="8" rx="2"/><line x1="6" y1="7" x2="6.01" y2="7"/><line x1="6" y1="17" x2="6.01" y2="17"/></svg><span class="lbl">Servers<small><span class="ui-dot" aria-hidden="true"></span><span class="hosting-status" data-hosting-status="servers"></span></small></span></button><button type="button" class="ui-nav-item hosting-nav-item" data-hosting-panel="hosting-panel-hub" data-hosting-title="Channel hub"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8.5 16.5a6 6 0 0 1 0-9"/><path d="M15.5 7.5a6 6 0 0 1 0 9"/><path d="M5.5 19.5a10 10 0 0 1 0-15"/><path d="M18.5 4.5a10 10 0 0 1 0 15"/><circle cx="12" cy="12" r="1.7"/></svg><span class="lbl">Channel hub<small><span class="ui-dot" aria-hidden="true"></span><span class="hosting-status" data-hosting-status="hub"></span></small></span></button><button type="button" class="ui-nav-item hosting-nav-item" data-hosting-panel="hosting-panel-inbox" data-hosting-title="Offline Inbox"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></svg><span class="lbl">Offline Inbox<small><span class="ui-dot" aria-hidden="true"></span><span class="hosting-status" data-hosting-status="inbox"></span></small></span></button><button type="button" class="ui-nav-item hosting-nav-item" data-hosting-panel="hosting-panel-phone" data-hosting-title="Phone access"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg><span class="lbl">Phone access<small><span class="ui-dot" aria-hidden="true"></span><span class="hosting-status" data-hosting-status="phone"></span></small></span></button></nav>
+                        <nav class="settings-index ui-phone-only" aria-label="Hosting services"><div class="ui-group"><button type="button" class="ui-prop hosting-nav-item" data-hosting-panel="hosting-panel-servers"><svg class="ui-ico lead" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="2" y="3" width="20" height="8" rx="2"/><rect x="2" y="13" width="20" height="8" rx="2"/><line x1="6" y1="7" x2="6.01" y2="7"/><line x1="6" y1="17" x2="6.01" y2="17"/></svg><span class="ui-prop-text"><span class="ui-prop-label">Servers</span><span class="ui-prop-desc hosting-status" data-hosting-status="servers"></span></span><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><polyline points="9 18 15 12 9 6"/></svg></button><button type="button" class="ui-prop hosting-nav-item" data-hosting-panel="hosting-panel-hub"><svg class="ui-ico lead" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8.5 16.5a6 6 0 0 1 0-9"/><path d="M15.5 7.5a6 6 0 0 1 0 9"/><path d="M5.5 19.5a10 10 0 0 1 0-15"/><path d="M18.5 4.5a10 10 0 0 1 0 15"/><circle cx="12" cy="12" r="1.7"/></svg><span class="ui-prop-text"><span class="ui-prop-label">Channel hub</span><span class="ui-prop-desc hosting-status" data-hosting-status="hub"></span></span><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><polyline points="9 18 15 12 9 6"/></svg></button><button type="button" class="ui-prop hosting-nav-item" data-hosting-panel="hosting-panel-inbox"><svg class="ui-ico lead" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></svg><span class="ui-prop-text"><span class="ui-prop-label">Offline Inbox</span><span class="ui-prop-desc hosting-status" data-hosting-status="inbox"></span></span><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><polyline points="9 18 15 12 9 6"/></svg></button><button type="button" class="ui-prop hosting-nav-item" data-hosting-panel="hosting-panel-phone"><svg class="ui-ico lead" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg><span class="ui-prop-text"><span class="ui-prop-label">Phone access</span><span class="ui-prop-desc hosting-status" data-hosting-status="phone"></span></span><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><polyline points="9 18 15 12 9 6"/></svg></button></div></nav>
+                    </div>
+                </section>
+                <section class="ui-detail settings-detail-pane hosting-detail" aria-labelledby="hosting-detail-title">
+                    <header class="ui-pane-head has-back ui-phone-only settings-mobile-head"><button type="button" class="ui-icon-btn" id="hosting-mobile-back-btn" aria-label="Back to Hosting" title="Back to Hosting"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><polyline points="15 18 9 12 15 6"/></svg></button><h1 class="ui-pane-title" id="hosting-mobile-title">Servers</h1></header>
+                    <div class="settings-detail-scroll">
+                        <div class="settings-detail-page">
+                            <header class="settings-head"><h2 class="ui-detail-title" id="hosting-detail-title">Servers</h2></header>
+                            <div class="settings-panel hosting-panel" id="hosting-panel-servers" role="region" aria-label="Servers"><div id="hosting-servers-body"></div></div>
+                            <div class="settings-panel hosting-panel" id="hosting-panel-hub" role="region" aria-label="Channel hub">
+                        <div class="ui-group">
+                            <div class="ui-prop"><span class="ui-prop-text"><span class="ui-prop-label" id="settings-channel-hosting-label">Channel hosting</span><span class="ui-prop-desc" id="settings-channel-hosting-desc" aria-live="polite">Run a channel hub on this device.</span></span><label class="ui-switch"><input type="checkbox" role="switch" id="settings-channel-hosting-toggle" aria-labelledby="settings-channel-hosting-label" aria-describedby="settings-channel-hosting-desc"><span class="track"></span></label></div>
+                            <div class="hosting-hub channel-owned-hub" id="channel-owned-hub" hidden><div id="channel-owned-hub-card" data-tone="offline"><button type="button" class="ui-prop" id="channel-owned-hub-open" aria-label="Manage your hub"><span class="ui-tile ui-tile--neutral" aria-hidden="true"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8.5 16.5a6 6 0 0 1 0-9"/><path d="M15.5 7.5a6 6 0 0 1 0 9"/><path d="M5.5 19.5a10 10 0 0 1 0-15"/><path d="M18.5 4.5a10 10 0 0 1 0 15"/><circle cx="12" cy="12" r="1.7"/></svg></span><span class="ui-prop-text"><span class="ui-prop-label" id="channel-owned-hub-name">Your hub</span><span class="ui-prop-desc hosting-hub-status"><span class="ui-dot" aria-hidden="true"></span><span id="channel-owned-hub-status">Not running</span></span></span><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><polyline points="9 18 15 12 9 6"/></svg></button></div></div>
+                        </div>
+                            </div>
+                            <div class="settings-panel hosting-panel" id="hosting-panel-inbox" role="region" aria-label="Offline Inbox"><div id="hosting-inbox-body"></div></div>
+                            <div class="settings-panel hosting-panel" id="hosting-panel-phone" role="region" aria-label="Phone access" hidden><div id="hosting-share-body" hidden></div></div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </div>
+
+        <div class="view" id="view-activity">
+            <div class="ui-split activity-split">
+                <section class="activity-master" aria-labelledby="activity-title">
+                    <header class="ui-pane-head activity-head">
+                        <h1 class="ui-pane-title" id="activity-title">Activity</h1>
+                        <span class="ui-status" id="activity-status"><span class="ui-dot" id="activity-status-dot" aria-hidden="true"></span><span id="activity-status-label">Off</span></span>
+                        <div class="ui-pane-actions ui-phone-only" id="activity-phone-actions" hidden>
+                            <button type="button" class="ui-icon-btn" id="activity-capture-btn-phone" aria-label="Pause" title="Pause"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg></button>
+                            <button type="button" class="ui-icon-btn" id="activity-more-btn-phone" aria-haspopup="menu" aria-expanded="false" aria-label="More" title="More"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg></button>
+                        </div>
+                    </header>
+                    <div class="activity-gate ui-fill" id="activity-privacy-gate" hidden>
+                        <div class="ui-empty ui-empty--center">
+                            <span class="ui-tile ui-tile--lg" aria-hidden="true"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></span>
+                            <h2 class="ui-empty-title">See what the network is doing</h2>
+                            <p class="ui-empty-body" id="activity-gate-body">Announces, routes, messages, channels, and calls, as they happen. Useful when something doesn’t arrive.</p><p class="ui-empty-body" id="activity-platform-note" hidden>On iPhone and iPad, Activity is off by default and uses a little more battery while on.</p>
+                            <ul class="activity-checks"><li><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><polyline points="20 6 9 17 4 12"/></svg>Kept on this device. Nothing is sent anywhere.</li><li><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><polyline points="20 6 9 17 4 12"/></svg>Turn it off any time.</li></ul>
+                            <div class="ui-empty-actions"><button type="button" class="ui-btn ui-btn--primary ui-btn--lg" id="activity-enable-btn">Start Activity</button></div>
+                        </div>
+                    </div>
+                    <div class="activity-active" id="activity-active">
+                        <div class="activity-tools">
+                            <div class="ui-search" role="search"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><input type="search" id="activity-search-input" placeholder="Search activity" aria-label="Search activity" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"><button type="button" class="ui-icon-btn ui-icon-btn--sm" id="activity-search-clear" aria-label="Clear search" title="Clear search" hidden><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></div>
+                            <div class="activity-mode"><span class="ui-label" id="activity-detail-label">Detail</span><div class="ui-seg" role="radiogroup" id="activity-profile-select" aria-labelledby="activity-detail-label"><button type="button" role="radio" class="activity-profile-btn" data-profile="normal" aria-checked="true">Normal</button><button type="button" role="radio" class="activity-profile-btn" data-profile="trace" aria-checked="false" title="More detail for 10 minutes">High</button></div></div>
+                            <button type="button" class="ui-btn ui-btn--quiet ui-desk-only" id="activity-capture-btn"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg><span>Pause</span></button>
+                            <button type="button" class="ui-icon-btn ui-desk-only" id="activity-more-btn" aria-haspopup="menu" aria-expanded="false" aria-label="More" title="More"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg></button>
+                        </div>
+                        <div class="ui-notice ui-notice--warning activity-drops" id="system-drops-card" hidden><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></svg><div class="ui-notice-body" id="system-drops-summary"></div><button type="button" class="ui-btn ui-btn--sm" id="system-drops-review-btn">Review</button></div>
+                        <div class="ui-chips ui-chips--scroll ui-phone-only activity-chips" id="activity-chips" role="group" aria-label="Filter by area"></div>
+                        <div class="activity-cols">
+                            <nav class="activity-rail ui-desk-only" id="activity-filters" aria-label="Filter by area"></nav>
+                            <section class="activity-feed-wrap" aria-label="Events">
+                                <div class="activity-scroll ui-fill" id="activity-scroll">
+                                    <div class="activity-feedhead"><span class="t" id="activity-feed-label">Everything</span><span class="ui-pane-count" id="activity-result-count"></span><span class="activity-new" aria-live="polite"><button type="button" class="ui-btn ui-btn--sm activity-new-btn" id="activity-new-btn" data-activity-action="newest" hidden></button></span></div>
+                                    <div class="ui-fill" id="activity-feed"></div>
+                                </div>
+                            </section>
+                        </div>
+                    </div>
+                </section>
+                <section class="ui-detail activity-detail ui-desk-only" id="activity-detail" aria-label="Event detail"></section>
+            </div>
+        </div>
+
+        <input type="file" id="identity-file-input" accept=".rsi,.rniid,.key,.identity,.bin,application/json,application/octet-stream,text/plain" style="display:none;">
+
+        <div class="ui-modal" id="hw-modal-overlay" role="presentation" hidden>
+            <div class="ui-dialog ui-dialog--md rs-sheet-shell" id="hw-modal" role="dialog" aria-modal="true" aria-labelledby="hw-modal-title" tabindex="-1">
+                <div class="ui-dialog-handle" aria-hidden="true"></div>
+                <div class="ui-dialog-head">
+                    <h2 class="ui-dialog-title" id="hw-modal-title">Add a hardware key</h2>
+                    <button type="button" class="ui-icon-btn" id="hw-modal-close" aria-label="Close" title="Close"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+                </div>
+                <div class="ui-dialog-body">
+                    <!-- Step: detect -->
+                    <div class="hw-step" id="hw-step-detect" style="display:none;">
+                        <p class="ui-status hw-detect" id="hw-detect-panel" role="status"><span class="ui-spin" aria-hidden="true"></span><span id="hw-detect-text">Looking for a security key…</span></p>
+                        <div class="hw-actions">
+                            <button type="button" class="ui-btn ui-btn--quiet" id="hw-detect-back-btn">Back</button>
+                            <button type="button" class="ui-btn ui-btn--primary" id="hw-detect-retry-btn" style="display:none;">Try again</button>
+                        </div>
+                    </div>
+
+                    <!-- Step: choose mode -->
+                    <div class="hw-step" id="hw-step-mode" style="display:none;">
+                        <div id="hw-mode-device"></div>
+                        <p>How should this identity be backed up?</p>
+                        <div class="ui-choices" role="menu">
+                            <button type="button" class="ui-menu-item" role="menuitem" id="hw-mode-recoverable"><span class="lbl"><span>Recoverable<span class="ui-tag ui-tag--accent">Recommended</span></span><small>Ratspeak makes a 12-word phrase, then writes the key to the YubiKey. Lose the key and the phrase restores it.</small></span><svg class="ui-ico trail" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><polyline points="9 18 15 12 9 6"/></svg></button>
+                            <button type="button" class="ui-menu-item" role="menuitem" id="hw-mode-hardware-only"><span class="lbl"><span>Key only</span><small>The key is made on the YubiKey and never leaves it. Lose or reset the key and this identity is gone.</small></span><svg class="ui-ico trail" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><polyline points="9 18 15 12 9 6"/></svg></button>
+                        </div>
+                        <div class="hw-actions"><button type="button" class="ui-btn ui-btn--quiet" id="hw-mode-back-btn">Back</button></div>
+                    </div>
+
+                    <!-- Step: PIN -->
+                    <div class="hw-step" id="hw-step-pin" style="display:none;">
+                        <p>Set a PIN to protect this key. Use a factory-fresh or freshly reset security key.</p>
+                        <div class="ui-field"><label class="ui-label" for="hw-pin-nickname">Name</label><input class="ui-input" id="hw-pin-nickname" type="text" maxlength="32" placeholder="Optional" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false"></div>
+                        <div class="ui-field"><label class="ui-label" for="hw-pin">PIN</label><input class="ui-input" id="hw-pin" type="password" inputmode="numeric" maxlength="8" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" aria-describedby="hw-pin-help"><p class="ui-help" id="hw-pin-help">6 to 8 characters.</p></div>
+                        <div class="ui-field"><label class="ui-label" for="hw-pin-confirm">Confirm PIN</label><input class="ui-input" id="hw-pin-confirm" type="password" inputmode="numeric" maxlength="8" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false"></div>
+                        <p class="ui-error" id="hw-pin-error" style="display:none;"></p>
+                        <div class="hw-actions">
+                            <button type="button" class="ui-btn ui-btn--quiet" id="hw-pin-back-btn">Back</button>
+                            <button type="button" class="ui-btn ui-btn--primary" id="hw-pin-continue-btn" disabled>Continue</button>
+                        </div>
+                    </div>
+
+                    <!-- Step: provisioning spinner -->
+                    <div class="hw-step" id="hw-step-working" style="display:none;">
+                        <p class="ui-status" role="status"><span class="ui-spin" aria-hidden="true"></span><span id="hw-working-text">Provisioning your security key…</span></p>
+                        <p class="ui-help">Touch the key if it blinks.</p>
+                    </div>
+
+                    <!-- Step: reveal mnemonic -->
+                    <div class="hw-step" id="hw-step-mnemonic" style="display:none;">
+                        <p>Write down these 12 words in order and keep them offline. This is the only time they are shown; Ratspeak doesn’t store them.</p>
+                        <div class="ui-phrase is-covered" id="hw-mnemonic-shell">
+                            <ol id="hw-mnemonic-grid" aria-hidden="true"></ol>
+                            <button type="button" class="ui-phrase-cover" id="hw-mnemonic-cover"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>Show the 12 words</button>
+                        </div>
+                        <button type="button" class="ui-btn ui-btn--quiet ui-btn--sm identity-phrase-copy" id="hw-mnemonic-copy-btn"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>Copy phrase</button>
+                        <label class="ui-check-row"><input type="checkbox" id="hw-mnemonic-confirm"><span class="ui-check"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><polyline points="20 6 9 17 4 12"/></svg></span><span>I’ve written down the 12 words and stored them safely.</span></label>
+                        <div class="hw-actions"><button type="button" class="ui-btn ui-btn--primary" id="hw-mnemonic-continue-btn" disabled>Continue</button></div>
+                    </div>
+
+                    <div class="hw-step" id="hw-step-puk" style="display:none;">
+                        <p>This identity has no recovery phrase, so this PUK is the only way to set a new PIN if the PIN is locked after too many wrong tries (in Yubico Authenticator, for example). Write it down and keep it apart from the key. This is the only time it’s shown; Ratspeak doesn’t store it.</p>
+                        <div class="ui-phrase is-covered" id="hw-puk-shell">
+                            <code class="ui-phrase-code" id="hw-puk-value" aria-hidden="true"></code>
+                            <button type="button" class="ui-phrase-cover" id="hw-puk-cover"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>Show the PUK</button>
+                        </div>
+                        <button type="button" class="ui-btn ui-btn--quiet ui-btn--sm identity-phrase-copy" id="hw-puk-copy-btn"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>Copy PUK</button>
+                        <label class="ui-check-row"><input type="checkbox" id="hw-puk-confirm"><span class="ui-check"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><polyline points="20 6 9 17 4 12"/></svg></span><span>I’ve written down the PUK and stored it safely.</span></label>
+                        <div class="hw-actions"><button type="button" class="ui-btn ui-btn--primary" id="hw-puk-continue-btn" disabled>Continue</button></div>
+                    </div>
+
+                    <!-- Step: restore from phrase -->
+                    <div class="hw-step" id="hw-step-restore" style="display:none;">
+                        <p>Enter your 12-word recovery phrase, then set the PIN to write it onto a factory-fresh or reset security key.</p>
+                        <div class="ui-field"><label class="ui-label" for="hw-restore-phrase">Recovery phrase</label>
+                            <textarea id="hw-restore-phrase" class="ui-input ui-input--mono" rows="3" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" placeholder="word1 word2 word3 …" aria-describedby="hw-restore-word-count"></textarea>
+                            <p class="ui-help" id="hw-restore-word-count">0 / 12 words</p></div>
+                        <div class="ui-field"><label class="ui-label" for="hw-restore-nickname">Name</label><input class="ui-input" id="hw-restore-nickname" type="text" maxlength="32" placeholder="Optional" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false"></div>
+                        <div class="ui-field"><label class="ui-label" for="hw-restore-pin">PIN</label><input class="ui-input" id="hw-restore-pin" type="password" inputmode="numeric" maxlength="8" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" aria-describedby="hw-restore-pin-help"><p class="ui-help" id="hw-restore-pin-help">6 to 8 characters.</p></div>
+                        <div class="ui-field"><label class="ui-label" for="hw-restore-pin-confirm">Confirm PIN</label><input class="ui-input" id="hw-restore-pin-confirm" type="password" inputmode="numeric" maxlength="8" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false"></div>
+                        <p class="ui-error" id="hw-restore-error" style="display:none;"></p>
+                        <div class="hw-actions">
+                            <button type="button" class="ui-btn ui-btn--quiet" id="hw-restore-back-btn">Back</button>
+                            <button type="button" class="ui-btn ui-btn--primary" id="hw-restore-btn" disabled>Restore identity</button>
+                        </div>
+                    </div>
+
+                    <!-- Step: import existing -->
+                    <div class="hw-step" id="hw-step-import" style="display:none;">
+                        <div id="hw-import-device"></div>
+                        <p id="hw-import-lead">This security key is already provisioned. Register it on this device.</p>
+                        <div class="ui-field"><label class="ui-label" for="hw-import-nickname">Name</label><input class="ui-input" id="hw-import-nickname" type="text" maxlength="32" placeholder="Optional" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false"></div>
+                        <div class="ui-field" id="hw-import-pin-field" hidden><label class="ui-label" for="hw-import-pin">Current YubiKey PIN</label><input class="ui-input" id="hw-import-pin" type="password" inputmode="numeric" maxlength="8" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" aria-describedby="hw-import-pin-help"><p class="ui-help" id="hw-import-pin-help">6 to 8 characters.</p></div>
+                        <p class="ui-error" id="hw-import-error" style="display:none;"></p>
+                        <div class="hw-actions">
+                            <button type="button" class="ui-btn ui-btn--quiet" id="hw-import-back-btn">Back</button>
+                            <button type="button" class="ui-btn ui-btn--primary" id="hw-import-btn">Add hardware key</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+
+        <div class="view" id="view-identity">
+            <div class="ui-split people-split">
+                <section class="ui-pane" id="identity-pane" aria-labelledby="identity-title">
+                    <header class="ui-pane-head"><h2 class="ui-pane-title" id="identity-title">Identities</h2><span class="ui-pane-count" id="identity-count"></span>
+                        <div class="ui-pane-actions"><button type="button" class="ui-icon-btn ui-desk-only" id="identity-add-btn" aria-label="Add identity" title="Add identity" aria-haspopup="menu" aria-expanded="false"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></button></div></header>
+                    <div class="ui-pane-scroll ui-fill" id="identity-list"></div>
+                </section>
+                <section class="ui-detail" id="identity-detail" aria-label="Identity details"></section>
+            </div>
+        </div>
+
+        <div class="view" id="view-settings">
+            <div class="ui-split settings-page" id="settings-page">
+                <section class="ui-pane settings-nav-pane" aria-labelledby="settings-pane-title">
+                    <header class="ui-pane-head"><h1 class="ui-pane-title" id="settings-pane-title">Settings</h1></header>
+                    <div class="ui-pane-scroll">
+                        <nav class="settings-nav ui-desk-only" id="settings-section-nav" aria-label="Settings sections"><button type="button" class="ui-nav-item settings-nav-item" data-settings-panel="panel-settings-service" data-settings-title="Network service"><span class="lbl">Network service<small>Status, connected apps, and startup</small></span></button><button type="button" class="ui-nav-item settings-nav-item" data-settings-panel="panel-settings-appearance" data-settings-title="Appearance"><span class="lbl">Appearance<small>Theme, color mode, and text size</small></span></button><button type="button" class="ui-nav-item settings-nav-item" data-settings-panel="panel-settings-network" data-settings-title="Network"><span class="lbl">Network<small>Relaying, discovery, and links</small></span></button><button type="button" class="ui-nav-item settings-nav-item" data-settings-panel="panel-settings-privacy" data-settings-title="Privacy"><span class="lbl">Privacy<small>Activity and block lists</small></span></button><button type="button" class="ui-nav-item settings-nav-item" data-settings-panel="panel-settings-browser" data-settings-title="Web access" hidden><span class="lbl">Web access<small>Use Ratspeak in a web browser on your network</small></span></button><button type="button" class="ui-nav-item settings-nav-item" data-settings-panel="panel-settings-storage" data-settings-title="Storage"><span class="lbl">Storage<small>Caches and reset</small></span></button><button type="button" class="ui-nav-item settings-nav-item" data-settings-panel="panel-settings-developer" data-settings-title="Developer"><span class="lbl">Developer<small>Advanced controls</small></span></button><button type="button" class="ui-nav-item settings-nav-item" data-settings-panel="panel-settings-about" data-settings-title="About"><span class="lbl">About<small>Version, updates, and policies</small></span></button><button type="button" class="ui-nav-item settings-shut-down-nav settings-turn-off-nav" data-settings-action="turn-off" hidden><span class="lbl"><span data-turn-off-label>Turn off Ratspeak Core</span><small data-turn-off-desc>Stops the network for every app</small></span></button></nav>
+                        <nav class="settings-index ui-phone-only" aria-label="Settings sections"><div class="ui-group"><button type="button" class="ui-prop settings-nav-item" data-settings-panel="panel-settings-service"><svg class="ui-ico lead" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="2" y="3" width="20" height="8" rx="2"/><rect x="2" y="13" width="20" height="8" rx="2"/><line x1="6" y1="7" x2="6.01" y2="7"/><line x1="6" y1="17" x2="6.01" y2="17"/></svg><span class="ui-prop-text"><span class="ui-prop-label">Network service</span></span><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><polyline points="9 18 15 12 9 6"/></svg></button><button type="button" class="ui-prop settings-nav-item" data-settings-panel="panel-settings-appearance"><svg class="ui-ico lead" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="13.5" cy="6.5" r="1"/><circle cx="17.5" cy="10.5" r="1"/><circle cx="8.5" cy="7.5" r="1"/><circle cx="6.5" cy="12.5" r="1"/><path d="M12 2a10 10 0 0 0 0 20c.93 0 1.5-.75 1.5-1.6 0-.42-.16-.8-.44-1.1-.27-.3-.43-.68-.43-1.1 0-.88.72-1.6 1.6-1.6H16a6 6 0 0 0 6-6c0-4.97-4.48-8.6-10-8.6z"/></svg><span class="ui-prop-text"><span class="ui-prop-label">Appearance</span></span><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><polyline points="9 18 15 12 9 6"/></svg></button></div><div class="ui-group"><button type="button" class="ui-prop settings-nav-item" data-settings-panel="panel-settings-network"><svg class="ui-ico lead" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="2" y="2" width="6" height="6" rx="1"/><rect x="16" y="2" width="6" height="6" rx="1"/><rect x="9" y="16" width="6" height="6" rx="1"/><path d="M5 8v3a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8"/><line x1="12" y1="13" x2="12" y2="16"/></svg><span class="ui-prop-text"><span class="ui-prop-label">Network</span></span><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><polyline points="9 18 15 12 9 6"/></svg></button><button type="button" class="ui-prop settings-nav-item" data-settings-panel="panel-settings-privacy"><svg class="ui-ico lead" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg><span class="ui-prop-text"><span class="ui-prop-label">Privacy</span></span><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><polyline points="9 18 15 12 9 6"/></svg></button><button type="button" class="ui-prop settings-nav-item" data-settings-panel="panel-settings-browser" hidden><svg class="ui-ico lead" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg><span class="ui-prop-text"><span class="ui-prop-label">Web access</span></span><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><polyline points="9 18 15 12 9 6"/></svg></button></div><div class="ui-group"><button type="button" class="ui-prop settings-nav-item" data-settings-panel="panel-settings-storage"><svg class="ui-ico lead" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg><span class="ui-prop-text"><span class="ui-prop-label">Storage</span></span><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><polyline points="9 18 15 12 9 6"/></svg></button><button type="button" class="ui-prop settings-nav-item" data-settings-panel="panel-settings-developer"><svg class="ui-ico lead" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg><span class="ui-prop-text"><span class="ui-prop-label">Developer</span></span><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><polyline points="9 18 15 12 9 6"/></svg></button><button type="button" class="ui-prop settings-nav-item" data-settings-panel="panel-settings-about"><svg class="ui-ico lead" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg><span class="ui-prop-text"><span class="ui-prop-label">About</span></span><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><polyline points="9 18 15 12 9 6"/></svg></button></div><div class="ui-group settings-turn-off-group" hidden><button type="button" class="ui-prop" data-settings-action="turn-off"><svg class="ui-ico lead" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3v8"/><path d="M6.3 6.8a8 8 0 1 0 11.4 0"/></svg><span class="ui-prop-text"><span class="ui-prop-label" data-turn-off-label>Turn off Ratspeak Core</span></span></button></div></nav>
+                    </div>
+                </section>
+                <section class="ui-detail settings-detail-pane" aria-labelledby="settings-detail-title">
+                    <header class="ui-pane-head has-back ui-phone-only settings-mobile-head"><button type="button" class="ui-icon-btn" id="settings-mobile-back-btn" aria-label="Back to Settings" title="Back to Settings"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><polyline points="15 18 9 12 15 6"/></svg></button><h1 class="ui-pane-title" id="settings-mobile-detail-title">Network service</h1></header>
+                    <div class="settings-detail-scroll">
+                        <div class="settings-detail-page">
+                            <header class="settings-head" id="settings-head"><h2 class="ui-detail-title" id="settings-detail-title">Network service</h2></header>
+                            <div class="ui-notice ui-notice--warning settings-stopped-banner" id="settings-stopped-banner" role="status"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg><div class="ui-notice-body"><strong>Ratspeak Core is off.</strong> Turn it on to change these settings.<span id="settings-stopped-shell-note" hidden> Rows that don’t need it still work.</span></div><button type="button" class="ui-btn ui-btn--sm ui-btn--primary" data-host-action="start">Turn on</button></div>
+
+<div class="settings-panel" id="panel-settings-service" role="region" aria-label="Network service"><div class="ui-group host-card" id="host-card" data-state="connecting" data-tone="progress" data-shell-setting aria-labelledby="host-card-title">
+    <div class="ui-prop host-card-row"><span class="ui-dot host-card-dot" id="host-card-dot" aria-hidden="true"></span><span class="ui-prop-text"><span class="ui-prop-label" id="host-card-title">Ratspeak Core</span><span class="ui-prop-desc" id="host-card-meta" role="status" aria-live="polite">Connecting…</span></span><div class="host-card-actions"><button type="button" class="ui-btn ui-btn--sm ui-btn--primary" id="host-unlock-btn" hidden>Unlock</button><button type="button" class="ui-btn ui-btn--sm" id="host-restart-btn" data-host-action="restart" hidden>Restart</button></div></div></div>
+  <div class="ui-group" id="settings-vpn-explainer" data-shell-setting hidden><button type="button" class="ui-prop" id="settings-vpn-explainer-btn"><svg class="ui-ico lead" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg><span class="ui-prop-text"><span class="ui-prop-label">What’s the VPN?</span></span><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><polyline points="9 18 15 12 9 6"/></svg></button></div>
+  <div class="host-clients" id="host-clients" hidden><h3 class="ui-section-title" id="host-clients-title">Connected apps</h3><div class="ui-group" id="host-clients-list" role="list" aria-labelledby="host-clients-title"></div></div>
+  <div class="settings-startup" id="settings-startup-block" data-shell-setting><h3 class="ui-section-title" id="settings-startup-title">Startup</h3>
+  <div class="ui-group" id="settings-startup-group">
+    <div class="ui-prop" id="settings-row-login-item" data-shell-setting hidden><span class="ui-prop-text"><span class="ui-prop-label" id="settings-login-item-label">Start at login</span><span class="ui-prop-desc" id="settings-login-item-desc">Starts the network when you sign in, so messages arrive without opening an app.</span></span><button type="button" class="ui-btn ui-btn--sm" id="settings-login-item-open" hidden>Open Login Items</button><label class="ui-switch"><input type="checkbox" role="switch" id="settings-login-item-toggle" aria-labelledby="settings-login-item-label" aria-describedby="settings-login-item-desc"><span class="track"></span></label></div>
+    <div class="ui-prop" id="settings-row-close-behavior" data-shell-setting hidden><span class="ui-prop-text"><span class="ui-prop-label" id="settings-close-behavior-toggle-label">Stop on close</span><span class="ui-prop-desc" id="settings-close-behavior-desc">Closing this window stops the network for every app.</span></span><label class="ui-switch"><input type="checkbox" role="switch" id="settings-close-behavior-toggle" aria-labelledby="settings-close-behavior-toggle-label" aria-describedby="settings-close-behavior-desc"><span class="track"></span></label></div>
+    <div class="ui-prop" id="settings-row-keep-connected" hidden><span class="ui-prop-text"><span class="ui-prop-label">Background battery access</span><span class="ui-prop-desc" id="settings-keep-connected-desc">Android may delay messages to save battery. Turn off battery optimization for Ratspeak Core.</span></span><button type="button" class="ui-btn ui-btn--sm" id="settings-keep-connected-action" aria-describedby="settings-keep-connected-desc">Review</button></div></div></div></div>
+
+<div class="settings-panel" id="panel-settings-appearance" role="region" aria-label="Appearance"><div class="ui-group" id="settings-theme-group">
+    <div class="ui-prop settings-prop-wrap"><span class="ui-prop-text"><span class="ui-prop-label" id="settings-color-mode-label">Color mode</span></span><div class="ui-seg" role="radiogroup" id="theme-toggle" aria-labelledby="settings-color-mode-label"><button type="button" role="radio" aria-checked="false" data-value="light"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>Light</button><button type="button" role="radio" aria-checked="true" data-value="auto"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor" stroke="none"/></svg>Auto</button><button type="button" role="radio" aria-checked="false" data-value="dark"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>Dark</button></div></div>
+    <div class="ui-prop" id="theme-family-row"><span class="ui-prop-text"><span class="ui-prop-label" id="settings-theme-label">Theme</span></span><button type="button" class="ui-select ui-select--inline" id="theme-family-select" aria-haspopup="menu" aria-expanded="false" aria-label="Theme: Nord"><span class="v">Nord</span><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><polyline points="6 9 12 15 18 9"/></svg></button></div></div>
+  <div class="ui-group">
+    <div class="ui-prop settings-prop-stack"><span class="ui-prop-text"><span class="ui-prop-label" id="settings-text-scale-label">Text size</span><span class="ui-prop-desc" id="settings-text-scale-desc">Text grows; buttons and targets stay the same size.</span></span><div class="settings-choices settings-choices--sizes" role="radiogroup" aria-labelledby="settings-text-scale-label" aria-describedby="settings-text-scale-desc" id="settings-text-scale-tiles"><button type="button" class="settings-choice settings-size" role="radio" aria-checked="false" data-scale="90" aria-label="90 percent"><span class="settings-size-aa" aria-hidden="true">Aa</span><span class="settings-size-pct">90%</span></button><button type="button" class="settings-choice settings-size" role="radio" aria-checked="true" data-scale="100" aria-label="100 percent"><span class="settings-size-aa" aria-hidden="true">Aa</span><span class="settings-size-pct">100%</span></button><button type="button" class="settings-choice settings-size" role="radio" aria-checked="false" data-scale="110" aria-label="110 percent"><span class="settings-size-aa" aria-hidden="true">Aa</span><span class="settings-size-pct">110%</span></button><button type="button" class="settings-choice settings-size" role="radio" aria-checked="false" data-scale="120" aria-label="120 percent"><span class="settings-size-aa" aria-hidden="true">Aa</span><span class="settings-size-pct">120%</span></button><button type="button" class="settings-choice settings-size" role="radio" aria-checked="false" data-scale="130" aria-label="130 percent"><span class="settings-size-aa" aria-hidden="true">Aa</span><span class="settings-size-pct">130%</span></button><button type="button" class="settings-choice settings-size" role="radio" aria-checked="false" data-scale="140" aria-label="140 percent"><span class="settings-size-aa" aria-hidden="true">Aa</span><span class="settings-size-pct">140%</span></button><button type="button" class="settings-choice settings-size" role="radio" aria-checked="false" data-scale="150" aria-label="150 percent"><span class="settings-size-aa" aria-hidden="true">Aa</span><span class="settings-size-pct">150%</span></button></div></div></div>
+  <div id="settings-device-block" hidden><h3 class="ui-section-title">This device</h3><div class="ui-group">
+    <div class="ui-prop"><span class="ui-prop-text"><span class="ui-prop-label" id="haptics-enabled-toggle-label">Vibration</span><span class="ui-prop-desc" id="haptics-enabled-toggle-desc">Haptic feedback on taps and gestures, in every Ratspeak app.</span></span><label class="ui-switch"><input type="checkbox" role="switch" id="haptics-enabled-toggle" aria-labelledby="haptics-enabled-toggle-label" aria-describedby="haptics-enabled-toggle-desc"><span class="track"></span></label></div></div></div>
+  <div id="settings-window-block" data-shell-setting hidden><h3 class="ui-section-title">Window</h3><div class="ui-notice ui-notice--info" id="settings-window-decorations-notice" hidden><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg><div class="ui-notice-body">On Wayland, a title bar change applies after Ratspeak Core restarts.</div></div><div class="ui-group">
+    <div class="ui-prop settings-prop-wrap" id="settings-window-decorations-row" data-shell-setting hidden><span class="ui-prop-text"><span class="ui-prop-label">Window decorations</span><span class="ui-prop-desc">Title bar drawn by Ratspeak Core. Automatic hides it under tiling Wayland compositors.</span></span><div class="ui-seg" role="radiogroup" id="settings-window-decorations-seg" aria-label="Window decorations"><button type="button" role="radio" aria-checked="true" data-value="auto">Automatic</button><button type="button" role="radio" aria-checked="false" data-value="on">On</button><button type="button" role="radio" aria-checked="false" data-value="off">Off</button></div></div></div></div></div>
+
+<div class="settings-panel" id="panel-settings-network" role="region" aria-label="Network"><div class="ui-group">
+    <div class="ui-prop settings-prop-wrap" id="transport-mode-row"><span class="ui-prop-text"><span class="ui-prop-label">Relay for other devices</span><span class="ui-prop-desc">Automatic relays on fast connections, never over radio.</span></span><div class="ui-seg" role="radiogroup" id="transport-mode-seg" aria-label="Relay for other devices"><button type="button" role="radio" aria-checked="false" data-value="auto">Automatic</button><button type="button" role="radio" aria-checked="false" data-value="on">On</button><button type="button" role="radio" aria-checked="true" data-value="off">Off</button></div></div>
+    <div class="ui-prop" id="settings-row-android-rnode-auto-resume" hidden><span class="ui-prop-text"><span class="ui-prop-label" id="android-rnode-auto-resume-toggle-label">Reconnect radios</span><span class="ui-prop-desc" id="android-rnode-auto-resume-toggle-desc">Reconnects Bluetooth radios on their own.</span></span><label class="ui-switch"><input type="checkbox" role="switch" id="android-rnode-auto-resume-toggle" aria-labelledby="android-rnode-auto-resume-toggle-label" aria-describedby="android-rnode-auto-resume-toggle-desc" checked><span class="track"></span></label></div></div>
+  <div class="ui-notice ui-notice--info"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg><div class="ui-notice-body">Changes below restart the network for a moment.</div></div>
+  <section class="settings-restart-group" id="discovery-settings-body" aria-labelledby="discovery-settings-heading"><h3 class="ui-section-title" id="discovery-settings-heading">Discovery</h3><div class="ui-group">
+    <button type="button" class="ui-prop" id="ns-discover-open"><span class="ui-prop-text"><span class="ui-prop-label">Discover servers</span><span class="ui-prop-desc">Turn it on or off in Network.</span></span><span class="ui-prop-value" id="ns-discover-value">Off</span><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><polyline points="9 18 15 12 9 6"/></svg></button>
+    <div class="ui-prop" id="ns-autojoin-row" hidden><span class="ui-prop-text"><span class="ui-prop-label">Join automatically</span><span class="ui-prop-desc">Servers to keep connected. They see your IP address.</span></span><button type="button" class="ui-select ui-select--inline" id="ns-autojoin-select" aria-haspopup="menu" aria-expanded="false" aria-label="Join automatically"><span class="v">Off</span><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><polyline points="6 9 12 15 18 9"/></svg></button></div>
+    <div class="ui-prop" id="ns-unknown-impl-row" hidden><span class="ui-prop-text"><span class="ui-prop-label" id="ns-unknown-impl-toggle-label">Auto-connect to unknown implementations</span><span class="ui-prop-desc" id="ns-unknown-impl-toggle-desc">When off, joins only Reticulum 1.5.7+ and rsReticulum 1.5.0+ servers.</span></span><label class="ui-switch"><input type="checkbox" role="switch" id="ns-unknown-impl-toggle" aria-labelledby="ns-unknown-impl-toggle-label" aria-describedby="ns-unknown-impl-toggle-desc"><span class="track"></span></label></div>
+    <div class="ui-prop" id="ns-accept-row" hidden><span class="ui-prop-text"><span class="ui-prop-label">Accept from</span><span class="ui-prop-desc">Whose shared servers are listed.</span></span><button type="button" class="ui-select ui-select--inline" id="ns-accept-select" aria-haspopup="menu" aria-expanded="false" aria-label="Accept from"><span class="v">Anyone</span><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><polyline points="6 9 12 15 18 9"/></svg></button></div>
+    <button type="button" class="ui-prop" id="ns-trusted-btn" hidden><span class="ui-prop-text"><span class="ui-prop-label">Trusted publishers</span><span class="ui-prop-desc">Only their servers are listed and joined.</span></span><span class="ui-prop-value" id="ns-trusted-value">None</span><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><polyline points="9 18 15 12 9 6"/></svg></button></div></section>
+  <section class="settings-restart-group" id="settings-private-network" aria-labelledby="settings-private-network-heading"><h3 class="ui-section-title" id="settings-private-network-heading">Private network</h3><div id="settings-private-network-body"></div></section>
+  <section class="settings-restart-group" id="link-settings-body" aria-labelledby="link-settings-heading"><h3 class="ui-section-title" id="link-settings-heading">Links</h3><div class="ui-group">
+    <div class="ui-prop" id="ns-mtu-row"><span class="ui-prop-text"><span class="ui-prop-label" id="ns-mtu-toggle-label">Link MTU discovery</span><span class="ui-prop-desc" id="ns-mtu-toggle-desc">Uses larger packets on fast links, so transfers finish sooner.</span></span><label class="ui-switch"><input type="checkbox" role="switch" id="ns-mtu-toggle" aria-labelledby="ns-mtu-toggle-label" aria-describedby="ns-mtu-toggle-desc" checked><span class="track"></span></label></div></div></section></div>
+
+<div class="settings-panel" id="panel-settings-privacy" role="region" aria-label="Privacy"><div class="ui-group">
+    <div class="ui-prop"><span class="ui-prop-text"><span class="ui-prop-label" id="settings-activity-identity-protection-toggle-label">Protect Activity identities</span><span class="ui-prop-desc" id="settings-activity-identity-protection-toggle-desc">Hides names and addresses in Activity until you reveal them.</span></span><label class="ui-switch"><input type="checkbox" role="switch" id="settings-activity-identity-protection-toggle" aria-labelledby="settings-activity-identity-protection-toggle-label" aria-describedby="settings-activity-identity-protection-toggle-desc" checked><span class="track"></span></label></div></div>
+  <h3 class="ui-section-title" id="privacy-blocking-heading">Blocking</h3>
+  <div class="ui-group" id="ns-blocklists-row">
+    <button type="button" class="ui-prop" id="ns-blocklists-btn"><span class="ui-prop-text"><span class="ui-prop-label">Shared block lists</span><span class="ui-prop-desc">Drops identities that nodes you trust have blocked, for every app on this device. Refreshed hourly.</span></span><span class="ui-prop-value" id="ns-blocklists-value">Off</span><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><polyline points="9 18 15 12 9 6"/></svg></button>
+    <div class="ui-prop" id="ns-probes-row" hidden><span class="ui-prop-text"><span class="ui-prop-label" id="ns-probes-toggle-label">Answer reachability checks</span><span class="ui-prop-desc" id="ns-probes-toggle-desc">Lets others test whether they can reach this device. Restarts the network for a moment.</span></span><label class="ui-switch"><input type="checkbox" role="switch" id="ns-probes-toggle" aria-labelledby="ns-probes-toggle-label" aria-describedby="ns-probes-toggle-desc"><span class="track"></span></label></div></div></div>
+
+<div class="settings-panel" id="panel-settings-browser" role="region" aria-label="Web access" hidden><div class="browser-access-panel">
+  <form id="browser-access-form">
+  <fieldset id="browser-access-fields" disabled>
+  <div class="ui-group">
+    <div class="ui-prop"><span class="ui-prop-text"><span class="ui-prop-label" id="browser-access-enabled-label">Allow web access</span><span class="ui-prop-desc" id="browser-access-enabled-desc">Takes effect when you save.</span></span><label class="ui-switch"><input type="checkbox" role="switch" id="browser-access-enabled" aria-labelledby="browser-access-enabled-label" aria-describedby="browser-access-enabled-desc"><span class="track"></span></label></div>
+    <div class="ui-prop settings-prop-stack"><div class="settings-fields">
+      <div class="settings-field-pair browser-access-pair">
+        <div class="ui-field"><label class="ui-label" for="browser-access-ip">Listen IP</label><input class="ui-input ui-input--mono" id="browser-access-ip" value="127.0.0.1" required spellcheck="false" aria-describedby="browser-access-ip-help"><p class="ui-help" id="browser-access-ip-help">Use your LAN IP for other devices, or 0.0.0.0 to listen on all IPv4 interfaces.</p></div>
+        <div class="ui-field"><label class="ui-label" for="browser-access-port">Port</label><input class="ui-input ui-input--mono" id="browser-access-port" type="number" min="1" max="65535" value="5050" required></div>
+      </div>
+      <div class="ui-field"><label class="ui-label" for="browser-access-transport">Connection</label><select class="ui-input" id="browser-access-transport"><option value="https">HTTPS — encrypted</option><option value="https_proxy">HTTPS reverse proxy — advanced</option><option value="http">HTTP — unencrypted</option></select></div>
+      <div class="ui-field"><label class="ui-label" for="browser-access-public" id="browser-access-address-label">Browser hostname or IP</label><input class="ui-input ui-input--mono" id="browser-access-public" placeholder="192.168.1.10" spellcheck="false" aria-describedby="browser-access-address-help"><p class="ui-help" id="browser-access-address-help">Choose the address visitors will use. Set a stable LAN IP or hostname. Leave blank to use Listen IP.</p></div>
+      <div id="browser-access-https-fields">
+        <div class="ui-field"><label class="ui-label" for="browser-access-certificate">Certificate</label><select class="ui-input" id="browser-access-certificate"><option value="local">Local trust certificate</option><option value="provided">Use my certificate and key</option></select></div>
+        <div id="browser-access-provided" hidden>
+          <div class="ui-field"><label class="ui-label" for="browser-access-cert-path">Certificate chain PEM path</label><input class="ui-input ui-input--mono" id="browser-access-cert-path" spellcheck="false" placeholder="Absolute path on this computer"></div>
+          <div class="ui-field"><label class="ui-label" for="browser-access-key-path">Private key PEM path</label><input class="ui-input ui-input--mono" id="browser-access-key-path" spellcheck="false" placeholder="Absolute path on this computer"></div>
+        </div>
+        <p class="ui-help" id="browser-access-local-help">Local HTTPS works offline after you trust this computer’s public certificate on the browser device. Work or school devices may block that. A trusted certificate you provide, or your own HTTPS reverse proxy, avoids installing local trust. Ratspeak contacts no certificate service automatically.</p>
+      </div>
+      <p class="ui-help" id="browser-access-proxy-help" hidden>Advanced: put your own HTTPS proxy in front of this gateway, keep Listen IP on loopback, and preserve the external Host and Origin headers. Enter the exact external HTTPS origin above. Configure WebSocket upgrades and disable proxy caching. The proxy handles certificate trust and renewal.</p>
+      <label class="ui-check-row ui-notice ui-notice--warning browser-access-warning" id="browser-access-http-warning" hidden><input type="checkbox" id="browser-access-http-ack"><span class="ui-check"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><polyline points="20 6 9 17 4 12"/></svg></span><span>I understand that HTTP lets people on this network read or change messages, files, and browser credentials. Reticulum encryption does not protect this browser connection.</span></label>
+      <details class="browser-access-advanced"><summary>Advanced</summary><div class="ui-field"><label class="ui-label" for="browser-access-assets">Messenger web bundle directory</label><input class="ui-input ui-input--mono" id="browser-access-assets" spellcheck="false" placeholder="Use the installed bundle" aria-describedby="browser-access-assets-help"><p class="ui-help" id="browser-access-assets-help">Optional absolute path to a built Messenger web bundle.</p></div></details>
+      <div class="settings-field-actions"><button class="ui-btn ui-btn--primary ui-btn--sm" type="submit" id="browser-access-save">Save</button><span class="ui-help" id="browser-access-save-note" role="status"></span></div>
+    </div></div>
+  </div>
+  </fieldset>
+  </form>
+  <p class="ui-group-foot browser-access-status" id="browser-access-status" role="status">Open this section while the network is running.</p>
+  <div id="browser-access-running" hidden>
+    <h3 class="ui-section-title">Address</h3>
+    <div class="ui-group">
+      <div class="ui-prop settings-prop-stack"><div class="settings-fields">
+        <div class="ui-field"><label class="ui-label" for="browser-access-url">Open this address on the other device</label><input class="ui-input ui-input--mono" id="browser-access-url" readonly></div>
+        <div class="settings-field-actions"><button class="ui-btn ui-btn--sm" id="browser-access-copy" type="button">Copy address</button><button class="ui-btn ui-btn--sm" id="browser-access-show-qr" type="button">Show QR</button></div>
+        <div id="browser-access-qr" class="browser-access-qr" hidden></div>
+      </div></div>
+    </div>
+    <div id="browser-access-trust" hidden>
+      <h3 class="ui-section-title">Local trust</h3>
+      <div class="ui-group">
+        <div class="ui-prop settings-prop-stack"><div class="settings-fields">
+          <p class="ui-help">Transfer this public trust certificate to the browser device using a trusted method. Compare its SHA-256 fingerprint before trusting it. Trust settings are managed by that device or its administrator.</p>
+          <div class="ui-field"><label class="ui-label" for="browser-access-fingerprint">Trust certificate SHA-256</label><input class="ui-input ui-input--mono browser-access-fingerprint" id="browser-access-fingerprint" readonly></div>
+          <div class="settings-field-actions"><button class="ui-btn ui-btn--sm" id="browser-access-copy-cert" type="button">Copy public certificate</button><button class="ui-btn ui-btn--sm" id="browser-access-new-trust" type="button">Replace local trust</button></div>
+        </div></div>
+      </div>
+    </div>
+    <h3 class="ui-section-title">Pairing</h3>
+    <div class="ui-group">
+      <div class="ui-prop"><span class="ui-prop-text"><span class="ui-prop-label">Pair a browser</span><span class="ui-prop-desc" id="browser-access-pairing-status" role="status">Pairing is closed.</span></span><button class="ui-btn ui-btn--sm ui-btn--primary" id="browser-access-open" type="button">Pair a browser</button><button class="ui-btn ui-btn--sm" id="browser-access-close" type="button" hidden>Close pairing</button></div>
+    </div>
+    <p class="ui-group-foot">Pairing opens for five minutes. Compare the six-digit code on both screens before approving. Approve only a request you initiated. Each session ends after 30 minutes idle or eight hours, and on identity lock, identity switch, host restart, or a browser-access settings change.</p>
+    <div id="browser-access-pending" aria-live="polite"></div>
+    <h3 class="ui-section-title browser-access-heading">Paired browsers</h3>
+    <div id="browser-access-sessions"></div>
+    <div class="settings-field-actions"><button class="ui-btn ui-btn--sm ui-btn--danger" id="browser-access-revoke-all" type="button" disabled>Revoke all browser access</button></div>
+  </div>
+</div></div>
+
+<div class="settings-panel" id="panel-settings-storage" role="region" aria-label="Storage"><h3 class="ui-section-title">Caches</h3>
+  <div class="ui-group">
+    <div class="ui-prop"><span class="ui-prop-text"><span class="ui-prop-label">Clear routes</span><span class="ui-prop-desc">Routes rebuild on their own.</span></span><button type="button" class="ui-btn ui-btn--sm" id="settings-clear-paths" aria-label="Clear routes">Clear</button></div>
+    <div class="ui-prop"><span class="ui-prop-text"><span class="ui-prop-label">Clear peers</span><span class="ui-prop-desc">Peers come back as they announce.</span></span><button type="button" class="ui-btn ui-btn--sm" id="settings-clear-announces" aria-label="Clear peers">Clear</button></div></div>
+  <p class="ui-group-foot">Messages and contacts are deleted in Ratspeak.</p>
+  <h3 class="ui-section-title">Start over</h3>
+  <div class="ui-group">
+    <button type="button" class="ui-prop ui-prop--danger" id="settings-factory-reset"><svg class="ui-ico lead" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3v8"/><path d="M6.3 6.8a8 8 0 1 0 11.4 0"/></svg><span class="ui-prop-text"><span class="ui-prop-label">Reset everything</span><span class="ui-prop-desc">Deletes every identity, message, contact, and setting on this device.</span></span></button></div></div>
+
+<div class="settings-panel" id="panel-settings-developer" role="region" aria-label="Developer"><div class="ui-group">
+    <div class="ui-prop"><span class="ui-prop-text"><span class="ui-prop-label" id="settings-developer-mode-toggle-label">Developer mode</span><span class="ui-prop-desc" id="settings-developer-mode-toggle-desc">Shows advanced connection settings.</span></span><label class="ui-switch"><input type="checkbox" role="switch" id="settings-developer-mode-toggle" aria-labelledby="settings-developer-mode-toggle-label" aria-describedby="settings-developer-mode-toggle-desc"><span class="track"></span></label></div>
+    <div class="ui-prop" id="settings-diagnostic-log-row" hidden><span class="ui-prop-text"><span class="ui-prop-label" id="settings-diagnostic-log-toggle-label">Diagnostic log</span><span class="ui-prop-desc" id="settings-diagnostic-log-toggle-desc">Records what Ratspeak and Ratspeak Core do in private files on this device, to help troubleshoot. Message text and keys are left out.</span></span><button type="button" class="ui-btn ui-btn--sm" id="settings-diagnostic-log-view">View</button><label class="ui-switch"><input type="checkbox" role="switch" id="settings-diagnostic-log-toggle" aria-labelledby="settings-diagnostic-log-toggle-label" aria-describedby="settings-diagnostic-log-toggle-desc"><span class="track"></span></label></div></div>
+  <section id="network-ownership-settings" class="network-ownership-settings" hidden aria-labelledby="network-owner-heading"><h3 class="ui-section-title" id="network-owner-heading">Reticulum on this device</h3><div class="ui-group"><div class="ui-prop settings-prop-wrap"><span class="ui-prop-text"><span class="ui-prop-label">Run by</span><span class="ui-prop-desc">Which app runs Reticulum here.</span></span><div class="ui-seg" role="radiogroup" id="network-owner-mode" aria-label="Run by"><button type="button" role="radio" aria-checked="true" data-value="managed">Ratspeak Core</button><button type="button" role="radio" aria-checked="false" data-value="existing">Another app</button></div></div><div id="network-owner-managed" class="network-owner-fields"><div class="ui-prop"><span class="ui-prop-text"><span class="ui-prop-label" id="network-owner-share-label">Share with local apps</span><span class="ui-prop-desc" id="network-owner-share-desc">Only apps on this device can connect.</span></span><label class="ui-switch"><input type="checkbox" role="switch" id="network-owner-share" aria-labelledby="network-owner-share-label" aria-describedby="network-owner-share-desc"><span class="track"></span></label></div><div class="ui-prop"><span class="ui-prop-text"><span class="ui-prop-label">Access for local apps</span><span class="ui-prop-desc">Contains a secret. Share it only with apps you trust.</span></span><button type="button" class="ui-btn ui-btn--sm" id="network-owner-export" hidden>Copy access…</button></div></div><div id="network-owner-existing" class="network-owner-fields" hidden><div class="ui-prop settings-prop-stack"><span class="ui-prop-text"><span class="ui-prop-label">Connection</span><span class="ui-prop-desc">Connect to another app’s local Reticulum service.</span></span><div class="settings-fields"><div class="ui-field"><label class="ui-label" for="network-owner-carrier">Connection</label><select id="network-owner-carrier" class="ui-input"><option value="tcp">TCP (localhost)</option><option value="unix" id="network-owner-unix-option" hidden>Unix socket (Linux)</option></select></div><div id="network-owner-tcp" class="settings-field-pair"><div class="ui-field"><label class="ui-label" for="network-owner-packet">Packet port</label><input id="network-owner-packet" class="ui-input ui-input--mono" type="number" min="1" max="65535" value="37428"></div><div class="ui-field"><label class="ui-label" for="network-owner-control">Control port</label><input id="network-owner-control" class="ui-input ui-input--mono" type="number" min="1" max="65535" value="37429"></div></div><div id="network-owner-unix" class="ui-field" hidden><label class="ui-label" for="network-owner-name">Instance name</label><input id="network-owner-name" class="ui-input ui-input--mono" value="default" maxlength="64" spellcheck="false" autocapitalize="none"></div><div class="ui-field"><label class="ui-label" for="network-owner-key">RPC key (hex)</label><input id="network-owner-key" class="ui-input ui-input--mono" type="password" maxlength="2048" autocomplete="off" spellcheck="false" autocapitalize="none" aria-describedby="network-owner-key-help"><p id="network-owner-key-help" class="ui-help">Saved securely on this device.</p></div><div class="ui-field"><label class="ui-label" for="network-owner-import">Access configuration (JSON)</label><textarea id="network-owner-import" class="ui-input ui-input--mono settings-textarea" rows="3" maxlength="8192" autocomplete="off" spellcheck="false" autocapitalize="none" aria-describedby="network-owner-import-help"></textarea><p class="ui-help" id="network-owner-import-help">Contains a secret. Only paste from an app you trust.</p></div><div class="settings-field-actions"><button type="button" class="ui-btn ui-btn--sm" id="network-owner-import-button">Load configuration</button><button type="button" class="ui-btn ui-btn--sm" id="network-owner-test">Test connection</button></div></div></div></div></div><p id="network-owner-status" class="ui-group-foot" role="status" aria-live="polite" hidden></p><div class="settings-field-actions settings-field-actions--end" id="network-owner-actions" hidden><button type="button" class="ui-btn ui-btn--quiet" id="network-owner-reset">Discard</button><button type="button" class="ui-btn ui-btn--primary" id="network-owner-apply">Apply changes</button></div></section></div>
+
+<div class="settings-panel" id="panel-settings-about" role="region" aria-label="About"><div class="settings-about-block" data-shell-setting><div class="settings-about"><img class="settings-about-icon" src="/static/assets/app-icon.png" alt="" width="64" height="64"><div><h2 class="ui-detail-title">Ratspeak Core</h2><p id="settings-about-version">Version</p></div></div>
+  <div class="ui-group">
+    <div class="ui-prop" id="settings-update-row"><span class="ui-prop-text"><span class="ui-prop-label" id="settings-update-label">Last checked: never</span><span class="ui-prop-desc" id="settings-update-desc" hidden></span></span><button type="button" class="ui-btn ui-btn--sm" id="settings-update-btn">Check for updates</button></div></div>
+  <h3 class="ui-section-title">Policies</h3>
+  <div class="ui-group">
+    <button type="button" class="ui-prop" id="settings-doc-data" data-about-document="data"><svg class="ui-ico lead" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg><span class="ui-prop-text"><span class="ui-prop-label">Your data</span></span><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><polyline points="9 18 15 12 9 6"/></svg></button>
+    <button type="button" class="ui-prop" id="settings-doc-terms" data-about-document="terms"><svg class="ui-ico lead" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg><span class="ui-prop-text"><span class="ui-prop-label">Terms of Use</span></span><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><polyline points="9 18 15 12 9 6"/></svg></button>
+    <button type="button" class="ui-prop" id="settings-doc-privacy" data-about-document="privacy"><svg class="ui-ico lead" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg><span class="ui-prop-text"><span class="ui-prop-label">Privacy Policy</span></span><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><polyline points="9 18 15 12 9 6"/></svg></button>
+    <button type="button" class="ui-prop" id="settings-doc-guidelines" data-about-document="guidelines"><svg class="ui-ico lead" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg><span class="ui-prop-text"><span class="ui-prop-label">Community Guidelines</span></span><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><polyline points="9 18 15 12 9 6"/></svg></button>
+    <button type="button" class="ui-prop" id="settings-doc-support" data-about-document="support"><svg class="ui-ico lead" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg><span class="ui-prop-text"><span class="ui-prop-label">Support and Safety</span></span><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><polyline points="9 18 15 12 9 6"/></svg></button>
+    <button type="button" class="ui-prop" id="settings-doc-licenses" data-about-document="licenses"><svg class="ui-ico lead" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg><span class="ui-prop-text"><span class="ui-prop-label">Licenses</span></span><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><polyline points="9 18 15 12 9 6"/></svg></button></div>
+  <p class="ui-group-foot" id="settings-agreement-foot" hidden></p>
+  <h3 class="ui-section-title">On the web</h3>
+  <div class="ui-group">
+    <button type="button" class="ui-prop" id="settings-link-site" data-external-url="https://ratspeak.org"><svg class="ui-ico lead" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg><span class="ui-prop-text"><span class="ui-prop-label">ratspeak.org</span></span><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg></button>
+    <button type="button" class="ui-prop" id="settings-link-github" data-external-url="https://github.com/ratspeak"><svg class="ui-ico lead" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg><span class="ui-prop-text"><span class="ui-prop-label">github.com/ratspeak</span></span><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg></button></div></div></div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </div>
+
+        <section class="host-gate ui-fill" id="host-empty-state" aria-labelledby="host-empty-title">
+            <div class="ui-empty ui-empty--center">
+                <span class="ui-tile ui-tile--lg" aria-hidden="true"><svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="2" y="2" width="6" height="6" rx="1"/><rect x="16" y="2" width="6" height="6" rx="1"/><rect x="9" y="16" width="6" height="6" rx="1"/><path d="M5 8v3a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8"/><line x1="12" y1="13" x2="12" y2="16"/></svg></span>
+                <h2 class="ui-empty-title" id="host-empty-title">Ratspeak Core is off</h2>
+                <p class="ui-empty-body" id="host-empty-desc">Turn it on to manage connections, identities, and hosting. Ratspeak can’t send or receive messages until then.</p>
+                <span class="ui-spin" id="host-empty-spinner" aria-hidden="true" hidden></span>
+                <ol class="progress-steps is-running" id="host-empty-steps" hidden></ol>
+                <div class="ui-empty-actions"><button type="button" class="ui-btn ui-btn--primary ui-btn--lg" id="host-empty-action" data-host-action="start">Turn on</button><button type="button" class="ui-btn ui-btn--quiet ui-btn--lg" id="host-empty-secondary" hidden></button></div>
+            </div>
+        </section>
+
+    </div>
+</div>
+
+<div class="bottom-sheet-overlay" id="node-modal-overlay"></div>
+<div class="bottom-sheet" id="node-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="bottom-sheet-handle"></div>
+    <div class="bottom-sheet-header">
+        <div class="bottom-sheet-title" id="modal-title">Hub Info</div>
+        <button class="bottom-sheet-close" id="modal-close" aria-label="Close">&times;</button>
+    </div>
+    <div class="bottom-sheet-body">
+        <div class="modal-field">
+            <label>Name</label>
+            <input type="text" id="modal-name" class="modal-input" maxlength="24" placeholder="My Hub" autocorrect="off" autocapitalize="none" spellcheck="false">
+        </div>
+        <div class="modal-field">
+            <label>Transport Mode</label>
+            <button class="selector-badge" id="modal-transport-select">AUTO</button>
+        </div>
+        <div class="modal-field" id="modal-lora-section">
+            <label>LoRa Interfaces</label>
+            <div id="modal-lora-list"><span class="inline-hint">None configured.</span></div>
+        </div>
+        <div class="modal-field" id="modal-auto-section">
+            <label>Local Network (WiFi/LAN)</label>
+            <div id="modal-auto-list"><span class="inline-hint">Not enabled.</span></div>
+        </div>
+        <div class="modal-field" id="modal-tcp-client-section">
+            <label>TCP Connections</label>
+            <div id="modal-tcp-client-list"><span class="inline-hint">None configured.</span></div>
+        </div>
+        <div class="modal-field" id="modal-tcp-server-section">
+            <label>TCP Servers</label>
+            <div id="modal-tcp-server-list"><span class="inline-hint">None configured.</span></div>
+        </div>
+        <div class="modal-field" id="modal-backbone-client-section">
+            <label>Backbone Connections</label>
+            <div id="modal-backbone-client-list"><span class="inline-hint">None configured.</span></div>
+        </div>
+        <div class="modal-field" id="modal-backbone-server-section">
+            <label>Backbone Servers</label>
+            <div id="modal-backbone-server-list"><span class="inline-hint">None configured.</span></div>
+        </div>
+        <div class="modal-field">
+            <label>Dest Hash</label>
+            <span class="modal-value mono" id="modal-hash">&mdash;</span>
+        </div>
+        <div class="modal-op-status" id="modal-op-status" style="display:none;"></div>
+    </div>
+</div>
+
+
+<div id="toast-container" class="ui-toasts" role="status" aria-live="polite"></div>
+
+<!-- Synchronous load order matters: state/constants/setup/nav before any caller
+     of their module-level functions; tauri_events.js last (wires everything above).
+     Reordering breaks fresh boots silently. -->
+<script src="/static/js/state.js?v=ui-20260924-4"></script>
+<script src="/static/js/constants.js?v=ui-20260924-4"></script>
+<script src="/static/js/ui_kit.js?v=ui-20260924-4"></script>
+<script src="/static/js/setup.js?v=ui-20260924-4"></script>
+<script src="/static/js/migration.js?v=ui-20260924-4"></script>
+<script src="/static/js/nav.js?v=ui-20260924-4"></script>
+<script src="/static/js/gestures.js?v=ui-20260924-4"></script>
+<script src="/static/js/view_stack.js?v=ui-20260924-4"></script>
+
+<script src="/static/js/peers_cache.js?v=ui-20260924-4"></script>
+<script src="/static/js/toasts.js?v=ui-20260924-4"></script>
+<script src="/static/js/dialogs.js?v=ui-20260924-4"></script>
+<script src="/static/js/legal_documents.js?v=ui-20260924-4"></script>
+<script src="/static/js/action_popover.js?v=ui-20260924-4"></script>
+<script src="/static/js/ui_shared.js?v=ui-20260924-4"></script>
+<script src="/static/js/host.js?v=ui-20260924-4"></script>
+<script src="/static/js/activity.js?v=ui-20260924-4"></script>
+<script src="/static/js/health.js?v=ui-20260924-4"></script>
+<script src="/static/js/modals.js?v=ui-20260924-4"></script>
+<script src="/static/js/vendor/jsQR.js"></script>
+<script src="/static/js/contact_card.js?v=ui-20260924-4"></script>
+<script src="/static/js/connect_tour.js?v=ui-20260924-4"></script>
+<script src="/static/js/channel_hub.js?v=ui-20260924-4"></script>
+<script src="/static/js/propagation.js?v=ui-20260924-4"></script>
+<script src="/static/js/settings.js?v=ui-20260924-4"></script>
+<script src="/static/js/network_ownership.js?v=ui-20260924-4"></script>
+<script src="/static/js/network_settings.js?v=ui-20260924-4"></script>
+<script src="/static/js/network_identity.js?v=ui-20260924-4"></script>
+<script src="/static/js/network_view.js?v=ui-20260924-4"></script>
+<script src="/static/js/devices.js?v=ui-20260924-4"></script>
+<script src="/static/js/hosting.js?v=ui-20260924-4"></script>
+<script src="/static/js/identity.js?v=ui-20260924-4"></script>
+<script src="/static/js/import_identities.js?v=ui-20260924-4"></script>
+<script src="/static/js/browser_access.js?v=ui-20260924-4"></script>
+<script src="/static/js/tauri_events.js?v=ui-20260924-4"></script>
+</body>
+</html>

@@ -1,0 +1,733 @@
+name: Release desktop installers
+
+# Ratspeak Core's own desktop installers: a notarized DMG per Mac architecture,
+# a Windows setup, and Linux deb, rpm and AppImage. Each is installed and
+# smoke-tested. Ratspeak is its own download, from its repository. Called by
+# release.yml; dispatch it alone to build without publishing.
+
+on:
+  workflow_call:
+    inputs:
+      release_tag:
+        required: true
+        type: string
+      publish:
+        required: true
+        type: boolean
+      linux_arm64:
+        required: true
+        type: boolean
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: "Artifact version label, e.g. v1.0.0-test.1."
+        required: true
+        type: string
+      publish:
+        description: "Require the annotated release tag and Developer ID signing, as a release does."
+        required: true
+        default: false
+        type: boolean
+      linux_arm64:
+        description: "Also build the Linux arm64 deb."
+        required: true
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+
+jobs:
+  macos:
+    name: macOS
+    runs-on: xcode-27
+    timeout-minutes: 120
+    env:
+      APPLE_SIGNING_IDENTITY: ${{ secrets.APPLE_SIGNING_IDENTITY }}
+    steps:
+      - name: Checkout Ratspeak Core
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          path: Ratspeak
+          fetch-depth: 0
+
+      - name: Setup Node
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 22.22.0
+
+      - name: Load reviewed source set
+        id: source
+        shell: bash
+        working-directory: Ratspeak
+        run: node scripts/release/source-integrity.mjs github-outputs >> "$GITHUB_OUTPUT"
+
+      - name: Checkout rsReticulum
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          repository: ${{ github.repository_owner }}/rsReticulum
+          ref: ${{ steps.source.outputs.rsreticulum_ref }}
+          path: rsReticulum
+          fetch-depth: 0
+
+      - name: Checkout rsLXMF
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          repository: ${{ github.repository_owner }}/rsLXMF
+          ref: ${{ steps.source.outputs.rslxmf_ref }}
+          path: rsLXMF
+          fetch-depth: 0
+
+      - name: Checkout rsLXST
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          repository: ${{ github.repository_owner }}/rsLXST
+          ref: ${{ steps.source.outputs.rslxst_ref }}
+          path: rsLXST
+          fetch-depth: 0
+
+      - name: Checkout lrgp-rs
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          repository: ${{ github.repository_owner }}/lrgp-rs
+          ref: ${{ steps.source.outputs.lrgp_ref }}
+          path: lrgp-rs
+          fetch-depth: 0
+
+      - name: Verify reviewed source set
+        shell: bash
+        working-directory: Ratspeak
+        run: node scripts/release/source-integrity.mjs verify-release-source
+
+      - name: Verify the release tag
+        if: ${{ inputs.publish }}
+        shell: bash
+        working-directory: Ratspeak
+        env:
+          RELEASE_REF: ${{ inputs.release_tag }}
+        run: node scripts/release/source-integrity.mjs verify-release-ref "$RELEASE_REF"
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@6c977a6ca4077a0ceb28ffbe03f59d46e9ac8772
+        with:
+          toolchain: ${{ steps.source.outputs.rust_toolchain }}
+          targets: aarch64-apple-darwin,x86_64-apple-darwin
+
+      - name: Cache cargo
+        uses: Swatinem/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6
+        with:
+          cache-bin: true
+          key: desktop-macos-tauri-${{ steps.source.outputs.tauri_cli }}
+          workspaces: |
+            Ratspeak
+            Ratspeak/src-tauri
+          save-if: ${{ github.ref == 'refs/heads/main' }}
+
+      - name: Install Tauri CLI
+        shell: bash
+        working-directory: Ratspeak
+        run: bash scripts/release/install-tauri-cli.sh "${{ steps.source.outputs.tauri_cli }}"
+
+      - name: Keep tests off any real Ratspeak profile
+        shell: bash
+        run: echo "RATSPEAK_DATA_DIR=$RUNNER_TEMP/ratspeak-test-profile" >> "$GITHUB_ENV"
+
+      - name: Build CSS
+        shell: bash
+        run: bash Ratspeak/dashboard/build-css.sh
+
+      - name: Select reviewed Xcode
+        run: sudo xcode-select -s /Applications/Xcode_27.2.app
+
+      - name: Validate Apple toolchain
+        shell: bash
+        working-directory: Ratspeak
+        run: bash scripts/release/assert-apple-toolchain.sh
+
+      - name: Require Developer ID signing for a release
+        if: ${{ inputs.publish }}
+        shell: bash
+        run: |
+          if [ -z "${APPLE_SIGNING_IDENTITY:-}" ]; then
+            echo "A published release is signed with Developer ID" >&2
+            exit 1
+          fi
+
+      - name: Import Developer ID certificate
+        if: ${{ env.APPLE_SIGNING_IDENTITY != '' }}
+        shell: bash
+        env:
+          APPLE_CERTIFICATE: ${{ secrets.APPLE_CERTIFICATE }}
+          APPLE_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
+        run: |
+          set -euo pipefail
+          certificate_path="$RUNNER_TEMP/developer_id_application.p12"
+          keychain_path="$RUNNER_TEMP/app-signing.keychain-db"
+          keychain_password="$(uuidgen)"
+          echo "RATSPEAK_SIGNING_KEYCHAIN=$keychain_path" >> "$GITHUB_ENV"
+          echo "$APPLE_CERTIFICATE" | base64 --decode > "$certificate_path"
+          security create-keychain -p "$keychain_password" "$keychain_path"
+          security set-keychain-settings -lut 21600 "$keychain_path"
+          security unlock-keychain -p "$keychain_password" "$keychain_path"
+          security import "$certificate_path" -P "$APPLE_CERTIFICATE_PASSWORD" -A -t cert -f pkcs12 -k "$keychain_path"
+          security list-keychains -d user -s "$keychain_path"
+          security default-keychain -s "$keychain_path"
+          security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$keychain_password" "$keychain_path"
+          security find-identity -v -p codesigning "$keychain_path"
+          rm -f "$certificate_path"
+
+      - name: Build macOS DMGs
+        shell: bash
+        working-directory: Ratspeak
+        env:
+          RELEASE_TAG: ${{ inputs.release_tag }}
+        run: |
+          set -euo pipefail
+          case "$RELEASE_TAG" in
+            ""|*/*|*\\*) echo "Release tag must be a plain label: $RELEASE_TAG" >&2; exit 1 ;;
+          esac
+          # The DMG is notarized once, as a whole, below; Apple credentials
+          # never reach Tauri's own notarization of the app.
+          unset APPLE_ID APPLE_PASSWORD APPLE_TEAM_ID APPLE_API_KEY APPLE_API_ISSUER APPLE_API_KEY_PATH
+          if [ -z "${APPLE_SIGNING_IDENTITY:-}" ]; then
+            echo "No Developer ID: building ad-hoc signed DMGs. Gatekeeper will warn."
+            unset APPLE_SIGNING_IDENTITY
+          fi
+          rm -rf dist/macos
+          bash scripts/release/build-macos-dmg.sh --arch all --version "$RELEASE_TAG" --out dist/macos
+          source_args=(bom --output "dist/macos/RatspeakCore-${RELEASE_TAG}-macos-source-bom.json")
+          if [ "${{ inputs.publish }}" = true ]; then source_args+=(--release-ref "$RELEASE_TAG"); fi
+          node scripts/release/source-integrity.mjs "${source_args[@]}"
+
+      - name: Notarize the DMGs
+        if: ${{ env.APPLE_SIGNING_IDENTITY != '' }}
+        shell: bash
+        working-directory: Ratspeak
+        env:
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_PASSWORD: ${{ secrets.APPLE_PASSWORD }}
+          APPLE_TEAM_ID: ${{ vars.APPLE_TEAM_ID }}
+          NOTARY_WAIT_TIMEOUT: 30m
+          RELEASE_TAG: ${{ inputs.release_tag }}
+        run: |
+          bash scripts/release/notarize-macos-dmgs.sh submit dist/macos-notarization \
+            "dist/macos/RatspeakCore-${RELEASE_TAG}-macos-arm64.dmg" \
+            "dist/macos/RatspeakCore-${RELEASE_TAG}-macos-x64.dmg"
+
+      - name: Verify the final DMGs
+        shell: bash
+        working-directory: Ratspeak
+        env:
+          RELEASE_TAG: ${{ inputs.release_tag }}
+          NOTARIZED: ${{ env.APPLE_SIGNING_IDENTITY != '' }}
+        run: |
+          bash scripts/release/finalize-macos-dmgs.sh "$RELEASE_TAG" "$NOTARIZED" "arm64 x86_64"
+          # The release writes one checksum file over every desktop installer.
+          rm dist/macos/checksums-macos.txt
+
+      - name: Install the app from the DMG and smoke-test its host
+        shell: bash
+        working-directory: Ratspeak
+        env:
+          RELEASE_TAG: ${{ inputs.release_tag }}
+        run: |
+          set -euo pipefail
+          # The runner is arm64; the helper's ratspeakd is the one people run.
+          cargo build -p ratspeak-host --bin ratspeakctl --release --locked
+          ctl="$(cargo metadata --format-version 1 --no-deps | jq -r .target_directory)/release/ratspeakctl"
+          mount="$(mktemp -d)"
+          hdiutil attach -nobrowse -readonly -mountpoint "$mount" "dist/macos/RatspeakCore-${RELEASE_TAG}-macos-arm64.dmg"
+          trap 'hdiutil detach -force "$mount" >/dev/null 2>&1 || true' EXIT
+          # Install as a person does, by copying the app out of the DMG.
+          applications="$RUNNER_TEMP/Applications"
+          mkdir -p "$applications"
+          ditto "$mount/Ratspeak Core.app" "$applications/Ratspeak Core.app"
+          codesign --verify --deep --strict "$applications/Ratspeak Core.app"
+          test ! -e "$mount/Ratspeak.app"
+          bash scripts/release/smoke-host.sh \
+            "$applications/Ratspeak Core.app/Contents/Helpers/Ratspeak Core Host.app/Contents/MacOS/ratspeakd" \
+            "$ctl"
+
+      - name: Upload the DMGs
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: desktop-macos
+          path: Ratspeak/dist/macos/*
+          if-no-files-found: error
+          retention-days: 7
+
+      - name: Remove the temporary signing keychain
+        if: ${{ always() && env.RATSPEAK_SIGNING_KEYCHAIN != '' }}
+        shell: bash
+        run: security delete-keychain "$RATSPEAK_SIGNING_KEYCHAIN" || true
+
+  windows:
+    name: Windows
+    runs-on: windows-latest
+    timeout-minutes: 150
+    steps:
+      - name: Preserve source bytes
+        shell: bash
+        run: git config --global core.autocrlf false
+
+      - name: Checkout Ratspeak Core
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          path: Ratspeak
+          fetch-depth: 0
+
+      - name: Setup Node
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 22.22.0
+
+      - name: Load reviewed source set
+        id: source
+        shell: bash
+        working-directory: Ratspeak
+        run: node scripts/release/source-integrity.mjs github-outputs >> "$GITHUB_OUTPUT"
+
+      - name: Checkout rsReticulum
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          repository: ${{ github.repository_owner }}/rsReticulum
+          ref: ${{ steps.source.outputs.rsreticulum_ref }}
+          path: rsReticulum
+          fetch-depth: 0
+
+      - name: Checkout rsLXMF
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          repository: ${{ github.repository_owner }}/rsLXMF
+          ref: ${{ steps.source.outputs.rslxmf_ref }}
+          path: rsLXMF
+          fetch-depth: 0
+
+      - name: Checkout rsLXST
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          repository: ${{ github.repository_owner }}/rsLXST
+          ref: ${{ steps.source.outputs.rslxst_ref }}
+          path: rsLXST
+          fetch-depth: 0
+
+      - name: Checkout lrgp-rs
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          repository: ${{ github.repository_owner }}/lrgp-rs
+          ref: ${{ steps.source.outputs.lrgp_ref }}
+          path: lrgp-rs
+          fetch-depth: 0
+
+      - name: Verify reviewed source set
+        shell: bash
+        working-directory: Ratspeak
+        run: node scripts/release/source-integrity.mjs verify-release-source
+
+      - name: Verify the release tag
+        if: ${{ inputs.publish }}
+        shell: bash
+        working-directory: Ratspeak
+        env:
+          RELEASE_REF: ${{ inputs.release_tag }}
+        run: node scripts/release/source-integrity.mjs verify-release-ref "$RELEASE_REF"
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@6c977a6ca4077a0ceb28ffbe03f59d46e9ac8772
+        with:
+          toolchain: ${{ steps.source.outputs.rust_toolchain }}
+
+      - name: Cache cargo
+        uses: Swatinem/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6
+        with:
+          cache-bin: true
+          key: desktop-windows-tauri-${{ steps.source.outputs.tauri_cli }}
+          workspaces: |
+            Ratspeak
+            Ratspeak/src-tauri
+          save-if: ${{ github.ref == 'refs/heads/main' }}
+
+      - name: Install Tauri CLI
+        shell: bash
+        working-directory: Ratspeak
+        run: bash scripts/release/install-tauri-cli.sh "${{ steps.source.outputs.tauri_cli }}"
+
+      - name: Keep tests off any real Ratspeak profile
+        shell: bash
+        run: echo "RATSPEAK_DATA_DIR=$RUNNER_TEMP/ratspeak-test-profile" >> "$GITHUB_ENV"
+
+      - name: Build CSS
+        shell: bash
+        run: bash Ratspeak/dashboard/build-css.sh
+
+      - name: Put Git's bash first for Tauri's build hooks
+        shell: bash
+        # cmd.exe would otherwise find System32's WSL bash for the sidecar hook.
+        run: printf '%s\n' 'C:\Program Files\Git\bin' >> "$GITHUB_PATH"
+
+      - name: Build the installer
+        shell: bash
+        working-directory: Ratspeak/src-tauri
+        run: |
+          unset TAURI_CONFIG
+          unset TAURI_DEV_HOST
+          # The licence page: the Reticulum License, NOTICE and the bundled notices.
+          work="$(cygpath -u "$RUNNER_TEMP")/installer"
+          mkdir -p "$work"
+          node ../scripts/release/licence-text.mjs .. "$work/licence.txt"
+          printf '{"bundle":{"licenseFile":"%s"}}' "$(cygpath -m "$work/licence.txt")" > "$work/licence.json"
+          cargo tauri build --bundles nsis --config "$work/licence.json" -- --locked
+
+      # windows-latest has the VC++ redistributable; a clean PC has only the UCRT.
+      - name: Check the binaries need no VC++ redistributable
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
+          $vs = & $vswhere -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
+          $dumpbin = Get-ChildItem (Join-Path $vs "VC\Tools\MSVC") -Recurse -Filter dumpbin.exe |
+            Where-Object { $_.FullName -match '\\Hostx64\\x64\\' } | Select-Object -First 1
+          if (-not $dumpbin) { throw "dumpbin not found" }
+          $binaries = @(
+            "Ratspeak/src-tauri/target/release/ratspeak-core.exe",
+            "Ratspeak/src-tauri/binaries/ratspeakd-x86_64-pc-windows-msvc.exe",
+            "Ratspeak/src-tauri/binaries/ratspeakctl-x86_64-pc-windows-msvc.exe"
+          )
+          foreach ($binary in $binaries) {
+            if (-not (Test-Path $binary)) { throw "missing $binary" }
+            $dependents = & $dumpbin.FullName /nologo /dependents $binary
+            if ($LASTEXITCODE -ne 0) { throw "dumpbin failed on $binary" }
+            $redistributable = $dependents | Where-Object { $_ -match '(?i)^\s*(vcruntime|msvcp)\S*\.dll\s*$' }
+            if ($redistributable) { throw "$binary imports $($redistributable.Trim() -join ', ')" }
+            Write-Output "$binary needs no VC++ redistributable"
+          }
+
+      - name: Check for bundled dev URLs
+        shell: bash
+        working-directory: Ratspeak
+        run: bash scripts/release/assert-no-tauri-dev-url.sh src-tauri/target/release/bundle
+
+      - name: Stage the installer
+        shell: bash
+        working-directory: Ratspeak
+        env:
+          RELEASE_TAG: ${{ inputs.release_tag }}
+        run: |
+          set -euo pipefail
+          case "$RELEASE_TAG" in
+            ""|*/*|*\\*) echo "Release tag must be a plain label: $RELEASE_TAG" >&2; exit 1 ;;
+          esac
+          mapfile -t found < <(find src-tauri/target/release/bundle/nsis -maxdepth 1 -type f -name '*.exe' | sort)
+          test "${#found[@]}" = "1"
+          rm -rf dist/windows
+          mkdir -p dist/windows
+          cp "${found[0]}" "dist/windows/RatspeakCore-${RELEASE_TAG}-windows-x64-setup.exe"
+          source_args=(bom --output "dist/windows/RatspeakCore-${RELEASE_TAG}-windows-source-bom.json")
+          if [ "${{ inputs.publish }}" = true ]; then source_args+=(--release-ref "$RELEASE_TAG"); fi
+          node scripts/release/source-integrity.mjs "${source_args[@]}"
+
+      - name: Smoke-test the installer
+        shell: pwsh
+        working-directory: Ratspeak
+        env:
+          RELEASE_TAG: ${{ inputs.release_tag }}
+          DISPLAY_VERSION: ${{ steps.source.outputs.display_version }}
+        run: |
+          $ErrorActionPreference = "Stop"
+          $setup = Resolve-Path "dist/windows/RatspeakCore-$env:RELEASE_TAG-windows-x64-setup.exe"
+          $smoke = (Resolve-Path "scripts/release/smoke-host.sh").Path
+          & scripts/release/smoke-windows-installer.ps1 -Setup $setup -ExpectedVersion $env:DISPLAY_VERSION -SmokeHost $smoke
+
+      - name: Upload the installer
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: desktop-windows
+          path: Ratspeak/dist/windows/*
+          if-no-files-found: error
+          retention-days: 7
+
+  linux:
+    name: Linux ${{ matrix.arch }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 150
+    strategy:
+      fail-fast: false
+      matrix:
+        # arm64 is opt-in.
+        include: ${{ fromJSON(inputs.linux_arm64 && '[{"arch":"amd64","runner":"ubuntu-22.04","bundles":"deb rpm appimage","deb_name":"linux-amd64.deb","deb_arch":"amd64","rpm_name":"linux-x86_64.rpm","appimage_name":"linux-x86_64.AppImage"},{"arch":"arm64","runner":"ubuntu-22.04-arm","bundles":"deb","deb_name":"linux-arm64.deb","deb_arch":"arm64","rpm_name":"","appimage_name":""}]' || '[{"arch":"amd64","runner":"ubuntu-22.04","bundles":"deb rpm appimage","deb_name":"linux-amd64.deb","deb_arch":"amd64","rpm_name":"linux-x86_64.rpm","appimage_name":"linux-x86_64.AppImage"}]') }}
+    steps:
+      - name: Checkout Ratspeak Core
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          path: Ratspeak
+          fetch-depth: 0
+
+      - name: Setup Node
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 22.22.0
+
+      - name: Load reviewed source set
+        id: source
+        shell: bash
+        working-directory: Ratspeak
+        run: node scripts/release/source-integrity.mjs github-outputs >> "$GITHUB_OUTPUT"
+
+      - name: Checkout rsReticulum
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          repository: ${{ github.repository_owner }}/rsReticulum
+          ref: ${{ steps.source.outputs.rsreticulum_ref }}
+          path: rsReticulum
+          fetch-depth: 0
+
+      - name: Checkout rsLXMF
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          repository: ${{ github.repository_owner }}/rsLXMF
+          ref: ${{ steps.source.outputs.rslxmf_ref }}
+          path: rsLXMF
+          fetch-depth: 0
+
+      - name: Checkout rsLXST
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          repository: ${{ github.repository_owner }}/rsLXST
+          ref: ${{ steps.source.outputs.rslxst_ref }}
+          path: rsLXST
+          fetch-depth: 0
+
+      - name: Checkout lrgp-rs
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          repository: ${{ github.repository_owner }}/lrgp-rs
+          ref: ${{ steps.source.outputs.lrgp_ref }}
+          path: lrgp-rs
+          fetch-depth: 0
+
+      - name: Verify reviewed source set
+        shell: bash
+        working-directory: Ratspeak
+        run: node scripts/release/source-integrity.mjs verify-release-source
+
+      - name: Verify the release tag
+        if: ${{ inputs.publish }}
+        shell: bash
+        working-directory: Ratspeak
+        env:
+          RELEASE_REF: ${{ inputs.release_tag }}
+        run: node scripts/release/source-integrity.mjs verify-release-ref "$RELEASE_REF"
+
+      - name: Install Linux system deps
+        shell: bash
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            libwebkit2gtk-4.1-dev \
+            libssl-dev \
+            libgtk-3-dev \
+            libayatana-appindicator3-dev \
+            librsvg2-dev \
+            libudev-dev \
+            libpcsclite-dev \
+            libasound2-dev \
+            libdbus-1-dev \
+            pkg-config \
+            patchelf \
+            libfuse2 \
+            rpm \
+            file \
+            desktop-file-utils
+
+      # dpkg-dev: GTK plugin; GStreamer: source of the plugins staged for
+      # bundleMediaFramework; squashfs-tools: AppImage gate extraction; xvfb: AppImage smoke.
+      - name: Install AppImage bundling deps
+        if: ${{ matrix.appimage_name != '' }}
+        shell: bash
+        run: |
+          sudo apt-get install -y \
+            dpkg-dev \
+            squashfs-tools \
+            gstreamer1.0-plugins-base \
+            gstreamer1.0-plugins-good \
+            gstreamer1.0-alsa \
+            gstreamer1.0-gl \
+            xvfb
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@6c977a6ca4077a0ceb28ffbe03f59d46e9ac8772
+        with:
+          toolchain: ${{ steps.source.outputs.rust_toolchain }}
+
+      - name: Cache cargo
+        uses: Swatinem/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6
+        with:
+          cache-bin: true
+          key: desktop-linux-${{ matrix.arch }}-tauri-${{ steps.source.outputs.tauri_cli }}
+          workspaces: |
+            Ratspeak
+            Ratspeak/src-tauri
+          save-if: ${{ github.ref == 'refs/heads/main' }}
+
+      - name: Install Tauri CLI
+        shell: bash
+        working-directory: Ratspeak
+        run: bash scripts/release/install-tauri-cli.sh "${{ steps.source.outputs.tauri_cli }}"
+
+      - name: Keep tests off any real Ratspeak profile
+        shell: bash
+        run: echo "RATSPEAK_DATA_DIR=$RUNNER_TEMP/ratspeak-test-profile" >> "$GITHUB_ENV"
+
+      - name: Build CSS
+        shell: bash
+        run: bash Ratspeak/dashboard/build-css.sh
+
+      - name: Stage the AppImage indicator runtime and GStreamer plugins
+        if: ${{ matrix.appimage_name != '' }}
+        working-directory: Ratspeak
+        run: bash scripts/release/stage-appimage-runtime.sh
+
+      - name: Build the packages
+        shell: bash
+        working-directory: Ratspeak/src-tauri
+        env:
+          APPIMAGE_EXTRACT_AND_RUN: "1"
+        run: |
+          unset TAURI_CONFIG
+          unset TAURI_DEV_HOST
+          cargo tauri build --bundles ${{ matrix.bundles }} -- --locked
+
+      - name: Check for bundled dev URLs
+        shell: bash
+        working-directory: Ratspeak
+        run: bash scripts/release/assert-no-tauri-dev-url.sh src-tauri/target/release/bundle
+
+      - name: Verify the AppImage runtime
+        if: ${{ matrix.appimage_name != '' }}
+        shell: bash
+        working-directory: Ratspeak
+        run: |
+          mapfile -t appimages < <(find src-tauri/target/release/bundle/appimage -maxdepth 1 -type f -name '*.AppImage' | sort)
+          test "${#appimages[@]}" = "1"
+          bash scripts/release/verify-appimage-runtime.sh "${appimages[0]}" ratspeak-core ratspeakd ratspeakctl
+
+      - name: Stage the packages
+        shell: bash
+        working-directory: Ratspeak
+        env:
+          RELEASE_TAG: ${{ inputs.release_tag }}
+          DEB_NAME: ${{ matrix.deb_name }}
+          DEB_ARCH: ${{ matrix.deb_arch }}
+          RPM_NAME: ${{ matrix.rpm_name }}
+          APPIMAGE_NAME: ${{ matrix.appimage_name }}
+          BOM_ARCH: ${{ matrix.arch }}
+        run: |
+          set -euo pipefail
+          case "$RELEASE_TAG" in
+            ""|*/*|*\\*) echo "Release tag must be a plain label: $RELEASE_TAG" >&2; exit 1 ;;
+          esac
+          out_dir="dist/linux"
+          rm -rf "$out_dir"
+          mkdir -p "$out_dir"
+          # stage BUNDLE_DIR EXTENSION ARTIFACT_NAME
+          stage() {
+            local packages=()
+            mapfile -t packages < <(find "src-tauri/target/release/bundle/$1" -maxdepth 1 -type f -name "*.$2" | sort)
+            test "${#packages[@]}" = "1"
+            cp "${packages[0]}" "$out_dir/$3"
+          }
+          stage deb deb "RatspeakCore-${RELEASE_TAG}-${DEB_NAME}"
+          test "$(dpkg-deb --field "$out_dir/RatspeakCore-${RELEASE_TAG}-${DEB_NAME}" Architecture)" = "$DEB_ARCH"
+          if [ -n "$RPM_NAME" ]; then
+            stage rpm rpm "RatspeakCore-${RELEASE_TAG}-${RPM_NAME}"
+          fi
+          if [ -n "$APPIMAGE_NAME" ]; then
+            stage appimage AppImage "RatspeakCore-${RELEASE_TAG}-${APPIMAGE_NAME}"
+            chmod +x "$out_dir/RatspeakCore-${RELEASE_TAG}-${APPIMAGE_NAME}"
+          fi
+          source_args=(bom --output "$out_dir/RatspeakCore-${RELEASE_TAG}-linux-${BOM_ARCH}-source-bom.json")
+          if [ "${{ inputs.publish }}" = true ]; then source_args+=(--release-ref "$RELEASE_TAG"); fi
+          node scripts/release/source-integrity.mjs "${source_args[@]}"
+
+      - name: Verify the package dependencies
+        shell: bash
+        working-directory: Ratspeak
+        run: |
+          mapfile -t packages < <(find dist/linux -maxdepth 1 -type f \( -name '*.deb' -o -name '*.rpm' \) | sort)
+          test "${#packages[@]}" -ge 1
+          bash scripts/release/verify-linux-package-deps.sh "${packages[@]}"
+
+      # Installed, the host smoke-tested, a running host stopped before its
+      # files change and before they go, then removed.
+      - name: Smoke-test the deb
+        shell: bash
+        working-directory: Ratspeak
+        env:
+          RELEASE_TAG: ${{ inputs.release_tag }}
+          DEB_NAME: ${{ matrix.deb_name }}
+        run: |
+          set -euo pipefail
+          deb="./dist/linux/RatspeakCore-${RELEASE_TAG}-${DEB_NAME}"
+          sudo apt-get install -y "$deb"
+          for binary in ratspeak-core ratspeakd ratspeakctl; do
+            test -x "/usr/bin/$binary"
+          done
+          test ! -e /usr/bin/ratspeak
+          test -f /usr/lib/udev/rules.d/70-ratspeak-core.rules
+          desktop-file-validate "/usr/share/applications/Ratspeak Core.desktop"
+          bash scripts/release/smoke-host.sh /usr/bin/ratspeakd /usr/bin/ratspeakctl
+          profile="$(mktemp -d)"
+          start_host() {
+            setsid -f /usr/bin/ratspeakd --data-dir "$profile" >/dev/null 2>&1
+            sleep 3
+            pgrep -x ratspeakd >/dev/null
+          }
+          start_host
+          sudo apt-get install -y --reinstall "$deb"
+          if pgrep -x ratspeakd >/dev/null; then echo "the upgrade left ratspeakd running" >&2; exit 1; fi
+          start_host
+          sudo apt-get remove -y ratspeak-core
+          if pgrep -x ratspeakd >/dev/null; then echo "removal left ratspeakd running" >&2; exit 1; fi
+          for binary in ratspeak-core ratspeakd ratspeakctl; do
+            test ! -e "/usr/bin/$binary"
+          done
+
+      - name: Install-test the rpm on Fedora
+        if: ${{ matrix.rpm_name != '' }}
+        shell: bash
+        working-directory: Ratspeak
+        env:
+          RELEASE_TAG: ${{ inputs.release_tag }}
+          RPM_NAME: ${{ matrix.rpm_name }}
+        run: |
+          docker run --rm -v "$PWD:/src:ro" -e RPM="/src/dist/linux/RatspeakCore-${RELEASE_TAG}-${RPM_NAME}" \
+            fedora:45@sha256:a7d72ba2745b100a3351087472e5ee7b2450af7cf331e7673007e3817612839c bash -euc '
+              dnf install -y -q procps-ng util-linux "$RPM"
+              for binary in ratspeak-core ratspeakd ratspeakctl; do test -x "/usr/bin/$binary"; done
+              test -f /usr/lib/udev/rules.d/70-ratspeak-core.rules
+              bash /src/scripts/release/smoke-host.sh /usr/bin/ratspeakd /usr/bin/ratspeakctl
+              profile="$(mktemp -d)"
+              setsid -f /usr/bin/ratspeakd --data-dir "$profile" >/dev/null 2>&1
+              sleep 3
+              pgrep -x ratspeakd >/dev/null
+              dnf remove -y -q ratspeak-core
+              if pgrep -x ratspeakd >/dev/null; then echo "removal left ratspeakd running" >&2; exit 1; fi
+              for binary in ratspeak-core ratspeakd ratspeakctl; do test ! -e "/usr/bin/$binary"; done
+            '
+
+      - name: Smoke-test the AppImage
+        if: ${{ matrix.appimage_name != '' }}
+        shell: bash
+        working-directory: Ratspeak
+        env:
+          RELEASE_TAG: ${{ inputs.release_tag }}
+          APPIMAGE_NAME: ${{ matrix.appimage_name }}
+        run: bash scripts/release/smoke-appimage.sh "dist/linux/RatspeakCore-${RELEASE_TAG}-${APPIMAGE_NAME}"
+
+      - name: Upload the packages
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: desktop-linux-${{ matrix.arch }}
+          path: Ratspeak/dist/linux/*
+          if-no-files-found: error
+          retention-days: 7

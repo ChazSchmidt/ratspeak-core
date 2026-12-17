@@ -1,0 +1,646 @@
+name: Release
+
+# Ratspeak Core's own releases carry its desktop installers (release-desktop.yml),
+# the headless host (ratspeakd and ratspeakctl per target), the signed Android
+# APKs and one source archive (every repo at its pinned commit plus vendored
+# crates), plus a crates.io dry run of the API crates. iOS ships through
+# release-ios.yml; Ratspeak is its own download, from its repository.
+
+on:
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: "Network release tag (vX.Y.Z); the build's artifact label when not publishing."
+        required: true
+        type: string
+      publish:
+        description: "Verify the annotated release tag, then publish a GitHub Release."
+        required: true
+        default: false
+        type: boolean
+      prerelease:
+        description: "Mark the GitHub Release as a prerelease."
+        required: true
+        default: false
+        type: boolean
+      linux_arm64:
+        description: "Also build aarch64-unknown-linux-gnu."
+        required: true
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-headless-${{ inputs.release_tag }}
+  cancel-in-progress: false
+
+jobs:
+  # A published release builds from its tag, on green CI, signed and notarized,
+  # and never replaces one already out.
+  prepare:
+    name: Release gates
+    runs-on: ubuntu-22.04
+    timeout-minutes: 10
+    permissions:
+      actions: read
+      contents: read
+    steps:
+      - name: Require the tag, CI, Apple credentials and no published release
+        if: ${{ inputs.publish }}
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ inputs.release_tag }}
+          WORKFLOW_REF: ${{ github.ref }}
+          SOURCE_SHA: ${{ github.sha }}
+          APPLE_CERTIFICATE: ${{ secrets.APPLE_CERTIFICATE }}
+          APPLE_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
+          APPLE_SIGNING_IDENTITY: ${{ secrets.APPLE_SIGNING_IDENTITY }}
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_PASSWORD: ${{ secrets.APPLE_PASSWORD }}
+          APPLE_TEAM_ID: ${{ vars.APPLE_TEAM_ID }}
+        run: |
+          set -euo pipefail
+          if [ "$WORKFLOW_REF" != "refs/tags/$RELEASE_TAG" ]; then
+            echo "Dispatch a published release from its tag: workflow ref $WORKFLOW_REF, requested $RELEASE_TAG" >&2
+            exit 1
+          fi
+          for name in APPLE_CERTIFICATE APPLE_CERTIFICATE_PASSWORD APPLE_SIGNING_IDENTITY APPLE_ID APPLE_PASSWORD APPLE_TEAM_ID; do
+            if [ -z "${!name:-}" ]; then
+              echo "A published release is signed and notarized: $name is missing" >&2
+              exit 1
+            fi
+          done
+          successful_runs="$(gh api -X GET "repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs" \
+            -f head_sha="$SOURCE_SHA" -f event=workflow_dispatch -f status=success -f per_page=1 \
+            --jq '.total_count')"
+          if [[ ! "$successful_runs" =~ ^[1-9][0-9]*$ ]]; then
+            echo "No successful dispatched CI run exists for $SOURCE_SHA" >&2
+            exit 1
+          fi
+          published="$(gh api --paginate "repos/$GITHUB_REPOSITORY/releases?per_page=100" |
+            jq -r --arg tag "$RELEASE_TAG" '.[] | select(.tag_name == $tag and .draft == false) | .id')"
+          if [ -n "$published" ]; then
+            echo "Refusing to modify existing public release $RELEASE_TAG" >&2
+            exit 1
+          fi
+
+  build:
+    name: Host ${{ matrix.target }}
+    needs: prepare
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(inputs.linux_arm64 && '[{"target":"x86_64-unknown-linux-gnu","runner":"ubuntu-22.04"},{"target":"aarch64-unknown-linux-gnu","runner":"ubuntu-22.04-arm"},{"target":"aarch64-apple-darwin","runner":"macos-15"},{"target":"x86_64-apple-darwin","runner":"macos-15"},{"target":"x86_64-pc-windows-msvc","runner":"windows-latest"}]' || '[{"target":"x86_64-unknown-linux-gnu","runner":"ubuntu-22.04"},{"target":"aarch64-apple-darwin","runner":"macos-15"},{"target":"x86_64-apple-darwin","runner":"macos-15"},{"target":"x86_64-pc-windows-msvc","runner":"windows-latest"}]') }}
+    env:
+      APPLE_SIGNING_IDENTITY: ${{ secrets.APPLE_SIGNING_IDENTITY }}
+    steps:
+      - name: Checkout Ratspeak Core
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          path: Ratspeak
+          fetch-depth: 0
+
+      - name: Setup Node
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 22.22.0
+
+      - name: Load reviewed source set
+        id: source
+        shell: bash
+        working-directory: Ratspeak
+        run: node scripts/release/source-integrity.mjs github-outputs >> "$GITHUB_OUTPUT"
+
+      - name: Checkout rsReticulum
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          repository: ${{ github.repository_owner }}/rsReticulum
+          ref: ${{ steps.source.outputs.rsreticulum_ref }}
+          path: rsReticulum
+          fetch-depth: 0
+
+      - name: Checkout rsLXMF
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          repository: ${{ github.repository_owner }}/rsLXMF
+          ref: ${{ steps.source.outputs.rslxmf_ref }}
+          path: rsLXMF
+          fetch-depth: 0
+
+      - name: Checkout rsLXST
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          repository: ${{ github.repository_owner }}/rsLXST
+          ref: ${{ steps.source.outputs.rslxst_ref }}
+          path: rsLXST
+          fetch-depth: 0
+
+      - name: Checkout lrgp-rs
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          repository: ${{ github.repository_owner }}/lrgp-rs
+          ref: ${{ steps.source.outputs.lrgp_ref }}
+          path: lrgp-rs
+          fetch-depth: 0
+
+      - name: Verify reviewed source set
+        shell: bash
+        working-directory: Ratspeak
+        run: node scripts/release/source-integrity.mjs verify-release-source
+
+      - name: Verify the release tag
+        if: ${{ inputs.publish }}
+        shell: bash
+        working-directory: Ratspeak
+        env:
+          RELEASE_REF: ${{ inputs.release_tag }}
+        run: node scripts/release/source-integrity.mjs verify-release-ref "$RELEASE_REF"
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@6c977a6ca4077a0ceb28ffbe03f59d46e9ac8772
+        with:
+          toolchain: ${{ steps.source.outputs.rust_toolchain }}
+          targets: ${{ matrix.target }}
+
+      - name: Cache cargo
+        uses: Swatinem/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6
+        with:
+          key: headless-${{ matrix.target }}
+          workspaces: Ratspeak
+          save-if: ${{ github.ref == 'refs/heads/main' }}
+
+      - name: Install Linux system deps
+        if: ${{ runner.os == 'Linux' }}
+        shell: bash
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libudev-dev libpcsclite-dev libasound2-dev libdbus-1-dev pkg-config
+
+      - name: Keep tests off any real Ratspeak profile
+        shell: bash
+        run: echo "RATSPEAK_DATA_DIR=$RUNNER_TEMP/ratspeak-test-profile" >> "$GITHUB_ENV"
+
+      # rustc and cc both read it, so the C the host links shares its floor.
+      - name: Set the macOS floor
+        if: ${{ runner.os == 'macOS' }}
+        shell: bash
+        working-directory: Ratspeak
+        run: |
+          floor="$(plutil -extract bundle.macOS.minimumSystemVersion raw -o - src-tauri/tauri.conf.json)"
+          echo "MACOSX_DEPLOYMENT_TARGET=$floor" >> "$GITHUB_ENV"
+
+      - name: Build ratspeakd and ratspeakctl
+        shell: bash
+        working-directory: Ratspeak
+        run: |
+          cargo build --release --locked -p ratspeak-host --bin ratspeakd --bin ratspeakctl \
+            --target "${{ matrix.target }}"
+
+      - name: Import the Developer ID certificate
+        if: ${{ runner.os == 'macOS' && env.APPLE_SIGNING_IDENTITY != '' }}
+        shell: bash
+        env:
+          APPLE_CERTIFICATE: ${{ secrets.APPLE_CERTIFICATE }}
+          APPLE_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
+        run: |
+          set -euo pipefail
+          keychain="$RUNNER_TEMP/release.keychain-db"
+          password="$(openssl rand -hex 24)"
+          printf '%s' "$APPLE_CERTIFICATE" | base64 --decode > "$RUNNER_TEMP/certificate.p12"
+          security create-keychain -p "$password" "$keychain"
+          security set-keychain-settings -lut 21600 "$keychain"
+          security unlock-keychain -p "$password" "$keychain"
+          security import "$RUNNER_TEMP/certificate.p12" -P "$APPLE_CERTIFICATE_PASSWORD" \
+            -A -t cert -f pkcs12 -k "$keychain"
+          security set-key-partition-list -S apple-tool:,apple: -s -k "$password" "$keychain"
+          # macOS bash is 3.2: no mapfile, and an empty array is unbound under set -u.
+          existing=()
+          while IFS= read -r line; do
+            if [ -n "$line" ]; then existing+=("$line"); fi
+          done < <(security list-keychains -d user | sed -e 's/^[[:space:]]*"//' -e 's/"[[:space:]]*$//')
+          security list-keychains -d user -s "$keychain" ${existing[@]+"${existing[@]}"}
+          rm -f "$RUNNER_TEMP/certificate.p12"
+
+      - name: Sign the macOS binaries
+        if: ${{ runner.os == 'macOS' }}
+        shell: bash
+        working-directory: Ratspeak
+        env:
+          PUBLISH: ${{ inputs.publish }}
+        run: |
+          set -euo pipefail
+          # Developer ID with the hardened runtime when the identity is set, else ad hoc.
+          identity="${APPLE_SIGNING_IDENTITY:--}"
+          if [ "$PUBLISH" = true ] && [ "$identity" = "-" ]; then
+            echo "A published release is signed with Developer ID" >&2
+            exit 1
+          fi
+          bin="target/${{ matrix.target }}/release"
+          sign=(codesign --force --sign "$identity" --options runtime)
+          # Notarization needs a secure timestamp; an ad hoc signature cannot carry one.
+          if [ "$identity" != "-" ]; then sign+=(--timestamp); fi
+          # Only the host records audio.
+          "${sign[@]}" --entitlements src-tauri/macos/host-helper/Entitlements.plist "$bin/ratspeakd"
+          "${sign[@]}" "$bin/ratspeakctl"
+          for binary in ratspeakd ratspeakctl; do
+            codesign --verify --strict "$bin/$binary"
+          done
+
+      - name: Check the macOS binaries
+        if: ${{ runner.os == 'macOS' }}
+        shell: bash
+        working-directory: Ratspeak
+        run: |
+          set -euo pipefail
+          expected_arch="${{ matrix.target }}"
+          expected_arch="${expected_arch%%-*}"
+          [ "$expected_arch" = aarch64 ] && expected_arch=arm64
+          for binary in ratspeakd ratspeakctl; do
+            path="target/${{ matrix.target }}/release/$binary"
+            test "$(lipo -archs "$path")" = "$expected_arch"
+            minos="$(vtool -show-build "$path" | awk '$1 == "minos" { print $2 }' | sort -u)"
+            if [ "$minos" != "$MACOSX_DEPLOYMENT_TARGET" ]; then
+              echo "$binary targets macOS $minos, expected $MACOSX_DEPLOYMENT_TARGET" >&2
+              exit 1
+            fi
+            if otool -L "$path" | awk 'NR > 1 { print $1 }' | grep -vE '^/(usr/lib|System/Library)/'; then
+              echo "$binary links outside the system" >&2
+              exit 1
+            fi
+          done
+
+      - name: Smoke-test the host
+        if: ${{ matrix.target != 'x86_64-apple-darwin' }}
+        shell: bash
+        working-directory: Ratspeak
+        run: |
+          exe=""
+          if [ "$RUNNER_OS" = "Windows" ]; then exe=".exe"; fi
+          bin="target/${{ matrix.target }}/release"
+          bash scripts/release/smoke-host.sh "$bin/ratspeakd$exe" "$bin/ratspeakctl$exe"
+
+      - name: Package
+        id: package
+        shell: bash
+        working-directory: Ratspeak
+        run: |
+          archive="$(bash scripts/release/package-headless.sh "${{ inputs.release_tag }}" \
+            "${{ matrix.target }}" "target/${{ matrix.target }}/release")"
+          echo "archive=$archive" >> "$GITHUB_OUTPUT"
+
+      - name: Smoke-test the archive on a clean Ubuntu
+        if: ${{ matrix.target == 'x86_64-unknown-linux-gnu' }}
+        shell: bash
+        working-directory: Ratspeak
+        run: |
+          set -euo pipefail
+          dir="$(mktemp -d)"
+          tar -xzf "${{ steps.package.outputs.archive }}" -C "$dir"
+          host="$(dirname "$(find "$dir" -name ratspeakd -type f | head -n 1)")"
+          # The README's apt line, with Ubuntu 24.04's name for ALSA.
+          packages="$(sed -n 's/.*sudo apt install //p' "$host/README.txt" | sed 's/\blibasound2\b/libasound2t64/')"
+          docker run --rm -v "$host:/host:ro" -v "$PWD/scripts/release:/scripts:ro" \
+            ubuntu:24.04@sha256:168a88cc61bdd95c8f871e3903d4e0a525e340c2b28a70dadd6d1503ecc7c391 bash -euc "
+              apt-get update -qq && apt-get install -y -qq --no-install-recommends $packages >/dev/null
+              bash /scripts/smoke-host.sh /host/ratspeakd /host/ratspeakctl"
+
+      - name: Require no VC++ redistributable
+        if: ${{ matrix.target == 'x86_64-pc-windows-msvc' }}
+        shell: pwsh
+        working-directory: Ratspeak
+        run: |
+          # A clean Windows has the UCRT but not vcruntime140.dll.
+          $vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
+          $vs = & $vswhere -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
+          $dumpbin = Get-ChildItem (Join-Path $vs "VC\Tools\MSVC") -Recurse -Filter dumpbin.exe |
+            Where-Object { $_.FullName -match '\\Hostx64\\x64\\' } | Select-Object -First 1
+          if (-not $dumpbin) { throw "dumpbin not found" }
+          foreach ($binary in @("target/x86_64-pc-windows-msvc/release/ratspeakd.exe", "target/x86_64-pc-windows-msvc/release/ratspeakctl.exe")) {
+            $dependents = & $dumpbin.FullName /nologo /dependents $binary
+            if ($LASTEXITCODE -ne 0) { throw "dumpbin failed on $binary" }
+            $redistributable = $dependents | Where-Object { $_ -match '(?i)^\s*(vcruntime|msvcp)\S*\.dll\s*$' }
+            if ($redistributable) { throw "$binary imports $($redistributable.Trim() -join ', ')" }
+          }
+
+      - name: Notarize the macOS archive
+        if: ${{ runner.os == 'macOS' && env.APPLE_SIGNING_IDENTITY != '' }}
+        shell: bash
+        env:
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_PASSWORD: ${{ secrets.APPLE_PASSWORD }}
+          APPLE_TEAM_ID: ${{ vars.APPLE_TEAM_ID }}
+          ARCHIVE: ${{ steps.package.outputs.archive }}
+        run: |
+          set -euo pipefail
+          # Bare binaries cannot be stapled; Gatekeeper checks the ticket online.
+          auth=(--apple-id "$APPLE_ID" --password "$APPLE_PASSWORD" --team-id "$APPLE_TEAM_ID")
+          xcrun notarytool submit "$ARCHIVE" --no-wait --output-format json "${auth[@]}" \
+            > "$RUNNER_TEMP/notary-submit.json"
+          id="$(plutil -extract id raw -o - "$RUNNER_TEMP/notary-submit.json")"
+          # A wait that ends in Invalid still exits 0; only the status says Accepted.
+          xcrun notarytool wait "$id" --timeout 30m --output-format json "${auth[@]}" \
+            > "$RUNNER_TEMP/notary-wait.json" || true
+          status="$(plutil -extract status raw -o - "$RUNNER_TEMP/notary-wait.json" 2>/dev/null || echo unknown)"
+          if [ "$status" != "Accepted" ]; then
+            echo "Apple notarization returned $status for $(basename "$ARCHIVE") ($id)" >&2
+            xcrun notarytool log "$id" "${auth[@]}" || true
+            exit 1
+          fi
+
+      - name: Remove the temporary signing keychain
+        if: ${{ always() && runner.os == 'macOS' }}
+        shell: bash
+        run: |
+          keychain="$RUNNER_TEMP/release.keychain-db"
+          if [ -f "$keychain" ]; then security delete-keychain "$keychain"; fi
+
+      - name: Upload archive
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: headless-${{ matrix.target }}
+          path: Ratspeak/dist/headless/*
+          if-no-files-found: error
+          retention-days: 7
+
+  source:
+    name: Source archive
+    needs: prepare
+    runs-on: ubuntu-22.04
+    timeout-minutes: 45
+    steps:
+      - name: Checkout Ratspeak Core
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          path: Ratspeak
+      - name: Setup Node
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 22.22.0
+      - name: Load reviewed source set
+        id: source
+        shell: bash
+        working-directory: Ratspeak
+        run: node scripts/release/source-integrity.mjs github-outputs >> "$GITHUB_OUTPUT"
+      - name: Checkout rsReticulum
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          repository: ${{ github.repository_owner }}/rsReticulum
+          ref: ${{ steps.source.outputs.rsreticulum_ref }}
+          path: rsReticulum
+      - name: Checkout rsLXMF
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          repository: ${{ github.repository_owner }}/rsLXMF
+          ref: ${{ steps.source.outputs.rslxmf_ref }}
+          path: rsLXMF
+      - name: Checkout rsLXST
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          repository: ${{ github.repository_owner }}/rsLXST
+          ref: ${{ steps.source.outputs.rslxst_ref }}
+          path: rsLXST
+      - name: Checkout lrgp-rs
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          repository: ${{ github.repository_owner }}/lrgp-rs
+          ref: ${{ steps.source.outputs.lrgp_ref }}
+          path: lrgp-rs
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@6c977a6ca4077a0ceb28ffbe03f59d46e9ac8772
+        with:
+          toolchain: ${{ steps.source.outputs.rust_toolchain }}
+      - name: Build the source archive
+        shell: bash
+        working-directory: Ratspeak
+        env:
+          RELEASE_TAG: ${{ inputs.release_tag }}
+        run: |
+          set -euo pipefail
+          node scripts/release/build-source-archive.mjs --output ../source-assets --label "$RELEASE_TAG"
+          cp release/dependency-set.json "../source-assets/RatspeakCore-${RELEASE_TAG}-dependency-set.json"
+      - name: Upload the source archive
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: ratspeak-core-source
+          path: source-assets/*
+          if-no-files-found: error
+          retention-days: 7
+
+  crates:
+    name: crates.io dry run
+    needs: prepare
+    runs-on: ubuntu-22.04
+    timeout-minutes: 30
+    steps:
+      - name: Checkout Ratspeak Core
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          path: Ratspeak
+      - name: Setup Node
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 22.22.0
+      - name: Load reviewed source set
+        id: source
+        shell: bash
+        working-directory: Ratspeak
+        run: node scripts/release/source-integrity.mjs github-outputs >> "$GITHUB_OUTPUT"
+      # The workspace names the sibling crates, so loading it needs them checked out.
+      - name: Checkout rsReticulum
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          repository: ${{ github.repository_owner }}/rsReticulum
+          ref: ${{ steps.source.outputs.rsreticulum_ref }}
+          path: rsReticulum
+      - name: Checkout rsLXMF
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          repository: ${{ github.repository_owner }}/rsLXMF
+          ref: ${{ steps.source.outputs.rslxmf_ref }}
+          path: rsLXMF
+      - name: Checkout rsLXST
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          repository: ${{ github.repository_owner }}/rsLXST
+          ref: ${{ steps.source.outputs.rslxst_ref }}
+          path: rsLXST
+      - name: Checkout lrgp-rs
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          repository: ${{ github.repository_owner }}/lrgp-rs
+          ref: ${{ steps.source.outputs.lrgp_ref }}
+          path: lrgp-rs
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@6c977a6ca4077a0ceb28ffbe03f59d46e9ac8772
+        with:
+          toolchain: ${{ steps.source.outputs.rust_toolchain }}
+      - name: Package the API crates
+        shell: bash
+        working-directory: Ratspeak
+        run: cargo publish --dry-run --locked -p ratspeak-api -p ratspeak-ipc -p ratspeak-ipc-client
+
+  desktop:
+    name: Desktop installers
+    needs: prepare
+    uses: ./.github/workflows/release-desktop.yml
+    with:
+      release_tag: ${{ inputs.release_tag }}
+      publish: ${{ inputs.publish }}
+      linux_arm64: ${{ inputs.linux_arm64 }}
+    secrets: inherit
+
+  android:
+    name: Android
+    needs: prepare
+    uses: ./.github/workflows/release-android.yml
+    with:
+      release_tag: ${{ inputs.release_tag }}
+      qualify_release_ref: ${{ inputs.publish }}
+      require_signing: ${{ inputs.publish }}
+    secrets:
+      ANDROID_UPLOAD_KEYSTORE_BASE64: ${{ secrets.ANDROID_UPLOAD_KEYSTORE_BASE64 }}
+      ANDROID_UPLOAD_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_UPLOAD_KEYSTORE_PASSWORD }}
+      ANDROID_UPLOAD_KEY_ALIAS: ${{ secrets.ANDROID_UPLOAD_KEY_ALIAS }}
+      ANDROID_UPLOAD_KEY_PASSWORD: ${{ secrets.ANDROID_UPLOAD_KEY_PASSWORD }}
+
+  publish:
+    name: Publish
+    needs: [build, desktop, source, crates, android]
+    runs-on: ubuntu-22.04
+    timeout-minutes: 20
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout the release notes
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          path: Ratspeak
+          sparse-checkout: release/release-notes.md
+          sparse-checkout-cone-mode: false
+
+      - name: Download archives
+        uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131
+        with:
+          pattern: headless-*
+          path: release-assets
+          merge-multiple: true
+
+      - name: Download desktop installers
+        uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131
+        with:
+          pattern: desktop-*
+          path: release-assets
+          merge-multiple: true
+
+      - name: Download Android APKs
+        uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131
+        with:
+          name: ratspeak-core-android
+          path: release-assets
+
+      - name: Download the source archive
+        uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131
+        with:
+          name: ratspeak-core-source
+          path: release-assets
+
+      - name: Check the asset set and write checksums
+        shell: bash
+        env:
+          RELEASE_TAG: ${{ inputs.release_tag }}
+          LINUX_ARM64: ${{ inputs.linux_arm64 }}
+        run: |
+          set -euo pipefail
+          expected=(
+            "ratspeakd-${RELEASE_TAG}-x86_64-unknown-linux-gnu.tar.gz"
+            "ratspeakd-${RELEASE_TAG}-aarch64-apple-darwin.zip"
+            "ratspeakd-${RELEASE_TAG}-x86_64-apple-darwin.zip"
+            "ratspeakd-${RELEASE_TAG}-x86_64-pc-windows-msvc.zip"
+          )
+          if [ "$LINUX_ARM64" = "true" ]; then
+            expected+=("ratspeakd-${RELEASE_TAG}-aarch64-unknown-linux-gnu.tar.gz")
+          fi
+          headless=("${expected[@]}")
+          desktop=(
+            "RatspeakCore-${RELEASE_TAG}-macos-arm64.dmg"
+            "RatspeakCore-${RELEASE_TAG}-macos-x64.dmg"
+            "RatspeakCore-${RELEASE_TAG}-macos-source-bom.json"
+            "RatspeakCore-${RELEASE_TAG}-windows-x64-setup.exe"
+            "RatspeakCore-${RELEASE_TAG}-windows-source-bom.json"
+            "RatspeakCore-${RELEASE_TAG}-linux-amd64.deb"
+            "RatspeakCore-${RELEASE_TAG}-linux-x86_64.rpm"
+            "RatspeakCore-${RELEASE_TAG}-linux-x86_64.AppImage"
+            "RatspeakCore-${RELEASE_TAG}-linux-amd64-source-bom.json"
+          )
+          if [ "$LINUX_ARM64" = "true" ]; then
+            desktop+=(
+              "RatspeakCore-${RELEASE_TAG}-linux-arm64.deb"
+              "RatspeakCore-${RELEASE_TAG}-linux-arm64-source-bom.json"
+            )
+          fi
+          expected+=("${desktop[@]}")
+          source_files=(
+            "RatspeakCore-${RELEASE_TAG}-source.tar.gz"
+            "RatspeakCore-${RELEASE_TAG}-dependency-set.json"
+          )
+          expected+=("${source_files[@]}")
+          expected+=(
+            "RatspeakCore-${RELEASE_TAG}-android-arm64.apk"
+            "RatspeakCore-${RELEASE_TAG}-android-armv7.apk"
+            "RatspeakCore-${RELEASE_TAG}-android-x86_64.apk"
+            "RatspeakCore-${RELEASE_TAG}-android-source-bom.json"
+            "checksums-android.txt"
+          )
+          for name in "${expected[@]}"; do
+            test -f "release-assets/$name"
+          done
+          test "$(find release-assets -maxdepth 1 -type f | wc -l | tr -d ' ')" = "${#expected[@]}"
+          cd release-assets
+          # The Android job's own checksums cover its four files, unchanged since.
+          test "$(wc -l < checksums-android.txt | tr -d ' ')" = 4
+          sha256sum --strict -c checksums-android.txt
+          sha256sum -- "${desktop[@]}" > checksums-desktop.txt
+          sha256sum -- "${headless[@]}" > checksums-headless.txt
+          sha256sum -- "${source_files[@]}" > checksums-source.txt
+          cat checksums-desktop.txt checksums-headless.txt checksums-source.txt checksums-android.txt
+
+      - name: Upload checked set
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: ratspeak-core-release
+          path: release-assets/*
+          if-no-files-found: error
+          retention-days: 7
+
+      - name: Refuse to modify an existing public release
+        if: ${{ inputs.publish }}
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ inputs.release_tag }}
+        run: |
+          set -euo pipefail
+          published="$(gh api --paginate "repos/$GITHUB_REPOSITORY/releases?per_page=100" |
+            jq -r --arg tag "$RELEASE_TAG" '.[] | select(.tag_name == $tag and .draft == false) | .id')"
+          if [ -n "$published" ]; then
+            echo "Refusing to modify existing public release $RELEASE_TAG" >&2
+            exit 1
+          fi
+
+      - name: Publish GitHub Release
+        if: ${{ inputs.publish }}
+        uses: softprops/action-gh-release@3d0d9888cb7fd7b750713d6e236d1fcb99157228
+        with:
+          tag_name: ${{ inputs.release_tag }}
+          name: Ratspeak Core ${{ inputs.release_tag }}
+          body_path: Ratspeak/release/release-notes.md
+          prerelease: ${{ inputs.prerelease }}
+          # Ratspeak Core's Check for updates reads this repo's latest release.
+          make_latest: ${{ !inputs.prerelease }}
+          files: release-assets/*
+          fail_on_unmatched_files: true

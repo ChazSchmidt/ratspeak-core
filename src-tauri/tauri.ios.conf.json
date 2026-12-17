@@ -1,0 +1,9 @@
+{
+  "identifier": "org.ratspeak.core",
+  "bundle": {
+    "iOS": {
+      "developmentTeam": "X92A7KF9SP",
+      "minimumSystemVersion": "17.0"
+    }
+  }
+}

@@ -1,0 +1,126 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Ratspeak Core",
+  "version": "1.0.0",
+  "identifier": "org.ratspeak.core",
+  "build": {
+    "frontendDist": "../dashboard"
+  },
+  "bundle": {
+    "active": true,
+    "targets": "all",
+    "publisher": "Ratspeak LLC",
+    "copyright": "Copyright © 2026 Ratspeak LLC",
+    "homepage": "https://ratspeak.org",
+    "category": "Utility",
+    "shortDescription": "Ratspeak Core: the Reticulum network service behind Ratspeak.",
+    "longDescription": "Ratspeak Core runs the Reticulum node behind Ratspeak: your identities, connections and hosting. It keeps running when Ratspeak is closed, so messages still arrive.",
+    "resources": {
+      "../LICENSE": "LICENSE",
+      "../NOTICE": "NOTICE",
+      "../third_party/btleplug/LICENSE.md": "third-party/btleplug/LICENSE.md",
+      "../third_party/opus-rs-0.1.42-COPYING": "third-party/opus-rs-0.1.42-COPYING.txt",
+      "../third_party/lxst-codec2/NOTICE": "third-party/lxst-codec2/NOTICE",
+      "../third_party/lxst-codec2/licenses/LGPL-2.1.txt": "third-party/lxst-codec2/licenses/LGPL-2.1.txt",
+      "../third_party/lxst-codec2/licenses/KISS-FFT-BSD-3-Clause.txt": "third-party/lxst-codec2/licenses/KISS-FFT-BSD-3-Clause.txt",
+      "../third_party/lxst-codec2/licenses/upstream-Cargo.toml": "third-party/lxst-codec2/licenses/upstream-Cargo.toml",
+      "../third_party/lxst-codec2/licenses/upstream-README.md": "third-party/lxst-codec2/licenses/upstream-README.md",
+      "../dashboard/static/js/vendor/jsQR.LICENSE.txt": "third-party/jsQR/LICENSE.txt",
+      "../dashboard/static/fonts/Outfit.LICENSE.txt": "third-party/fonts/Outfit.LICENSE.txt",
+      "../dashboard/static/fonts/JetBrainsMono.LICENSE.txt": "third-party/fonts/JetBrainsMono.LICENSE.txt"
+    },
+    "icon": [
+      "icons/32x32.png",
+      "icons/64x64.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.png",
+      "icons/icon.icns",
+      "icons/icon.ico"
+    ],
+    "android": {
+      "versionCode": 1101
+    },
+    "iOS": {
+      "bundleVersion": "1101"
+    },
+    "linux": {
+      "appimage": {
+        "bundleMediaFramework": true,
+        "files": {
+          "/usr/share/metainfo/org.ratspeak.core.metainfo.xml": "resources/linux/org.ratspeak.core.metainfo.xml",
+          "/usr/lib/libayatana-appindicator3.so.1": "resources/linux/appimage-runtime/libayatana-appindicator3.so.1",
+          "/usr/lib/libayatana-ido3-0.4.so.0": "resources/linux/appimage-runtime/libayatana-ido3-0.4.so.0",
+          "/usr/lib/libayatana-indicator3.so.7": "resources/linux/appimage-runtime/libayatana-indicator3.so.7",
+          "/usr/lib/libdbusmenu-glib.so.4": "resources/linux/appimage-runtime/libdbusmenu-glib.so.4",
+          "/usr/lib/libdbusmenu-gtk3.so.4": "resources/linux/appimage-runtime/libdbusmenu-gtk3.so.4"
+        }
+      },
+      "deb": {
+        "depends": [
+          "libpcsclite1",
+          "libasound2t64 | libasound2",
+          "libudev1",
+          "libdbus-1-3"
+        ],
+        "desktopTemplate": "resources/linux/RatspeakCore.desktop",
+        "files": {
+          "/usr/share/metainfo/org.ratspeak.core.metainfo.xml": "resources/linux/org.ratspeak.core.metainfo.xml",
+          "/usr/lib/udev/rules.d/70-ratspeak-core.rules": "resources/linux/70-ratspeak-core.rules"
+        },
+        "preInstallScript": "resources/linux/stop-running.sh",
+        "postInstallScript": "resources/linux/udev-postinst.sh",
+        "preRemoveScript": "resources/linux/stop-running.sh",
+        "postRemoveScript": "resources/linux/udev-postrm.sh"
+      },
+      "rpm": {
+        "depends": [
+          "libpcsclite.so.1()(64bit)",
+          "libasound.so.2()(64bit)",
+          "libudev.so.1()(64bit)",
+          "libdbus-1.so.3()(64bit)"
+        ],
+        "desktopTemplate": "resources/linux/RatspeakCore.desktop",
+        "files": {
+          "/usr/share/metainfo/org.ratspeak.core.metainfo.xml": "resources/linux/org.ratspeak.core.metainfo.xml",
+          "/usr/lib/udev/rules.d/70-ratspeak-core.rules": "resources/linux/70-ratspeak-core.rules"
+        },
+        "preInstallScript": "resources/linux/stop-running.sh",
+        "postInstallScript": "resources/linux/udev-postinst.sh",
+        "preRemoveScript": "resources/linux/stop-running.sh",
+        "postRemoveScript": "resources/linux/udev-postrm.sh"
+      }
+    },
+    "macOS": {
+      "minimumSystemVersion": "13.0",
+      "signingIdentity": "-",
+      "entitlements": "Entitlements.plist",
+      "dmg": {
+        "background": "resources/macos/dmg-background.png",
+        "windowPosition": {
+          "x": 200,
+          "y": 120
+        },
+        "windowSize": {
+          "width": 920,
+          "height": 500
+        },
+        "appPosition": {
+          "x": 260,
+          "y": 246
+        },
+        "applicationFolderPosition": {
+          "x": 660,
+          "y": 246
+        }
+      }
+    }
+  },
+  "app": {
+    "withGlobalTauri": true,
+    "windows": [],
+    "security": {
+      "csp": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self' ipc: http://ipc.localhost https://api.github.com; img-src 'self' data: blob:; font-src 'self' data:; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'"
+    }
+  }
+}

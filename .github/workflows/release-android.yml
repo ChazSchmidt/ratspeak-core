@@ -1,0 +1,310 @@
+name: Release Android
+
+# Ratspeak Core for Android (org.ratspeak.core): the network service, its
+# window and the client module Ratspeak includes. One signed APK per ABI,
+# signed with Ratspeak's key. release.yml calls this to attach the APKs to
+# Ratspeak Core's GitHub release; a dispatch builds them as artifacts only.
+
+on:
+  workflow_dispatch:
+    inputs:
+      source_ref:
+        description: "Commit or ref to build; defaults to the selected dispatch ref."
+        required: false
+        type: string
+      release_tag:
+        description: "Artifact version label (vX.Y.Z); defaults to the selected ref name."
+        required: false
+        type: string
+      qualify_release_ref:
+        description: "Require release_tag to be the exact annotated network tag."
+        required: true
+        default: false
+        type: boolean
+      require_signing:
+        description: "Require the upload key; without it, sign with a throwaway key."
+        required: true
+        default: true
+        type: boolean
+  workflow_call:
+    inputs:
+      source_ref:
+        required: false
+        type: string
+      release_tag:
+        required: false
+        type: string
+      qualify_release_ref:
+        required: true
+        type: boolean
+      require_signing:
+        required: true
+        type: boolean
+    secrets:
+      ANDROID_UPLOAD_KEYSTORE_BASE64:
+        required: false
+      ANDROID_UPLOAD_KEYSTORE_PASSWORD:
+        required: false
+      ANDROID_UPLOAD_KEY_ALIAS:
+        required: false
+      ANDROID_UPLOAD_KEY_PASSWORD:
+        required: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-android-${{ inputs.release_tag || github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Android
+    runs-on: ubuntu-22.04
+    timeout-minutes: 150
+    steps:
+      # Two release libraries for three ABIs outgrow the runner's free disk.
+      - name: Free disk space
+        shell: bash
+        run: |
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/share/boost /opt/hostedtoolcache/CodeQL
+          df -h /
+
+      - name: Checkout Ratspeak Core
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          path: Ratspeak
+          fetch-depth: 0
+          ref: ${{ inputs.source_ref || github.sha }}
+
+      - name: Setup source qualification Node
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 22.22.0
+
+      - name: Setup Android bridge Python
+        uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: "3.12"
+
+      - name: Load reviewed source set
+        id: source
+        shell: bash
+        working-directory: Ratspeak
+        run: node scripts/release/source-integrity.mjs github-outputs >> "$GITHUB_OUTPUT"
+
+      - name: Checkout rsReticulum
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          repository: ${{ github.repository_owner }}/rsReticulum
+          ref: ${{ steps.source.outputs.rsreticulum_ref }}
+          path: rsReticulum
+          fetch-depth: 0
+
+      - name: Checkout rsLXMF
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          repository: ${{ github.repository_owner }}/rsLXMF
+          ref: ${{ steps.source.outputs.rslxmf_ref }}
+          path: rsLXMF
+          fetch-depth: 0
+
+      - name: Checkout rsLXST
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          repository: ${{ github.repository_owner }}/rsLXST
+          ref: ${{ steps.source.outputs.rslxst_ref }}
+          path: rsLXST
+          fetch-depth: 0
+
+      - name: Checkout lrgp-rs
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          repository: ${{ github.repository_owner }}/lrgp-rs
+          ref: ${{ steps.source.outputs.lrgp_ref }}
+          path: lrgp-rs
+          fetch-depth: 0
+
+      - name: Check Android bridge sources before building
+        working-directory: Ratspeak
+        run: |
+          python3 scripts/ci/check-btleplug-integration.py
+          python3 scripts/release/assert-android-jni-boundaries.py source
+
+      - name: Verify reviewed source set
+        shell: bash
+        working-directory: Ratspeak
+        run: node scripts/release/source-integrity.mjs verify-release-source
+
+      - name: Verify qualified release ref
+        if: ${{ inputs.qualify_release_ref }}
+        shell: bash
+        working-directory: Ratspeak
+        env:
+          RELEASE_REF: ${{ inputs.release_tag }}
+        run: node scripts/release/source-integrity.mjs verify-release-ref "$RELEASE_REF"
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@6c977a6ca4077a0ceb28ffbe03f59d46e9ac8772
+        with:
+          toolchain: ${{ steps.source.outputs.rust_toolchain }}
+          targets: aarch64-linux-android,armv7-linux-androideabi,x86_64-linux-android
+
+      - name: Setup Java
+        uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961
+        with:
+          distribution: temurin
+          java-version: ${{ steps.source.outputs.java }}
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@9fc6c4e9069bf8d3d10b2204b1fb8f6ef7065407
+        with:
+          # Do not inherit the action's obsolete "tools platform-tools" default.
+          packages: platform-tools
+
+      - name: Install and isolate the pinned Android NDK
+        shell: bash
+        working-directory: Ratspeak
+        env:
+          PINNED_ANDROID_NDK: ${{ steps.source.outputs.android_ndk }}
+        run: |
+          node scripts/release/android-sdk-view.mjs install \
+            --sdk "$ANDROID_HOME" --ndk "$PINNED_ANDROID_NDK"
+          # Keep the view until the job ends: Gradle and lint still use it.
+          node scripts/release/android-sdk-view.mjs create \
+            --sdk "$ANDROID_HOME" --ndk "$PINNED_ANDROID_NDK" \
+            --parent "$RUNNER_TEMP" --github-env "$GITHUB_ENV"
+
+      - name: Cache cargo
+        uses: Swatinem/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6
+        with:
+          cache-bin: false
+          key: android
+          workspaces: |
+            Ratspeak
+            Ratspeak/src-tauri
+          save-if: ${{ github.ref == 'refs/heads/main' }}
+
+      - name: Configure Android signing
+        shell: bash
+        working-directory: Ratspeak
+        env:
+          ANDROID_SIGNING_REQUIRED: ${{ inputs.require_signing && '1' || '0' }}
+          ANDROID_UPLOAD_KEYSTORE_BASE64: ${{ secrets.ANDROID_UPLOAD_KEYSTORE_BASE64 }}
+          ANDROID_UPLOAD_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_UPLOAD_KEYSTORE_PASSWORD }}
+          ANDROID_UPLOAD_KEY_ALIAS: ${{ secrets.ANDROID_UPLOAD_KEY_ALIAS }}
+          ANDROID_UPLOAD_KEY_PASSWORD: ${{ secrets.ANDROID_UPLOAD_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          # Ratspeak must be signed with the same key, or neither trusts the other.
+          if [ -z "$ANDROID_UPLOAD_KEYSTORE_BASE64" ]; then
+            if [ "$ANDROID_SIGNING_REQUIRED" = "1" ]; then
+              echo "::error::The Android upload key is required" >&2
+              exit 1
+            fi
+            password="$(openssl rand -hex 24)"
+            keytool -genkeypair -keystore "$RUNNER_TEMP/upload.jks" -storetype PKCS12 \
+              -storepass "$password" -keypass "$password" -alias ratspeak-test \
+              -keyalg RSA -keysize 3072 -validity 30 -dname "CN=Ratspeak test build" >/dev/null
+            ANDROID_UPLOAD_KEYSTORE_PASSWORD="$password"
+            ANDROID_UPLOAD_KEY_ALIAS=ratspeak-test
+            ANDROID_UPLOAD_KEY_PASSWORD="$password"
+            echo "::warning::Android APKs are signed with a throwaway test key"
+            # A throwaway key trusts only itself; a store build needs android/trusted-signers.properties.
+            echo "RATSPEAK_TEST_SIGNING=1" >> "$GITHUB_ENV"
+          else
+            printf '%s' "$ANDROID_UPLOAD_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/upload.jks"
+          fi
+          umask 077
+          {
+            echo "storeFile=$RUNNER_TEMP/upload.jks"
+            echo "storePassword=$ANDROID_UPLOAD_KEYSTORE_PASSWORD"
+            echo "keyAlias=$ANDROID_UPLOAD_KEY_ALIAS"
+            echo "keyPassword=$ANDROID_UPLOAD_KEY_PASSWORD"
+          } > android/keystore.properties
+
+      - name: Build the Android libraries
+        shell: bash
+        working-directory: Ratspeak
+        env:
+          PINNED_ANDROID_NDK: ${{ steps.source.outputs.android_ndk }}
+        run: |
+          node scripts/release/android-sdk-view.mjs verify --view "$RATSPEAK_ANDROID_SDK_VIEW" --ndk "$PINNED_ANDROID_NDK"
+          android/build-android-libs.sh --release arm64-v8a armeabi-v7a x86_64 \
+            2>&1 | tee "$RUNNER_TEMP/ratspeak-core-android-libs.log"
+          node scripts/release/android-sdk-view.mjs verify \
+            --view "$RATSPEAK_ANDROID_SDK_VIEW" --ndk "$PINNED_ANDROID_NDK" \
+            --cargo-log "$RUNNER_TEMP/ratspeak-core-android-libs.log"
+
+      # The APKs go to GitHub; the bundle is what Google Play takes.
+      - name: Test, lint and build signed APKs and the Play bundle
+        shell: bash
+        working-directory: Ratspeak
+        run: |
+          ./android/gradlew -p android --no-daemon --warning-mode all \
+            -PratspeakAbiSplits=true \
+            :network-client:testDebugUnitTest :network-host:testDebugUnitTest \
+            :network-client:lintRelease :network-host:lintRelease :network-ui:lintRelease :network-app:lintRelease \
+            :network-app:assembleRelease :network-app:bundleRelease
+
+      - name: Validate the final APKs and bundle
+        shell: bash
+        working-directory: Ratspeak
+        run: |
+          mapfile -d '' artifacts < <(find android/network-app/build/outputs/apk/release -type f -name '*.apk' -print0)
+          test "${#artifacts[@]}" -eq 3
+          mapfile -d '' bundles < <(find android/network-app/build/outputs/bundle/release -type f -name '*.aab' -print0)
+          test "${#bundles[@]}" -eq 1
+          artifacts+=("${bundles[@]}")
+          for artifact in "${artifacts[@]}"; do
+            python3 scripts/release/assert-android-jni-boundaries.py archive "$artifact"
+            python3 scripts/ci/check-btleplug-integration.py --archive "$artifact"
+            python3 scripts/release/assert-android-page-alignment.py "$artifact"
+          done
+          bash scripts/release/assert-no-tauri-dev-url.sh android/network-app/build/outputs
+
+      - name: Stage APKs and checksums
+        shell: bash
+        working-directory: Ratspeak
+        env:
+          RELEASE_VERSION: ${{ inputs.release_tag || github.ref_name }}
+          QUALIFY_RELEASE_REF: ${{ inputs.qualify_release_ref }}
+        run: |
+          set -euo pipefail
+          release_version="${RELEASE_VERSION:?Missing release version.}"
+          case "$release_version" in
+            */*|*\\*)
+              echo "Release version must not contain path separators: $release_version" >&2
+              exit 1
+              ;;
+          esac
+          out_dir="dist/android"
+          rm -rf "$out_dir"
+          mkdir -p "$out_dir"
+          apks=android/network-app/build/outputs/apk/release
+          cp "$apks/network-app-arm64-v8a-release.apk" "$out_dir/RatspeakCore-${release_version}-android-arm64.apk"
+          cp "$apks/network-app-armeabi-v7a-release.apk" "$out_dir/RatspeakCore-${release_version}-android-armv7.apk"
+          cp "$apks/network-app-x86_64-release.apk" "$out_dir/RatspeakCore-${release_version}-android-x86_64.apk"
+          source_args=(bom --output "$out_dir/RatspeakCore-${release_version}-android-source-bom.json")
+          if [[ "$QUALIFY_RELEASE_REF" == "true" ]]; then
+            source_args+=(--release-ref "$release_version")
+          fi
+          node scripts/release/source-integrity.mjs "${source_args[@]}"
+          (cd "$out_dir" && sha256sum -- * > checksums-android.txt)
+          test -s "$out_dir/checksums-android.txt"
+
+      - name: Upload artifacts
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: ratspeak-core-android
+          path: Ratspeak/dist/android/*
+          if-no-files-found: error
+          retention-days: 7
+
+      - name: Upload Play bundle artifact
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: ratspeak-core-android-play-aab
+          path: Ratspeak/android/network-app/build/outputs/bundle/release/*.aab
+          if-no-files-found: error
+          retention-days: 7

@@ -1,0 +1,61 @@
+{
+  "schemaVersion": 1,
+  "product": {
+    "displayVersion": "1.0.0",
+    "marketingVersion": "1.0.0",
+    "androidArtifactTargets": [
+      "aarch64",
+      "armv7",
+      "x86_64"
+    ],
+    "platformBuilds": {
+      "androidVersionCode": 1101,
+      "iosBundleVersion": "1101"
+    },
+    "predecessor": null
+  },
+  "toolchains": {
+    "rustRelease": "1.96.0",
+    "rustMsrv": "1.90.0",
+    "node": "22.22.0",
+    "tauriCli": "2.12.4",
+    "java": "17",
+    "androidNdk": "27.0.12077973",
+    "xcode": "27.2",
+    "iosSdk": "27.2"
+  },
+  "components": [
+    {
+      "id": "rsreticulum",
+      "name": "rsReticulum",
+      "repository": "https://github.com/ratspeak/rsReticulum.git",
+      "path": "../rsReticulum",
+      "commit": "0b7c207b8b5b0f2430f6d85d5ba90766b712b798",
+      "version": "1.6.0"
+    },
+    {
+      "id": "rslxmf",
+      "name": "rsLXMF",
+      "repository": "https://github.com/ratspeak/rsLXMF.git",
+      "path": "../rsLXMF",
+      "commit": "fb4b47be5eccfff399e66f8bfa028582c3a83830",
+      "version": "1.6.0"
+    },
+    {
+      "id": "rslxst",
+      "name": "rsLXST",
+      "repository": "https://github.com/ratspeak/rsLXST.git",
+      "path": "../rsLXST",
+      "commit": "95ba31ca43a80f8840547b4416594fcfdb8d5722",
+      "version": "0.6.0"
+    },
+    {
+      "id": "lrgp",
+      "name": "lrgp-rs",
+      "repository": "https://github.com/ratspeak/lrgp-rs.git",
+      "path": "../lrgp-rs",
+      "commit": "3c7e25277210082711f883a47dcd0ccb1734d612",
+      "version": "0.4.3"
+    }
+  ]
+}

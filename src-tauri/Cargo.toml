@@ -1,0 +1,76 @@
+[package]
+name = "ratspeak-core"
+version = "1.0.0"
+description = "Ratspeak Core: the Reticulum network service behind Ratspeak, and its app."
+authors = ["Ratspeak LLC"]
+license-file = "../LICENSE"
+homepage = "https://ratspeak.org"
+repository = "https://github.com/ratspeak/ratspeak-core"
+edition = "2021"
+rust-version = "1.90"
+publish = false
+resolver = "3"
+
+[lib]
+name = "ratspeak_core_lib"
+crate-type = ["lib", "cdylib", "staticlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+ratspeak-common = { path = "../crates/ratspeak-common", version = "1.0.0" }
+ratspeak-diagnostics = { path = "../crates/ratspeak-diagnostics", version = "1.0.0" }
+ratspeak-ipc-client = { path = "../crates/ratspeak-ipc-client", version = "1.0.0" }
+ratspeak-shell = { path = "../crates/ratspeak-shell", version = "1.0.0" }
+serde_json = "1"
+tauri = { version = "2", features = [] }
+tokio = { version = "1", features = ["full"] }
+tracing = "0.1"
+url = "2"
+zeroize = "1"
+
+[dev-dependencies]
+plist = "1"
+
+[target.'cfg(not(any(target_os = "android", target_os = "ios")))'.dependencies]
+rfd = "0.15"
+tauri = { version = "2", features = ["tray-icon", "devtools"] }
+tauri-plugin-notification = "2"
+tauri-plugin-single-instance = "2"
+
+# Linux copies secrets through GTK (`secret_clipboard`).
+[target.'cfg(not(any(target_os = "android", target_os = "ios", target_os = "linux")))'.dependencies]
+arboard = { version = "3.7", default-features = false }
+
+[target.'cfg(target_os = "linux")'.dependencies]
+gtk = "0.18"
+
+[target.'cfg(target_os = "android")'.dependencies]
+jni = "0.19"
+
+[target.'cfg(target_os = "ios")'.dependencies]
+base64 = "0.22"
+
+[target.'cfg(target_os = "macos")'.dependencies]
+libc = "0.2"
+objc2-app-kit = { version = "0.3", default-features = false, features = ["std", "NSPasteboard"] }
+
+[profile.dev]
+strip = "debuginfo"
+
+[profile.release]
+strip = true
+lto = true
+codegen-units = 1
+panic = "unwind"
+
+# Stripped proc macros built for macOS 13+ fail to load on macOS 27 runners; they never ship.
+[profile.release.build-override]
+strip = false
+
+# Keep the standalone shell and library workspace on the same reviewed sources.
+[patch.crates-io]
+tao = { path = "../vendor/tao-0.37.2" }
+wry = { path = "../vendor/wry-0.57.1" }
+tauri-runtime-wry = { path = "../vendor/tauri-runtime-wry-2.12.3" }

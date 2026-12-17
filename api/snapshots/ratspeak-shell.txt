@@ -1,0 +1,280 @@
+pub mod ratspeak_shell
+pub use ratspeak_shell::CallReply
+pub use ratspeak_shell::ClientKind
+pub use ratspeak_shell::DATA_IDENTIFIER
+pub use ratspeak_shell::EventEnvelope
+pub use ratspeak_shell::HostLink
+pub use ratspeak_shell::HostState
+pub use ratspeak_shell::ZeroizingAllocator
+pub use ratspeak_shell::default_data_root
+pub use ratspeak_shell::version
+pub mod ratspeak_shell::agreement
+pub const ratspeak_shell::agreement::PREFERENCE: &str
+pub fn ratspeak_shell::agreement::accept_agreement(tauri::app::AppHandle, serde_json::value::Value) -> core::result::Result<serde_json::value::Value, ratspeak_shell::ShellError>
+pub fn ratspeak_shell::agreement::agreement_state(tauri::app::AppHandle) -> serde_json::value::Value
+pub fn ratspeak_shell::agreement::core_accepted() -> bool
+pub fn ratspeak_shell::agreement::forget_agreement(tauri::app::AppHandle) -> core::result::Result<(), ratspeak_shell::ShellError>
+pub fn ratspeak_shell::agreement::record(&serde_json::value::Value, u64) -> core::result::Result<serde_json::value::Value, ratspeak_shell::ShellError>
+pub fn ratspeak_shell::agreement::stored(&serde_json::value::Value) -> serde_json::value::Value
+pub mod ratspeak_shell::autostart
+pub mod ratspeak_shell::autostart::launch_agent
+pub fn ratspeak_shell::autostart::launch_agent::bundle() -> core::option::Option<std::path::PathBuf>
+pub fn ratspeak_shell::autostart::launch_agent::carries(&str) -> bool
+pub fn ratspeak_shell::autostart::launch_agent::classify(bool, bool, objc2_service_management::generated::__SMAppService::SMAppServiceStatus) -> ratspeak_shell::autostart::Autostart
+pub fn ratspeak_shell::autostart::launch_agent::read_only(&std::path::Path) -> bool
+pub fn ratspeak_shell::autostart::launch_agent::state(&str, bool) -> ratspeak_shell::autostart::Autostart
+pub fn ratspeak_shell::autostart::launch_agent::switch(&str, bool, bool) -> core::result::Result<ratspeak_shell::autostart::Autostart, ratspeak_shell::ShellError>
+pub enum ratspeak_shell::autostart::Autostart
+pub ratspeak_shell::autostart::Autostart::Approval
+pub ratspeak_shell::autostart::Autostart::Move
+pub ratspeak_shell::autostart::Autostart::Off
+pub ratspeak_shell::autostart::Autostart::On
+pub ratspeak_shell::autostart::Autostart::Unsupported
+impl ratspeak_shell::autostart::Autostart
+pub fn ratspeak_shell::autostart::Autostart::as_str(self) -> &'static str
+pub enum ratspeak_shell::autostart::FirstLaunch
+pub ratspeak_shell::autostart::FirstLaunch::Enable
+pub ratspeak_shell::autostart::FirstLaunch::Record
+pub ratspeak_shell::autostart::FirstLaunch::Skip
+pub struct ratspeak_shell::autostart::LoginLaunch
+pub ratspeak_shell::autostart::LoginLaunch::agent_plist: &'static str
+pub ratspeak_shell::autostart::LoginLaunch::id: &'static str
+pub ratspeak_shell::autostart::LoginLaunch::name: &'static str
+impl ratspeak_shell::autostart::LoginLaunch
+pub fn ratspeak_shell::autostart::LoginLaunch::refresh(&self)
+pub fn ratspeak_shell::autostart::LoginLaunch::set(&self, bool) -> core::result::Result<ratspeak_shell::autostart::Autostart, ratspeak_shell::ShellError>
+pub fn ratspeak_shell::autostart::LoginLaunch::state(&self) -> ratspeak_shell::autostart::Autostart
+pub const ratspeak_shell::autostart::BACKGROUND_ARG: &str
+pub const ratspeak_shell::autostart::DEFAULT_MARKER: &str
+pub const ratspeak_shell::autostart::LOGIN_ARG: &str
+pub fn ratspeak_shell::autostart::disable_relaunch_on_login()
+pub fn ratspeak_shell::autostart::first_launch(bool, ratspeak_shell::autostart::Autostart) -> ratspeak_shell::autostart::FirstLaunch
+pub fn ratspeak_shell::autostart::open_settings()
+pub fn ratspeak_shell::autostart::record_default(&std::path::Path)
+pub fn ratspeak_shell::autostart::relaunch_from_login() -> bool
+pub fn ratspeak_shell::autostart::serves_default_profile() -> bool
+pub fn ratspeak_shell::autostart::to_tray<S: core::convert::AsRef<str>>(impl core::iter::traits::collect::IntoIterator<Item = S>) -> bool
+pub mod ratspeak_shell::badge
+pub fn ratspeak_shell::badge::label(u64) -> core::option::Option<alloc::string::String>
+pub fn ratspeak_shell::badge::set_unread(&tauri::app::AppHandle, u64)
+pub mod ratspeak_shell::commands
+pub fn ratspeak_shell::commands::app_info(tauri::app::AppHandle, tauri::state::State<'_, ratspeak_shell::Shell>) -> serde_json::value::Value
+pub async fn ratspeak_shell::commands::host_call(tauri::state::State<'_, ratspeak_shell::Shell>, alloc::string::String, core::option::Option<serde_json::value::Value>) -> core::result::Result<tauri::ipc::Response, ratspeak_shell::ShellError>
+pub fn ratspeak_shell::commands::host_reconnect(tauri::state::State<'_, ratspeak_shell::Shell>)
+pub async fn ratspeak_shell::commands::host_state(tauri::state::State<'_, ratspeak_shell::Shell>) -> core::result::Result<serde_json::value::Value, ratspeak_shell::ShellError>
+pub mod ratspeak_shell::core_host
+pub enum ratspeak_shell::core_host::CoreHost
+pub ratspeak_shell::core_host::CoreHost::Binary(std::path::PathBuf)
+pub ratspeak_shell::core_host::CoreHost::Helper(std::path::PathBuf)
+impl ratspeak_shell::core_host::CoreHost
+pub fn ratspeak_shell::core_host::CoreHost::of_core(&std::path::Path) -> core::option::Option<Self>
+pub fn ratspeak_shell::core_host::CoreHost::offline_command(&self, &std::path::Path) -> std::process::Command
+pub fn ratspeak_shell::core_host::CoreHost::probe(&self, &std::path::Path) -> ratspeak_shell::core_host::Probe
+pub fn ratspeak_shell::core_host::CoreHost::probe_command(&self, &std::path::Path) -> std::process::Command
+pub struct ratspeak_shell::core_host::Probe
+pub ratspeak_shell::core_host::Probe::ok: bool
+pub ratspeak_shell::core_host::Probe::reason: alloc::string::String
+pub const ratspeak_shell::core_host::HELPER_APP: &str
+pub const ratspeak_shell::core_host::OFFLINE_ARG: &str
+pub const ratspeak_shell::core_host::PROBE_ARG: &str
+pub fn ratspeak_shell::core_host::clear_core_turned_off(&std::path::Path) -> core::io::error::Result<()>
+pub fn ratspeak_shell::core_host::core_turned_off(&std::path::Path) -> bool
+pub fn ratspeak_shell::core_host::parse_probe(&[u8]) -> core::option::Option<ratspeak_shell::core_host::Probe>
+pub fn ratspeak_shell::core_host::registered_core_app() -> core::option::Option<std::path::PathBuf>
+pub mod ratspeak_shell::download
+pub fn ratspeak_shell::download::dialog_name(&url::Url, &std::path::Path) -> alloc::string::String
+pub mod ratspeak_shell::installed
+pub fn ratspeak_shell::installed::registered(&str, &str, &str) -> core::option::Option<std::path::PathBuf>
+pub mod ratspeak_shell::ios_group
+pub enum ratspeak_shell::ios_group::Phase
+pub ratspeak_shell::ios_group::Phase::Failed
+pub ratspeak_shell::ios_group::Phase::Serving
+pub ratspeak_shell::ios_group::Phase::Starting
+pub ratspeak_shell::ios_group::Phase::Stopped
+pub enum ratspeak_shell::ios_group::Published
+pub ratspeak_shell::ios_group::Published::Host
+pub ratspeak_shell::ios_group::Published::Host::failure: core::option::Option<alloc::string::String>
+pub ratspeak_shell::ios_group::Published::Host::phase: ratspeak_shell::ios_group::Phase
+pub ratspeak_shell::ios_group::Published::Missing
+pub ratspeak_shell::ios_group::Published::Unreadable
+impl ratspeak_shell::ios_group::Published
+pub fn ratspeak_shell::ios_group::Published::parse(&[u8]) -> Self
+pub fn ratspeak_shell::ios_group::Published::read(&std::path::Path) -> Self
+impl ratspeak_shell::ios_group::Published
+pub fn ratspeak_shell::ios_group::Published::unanswered(self, core::option::Option<core::time::Duration>) -> Self
+pub struct ratspeak_shell::ios_group::GroupPaths
+impl ratspeak_shell::ios_group::GroupPaths
+pub fn ratspeak_shell::ios_group::GroupPaths::clear_orphaned_stage(&self, bool, std::time::SystemTime) -> core::io::error::Result<bool>
+pub fn ratspeak_shell::ios_group::GroupPaths::container(&self) -> &std::path::Path
+pub fn ratspeak_shell::ios_group::GroupPaths::data_root(&self) -> std::path::PathBuf
+pub fn ratspeak_shell::ios_group::GroupPaths::endpoint(&self) -> ratspeak_ipc::endpoint::Endpoint
+pub fn ratspeak_shell::ios_group::GroupPaths::has_profile(&self) -> bool
+pub fn ratspeak_shell::ios_group::GroupPaths::host_state(&self) -> std::path::PathBuf
+pub fn ratspeak_shell::ios_group::GroupPaths::messenger_state(&self) -> std::path::PathBuf
+pub fn ratspeak_shell::ios_group::GroupPaths::new(impl core::convert::Into<std::path::PathBuf>) -> Self
+pub fn ratspeak_shell::ios_group::GroupPaths::publish_not_added(&self, std::time::SystemTime) -> core::io::error::Result<bool>
+pub fn ratspeak_shell::ios_group::GroupPaths::published(&self) -> ratspeak_shell::ios_group::Published
+pub fn ratspeak_shell::ios_group::GroupPaths::published_build(&self) -> ratspeak_shell::ios_group::PublishedBuild
+pub fn ratspeak_shell::ios_group::GroupPaths::read_messenger_state(&self) -> core::option::Option<ratspeak_shell::ios_group::MessengerState>
+pub fn ratspeak_shell::ios_group::GroupPaths::socket(&self) -> std::path::PathBuf
+pub fn ratspeak_shell::ios_group::GroupPaths::write_messenger_state(&self, &ratspeak_shell::ios_group::MessengerState) -> core::io::error::Result<()>
+pub struct ratspeak_shell::ios_group::Handover
+pub ratspeak_shell::ios_group::Handover::received: core::option::Option<ratspeak_shell::ios_group::Received>
+pub ratspeak_shell::ios_group::Handover::staged: bool
+impl ratspeak_shell::ios_group::Handover
+pub fn ratspeak_shell::ios_group::Handover::read(&std::path::Path) -> Self
+pub struct ratspeak_shell::ios_group::MessengerIdentity
+pub ratspeak_shell::ios_group::MessengerIdentity::address: alloc::string::String
+pub ratspeak_shell::ios_group::MessengerIdentity::contacts: u64
+pub ratspeak_shell::ios_group::MessengerIdentity::in_use: bool
+pub ratspeak_shell::ios_group::MessengerIdentity::messages: u64
+pub ratspeak_shell::ios_group::MessengerIdentity::name: alloc::string::String
+pub struct ratspeak_shell::ios_group::MessengerState
+pub ratspeak_shell::ios_group::MessengerState::has_profile: bool
+pub ratspeak_shell::ios_group::MessengerState::identities: alloc::vec::Vec<ratspeak_shell::ios_group::MessengerIdentity>
+pub ratspeak_shell::ios_group::MessengerState::schema: core::option::Option<i64>
+pub ratspeak_shell::ios_group::MessengerState::version: alloc::string::String
+pub struct ratspeak_shell::ios_group::PublishedBuild
+pub ratspeak_shell::ios_group::PublishedBuild::api: core::option::Option<alloc::string::String>
+pub ratspeak_shell::ios_group::PublishedBuild::schema_max: core::option::Option<i64>
+pub ratspeak_shell::ios_group::PublishedBuild::version: core::option::Option<alloc::string::String>
+impl ratspeak_shell::ios_group::PublishedBuild
+pub fn ratspeak_shell::ios_group::PublishedBuild::opens(&self, core::option::Option<i64>) -> bool
+pub fn ratspeak_shell::ios_group::PublishedBuild::parse(&[u8]) -> Self
+pub struct ratspeak_shell::ios_group::Received
+pub ratspeak_shell::ios_group::Received::identities: alloc::vec::Vec<alloc::string::String>
+pub ratspeak_shell::ios_group::Received::whole: bool
+pub const ratspeak_shell::ios_group::INFO_KEY: &str
+pub const ratspeak_shell::ios_group::MESSENGER_TWO_URL: &str
+pub const ratspeak_shell::ios_group::MESSENGER_URL: &str
+pub const ratspeak_shell::ios_group::NETWORK_APP_URL: &str
+pub const ratspeak_shell::ios_group::ORPHANED_STAGE: core::time::Duration
+pub const ratspeak_shell::ios_group::REFUSED_GONE: core::time::Duration
+pub const ratspeak_shell::ios_group::SUPERSEDED: &str
+pub fn ratspeak_shell::ios_group::client_blocked(bool, &ratspeak_shell::ios_group::Published, bool) -> core::option::Option<ratspeak_shell::Blocked>
+pub fn ratspeak_shell::ios_group::failed(core::option::Option<&str>) -> ratspeak_shell::Blocked
+pub fn ratspeak_shell::ios_group::publishes_not_added(&ratspeak_shell::ios_group::Published, core::option::Option<std::time::SystemTime>, std::time::SystemTime) -> bool
+pub mod ratspeak_shell::lifecycle
+pub enum ratspeak_shell::lifecycle::Lifecycle
+pub ratspeak_shell::lifecycle::Lifecycle::Background
+pub ratspeak_shell::lifecycle::Lifecycle::Foreground
+pub ratspeak_shell::lifecycle::Lifecycle::Inactive
+pub fn ratspeak_shell::lifecycle::seen(ratspeak_shell::lifecycle::Lifecycle) -> core::option::Option<bool>
+pub fn ratspeak_shell::lifecycle::show(&ratspeak_ipc_client::link::HostLink, bool)
+pub mod ratspeak_shell::native_theme
+pub fn ratspeak_shell::native_theme::set_native_theme(tauri::webview::webview_window::WebviewWindow, alloc::string::String) -> core::result::Result<serde_json::value::Value, ratspeak_shell::ShellError>
+pub mod ratspeak_shell::notifier
+pub enum ratspeak_shell::notifier::NativeNotificationKind
+pub ratspeak_shell::notifier::NativeNotificationKind::Call
+pub ratspeak_shell::notifier::NativeNotificationKind::Channel
+pub ratspeak_shell::notifier::NativeNotificationKind::Game
+pub ratspeak_shell::notifier::NativeNotificationKind::Message
+pub struct ratspeak_shell::notifier::NativeNotification
+pub ratspeak_shell::notifier::NativeNotification::body: alloc::string::String
+pub ratspeak_shell::notifier::NativeNotification::kind: ratspeak_shell::notifier::NativeNotificationKind
+pub ratspeak_shell::notifier::NativeNotification::notification_id: core::option::Option<i32>
+pub ratspeak_shell::notifier::NativeNotification::thread_id: core::option::Option<alloc::string::String>
+pub ratspeak_shell::notifier::NativeNotification::title: alloc::string::String
+impl ratspeak_shell::notifier::NativeNotification
+pub fn ratspeak_shell::notifier::NativeNotification::new(ratspeak_shell::notifier::NativeNotificationKind, impl core::convert::Into<alloc::string::String>, impl core::convert::Into<alloc::string::String>, impl core::convert::Into<alloc::string::String>, i32) -> Self
+pub struct ratspeak_shell::notifier::TauriNotifier
+impl ratspeak_shell::notifier::TauriNotifier
+pub fn ratspeak_shell::notifier::TauriNotifier::new(tauri::app::AppHandle) -> Self
+impl ratspeak_shell::notifier::TauriNotifier
+pub fn ratspeak_shell::notifier::TauriNotifier::notify(&self, ratspeak_shell::notifier::NativeNotification)
+pub fn ratspeak_shell::notifier::TauriNotifier::on_tap(&self, impl core::ops::function::Fn(&tauri::app::AppHandle, alloc::string::String) + core::marker::Send + core::marker::Sync + 'static)
+pub fn ratspeak_shell::notifier::TauriNotifier::withdraw(&self, i32)
+pub fn ratspeak_shell::notifier::TauriNotifier::withdraw_all(&self)
+pub mod ratspeak_shell::old_app
+pub const ratspeak_shell::old_app::CAN_QUIT: bool
+pub fn ratspeak_shell::old_app::quit_old_app(tauri::state::State<'_, ratspeak_shell::Shell>) -> serde_json::value::Value
+pub mod ratspeak_shell::preferences
+pub const ratspeak_shell::preferences::FILE: &str
+pub fn ratspeak_shell::preferences::path<R: tauri::Runtime>(&tauri::app::AppHandle<R>) -> core::option::Option<std::path::PathBuf>
+pub fn ratspeak_shell::preferences::read<R: tauri::Runtime>(&tauri::app::AppHandle<R>) -> serde_json::value::Value
+pub fn ratspeak_shell::preferences::read_file(core::option::Option<&std::path::Path>) -> serde_json::value::Value
+pub fn ratspeak_shell::preferences::write<R: tauri::Runtime>(&tauri::app::AppHandle<R>, &str, serde_json::value::Value) -> core::result::Result<(), ratspeak_shell::ShellError>
+pub fn ratspeak_shell::preferences::write_file(&std::path::Path, &str, serde_json::value::Value) -> core::io::error::Result<()>
+pub mod ratspeak_shell::tray
+pub const ratspeak_shell::tray::PREFERENCE: &str
+pub const ratspeak_shell::tray::SWITCHABLE: bool
+pub fn ratspeak_shell::tray::close_hides_window<R: tauri::Runtime>(&tauri::app::AppHandle<R>) -> bool
+pub fn ratspeak_shell::tray::install<R: tauri::Runtime>(&tauri::app::AppHandle<R>, &str, fn(&tauri::app::AppHandle<R>) -> tauri::error::Result<()>) -> bool
+pub fn ratspeak_shell::tray::install_if_wanted<R: tauri::Runtime>(&tauri::app::AppHandle<R>, &str, fn(&tauri::app::AppHandle<R>) -> tauri::error::Result<()>) -> bool
+pub fn ratspeak_shell::tray::set_shown<R: tauri::Runtime>(&tauri::app::AppHandle<R>, &str, bool, impl core::ops::function::FnOnce(&tauri::app::AppHandle<R>) -> tauri::error::Result<()>) -> core::result::Result<serde_json::value::Value, ratspeak_shell::ShellError>
+pub fn ratspeak_shell::tray::tray_icon_state() -> serde_json::value::Value
+pub fn ratspeak_shell::tray::wanted(&serde_json::value::Value) -> bool
+pub mod ratspeak_shell::window_fit
+pub const ratspeak_shell::window_fit::MIN_INNER_SIZE: (f64, f64)
+pub fn ratspeak_shell::window_fit::fit_desktop_layout(&tauri::app::AppHandle)
+pub fn ratspeak_shell::window_fit::maximize_if_larger_than_screen(&tauri::webview::webview_window::WebviewWindow)
+pub mod ratspeak_shell::window_prefs
+pub enum ratspeak_shell::window_prefs::DecorationsPref
+pub ratspeak_shell::window_prefs::DecorationsPref::Auto
+pub ratspeak_shell::window_prefs::DecorationsPref::Off
+pub ratspeak_shell::window_prefs::DecorationsPref::On
+impl ratspeak_shell::window_prefs::DecorationsPref
+pub fn ratspeak_shell::window_prefs::DecorationsPref::as_setting(self) -> &'static str
+pub fn ratspeak_shell::window_prefs::DecorationsPref::from_setting(core::option::Option<&str>) -> Self
+pub struct ratspeak_shell::window_prefs::SessionEnv
+pub ratspeak_shell::window_prefs::SessionEnv::tiling_compositor: bool
+pub ratspeak_shell::window_prefs::SessionEnv::wayland_session: bool
+pub fn ratspeak_shell::window_prefs::desktop_names_indicate_tiling(core::option::Option<&str>, core::option::Option<&str>) -> bool
+pub fn ratspeak_shell::window_prefs::detect_session_env() -> ratspeak_shell::window_prefs::SessionEnv
+pub fn ratspeak_shell::window_prefs::resolve_window_decorations(ratspeak_shell::window_prefs::DecorationsPref, ratspeak_shell::window_prefs::SessionEnv) -> bool
+pub enum ratspeak_shell::Blocked
+pub ratspeak_shell::Blocked::AdoptFailed
+pub ratspeak_shell::Blocked::Adopting
+pub ratspeak_shell::Blocked::Failed
+pub ratspeak_shell::Blocked::Incomplete
+pub ratspeak_shell::Blocked::LegacyProfile
+pub ratspeak_shell::Blocked::NewerDatabase
+pub ratspeak_shell::Blocked::NotAdded
+pub ratspeak_shell::Blocked::NotInstalled
+pub ratspeak_shell::Blocked::NotSetUp
+pub ratspeak_shell::Blocked::ProfileInUse
+pub ratspeak_shell::Blocked::Removed
+pub ratspeak_shell::Blocked::Restored
+pub ratspeak_shell::Blocked::Starting
+pub ratspeak_shell::Blocked::Stopped
+pub ratspeak_shell::Blocked::Storage
+pub ratspeak_shell::Blocked::Superseded
+pub ratspeak_shell::Blocked::UpdateMessenger
+pub struct ratspeak_shell::AppName(pub &'static str)
+pub struct ratspeak_shell::Shell
+pub ratspeak_shell::Shell::kind: ratspeak_ipc::message::ClientKind
+pub ratspeak_shell::Shell::link: ratspeak_ipc_client::link::HostLink
+pub ratspeak_shell::Shell::version: &'static str
+impl ratspeak_shell::Shell
+pub fn ratspeak_shell::Shell::app_handle(&self) -> tauri::app::AppHandle
+pub fn ratspeak_shell::Shell::blocked(&self) -> core::option::Option<ratspeak_shell::Blocked>
+pub fn ratspeak_shell::Shell::data_root(&self) -> &std::path::Path
+pub fn ratspeak_shell::Shell::set_blocked(&self, core::option::Option<ratspeak_shell::Blocked>)
+pub fn ratspeak_shell::Shell::set_state_extra(&self, &str, core::option::Option<serde_json::value::Value>)
+pub fn ratspeak_shell::Shell::state_json(&self) -> serde_json::value::Value
+pub struct ratspeak_shell::ShellError
+pub ratspeak_shell::ShellError::code: alloc::string::String
+pub ratspeak_shell::ShellError::message: alloc::string::String
+pub ratspeak_shell::ShellError::tries_left: core::option::Option<u8>
+pub ratspeak_shell::ShellError::update: core::option::Option<ratspeak_ipc::message::Update>
+impl ratspeak_shell::ShellError
+pub fn ratspeak_shell::ShellError::bad_request(impl core::convert::Into<alloc::string::String>) -> Self
+pub fn ratspeak_shell::ShellError::internal(impl core::convert::Into<alloc::string::String>) -> Self
+pub fn ratspeak_shell::ShellError::new(impl core::convert::Into<alloc::string::String>, impl core::convert::Into<alloc::string::String>) -> Self
+impl core::convert::From<ratspeak_ipc::message::ErrorBody> for ratspeak_shell::ShellError
+pub fn ratspeak_shell::ShellError::from(ratspeak_ipc::message::ErrorBody) -> Self
+impl core::error::Error for ratspeak_shell::ShellError
+impl core::fmt::Display for ratspeak_shell::ShellError
+pub fn ratspeak_shell::ShellError::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+pub const ratspeak_shell::HOST_RESYNC_EVENT: &str
+pub const ratspeak_shell::HOST_STATE_EVENT: &str
+pub const ratspeak_shell::WINDOW_SHOWN_EVENT: &str
+pub fn ratspeak_shell::app_name(&tauri::app::AppHandle) -> alloc::string::String
+pub fn ratspeak_shell::data_root(&tauri::app::AppHandle) -> std::path::PathBuf
+pub fn ratspeak_shell::install(&tauri::app::AppHandle, ratspeak_ipc::message::ClientKind, &std::path::Path, &'static str)
+pub fn ratspeak_shell::install_at(&tauri::app::AppHandle, ratspeak_ipc::message::ClientKind, ratspeak_ipc::endpoint::Endpoint, &std::path::Path, &'static str)
+pub fn ratspeak_shell::observe(&tauri::app::AppHandle, impl core::ops::function::Fn(&tauri::app::AppHandle, &ratspeak_ipc::message::EventEnvelope) + core::marker::Send + core::marker::Sync + 'static)
+pub fn ratspeak_shell::on_stream(&tauri::app::AppHandle, impl core::ops::function::Fn(&tauri::app::AppHandle, u32, alloc::vec::Vec<u8>) + core::marker::Send + core::marker::Sync + 'static)
+pub fn ratspeak_shell::on_visibility(&tauri::app::AppHandle, impl core::ops::function::Fn(&tauri::app::AppHandle, bool) + core::marker::Send + core::marker::Sync + 'static)
+pub fn ratspeak_shell::send_stream(&tauri::app::AppHandle, u32, alloc::vec::Vec<u8>) -> bool
+pub fn ratspeak_shell::set_visible(&tauri::app::AppHandle, bool)

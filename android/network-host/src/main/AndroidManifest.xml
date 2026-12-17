@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Ratspeak Core's service. It runs in :network, so the window's process
+     never holds the host; apps signed with the same key reach it through its
+     exported binder, which checks each caller's signer. Its signature
+     permission keeps every other app from starting it, so no intent from
+     another app can undo the person's Stop. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.CHANGE_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
+    <uses-permission android:name="android.permission.CHANGE_WIFI_MULTICAST_STATE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_CONNECTED_DEVICE" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission
+        android:name="android.permission.BLUETOOTH_SCAN"
+        android:usesPermissionFlags="neverForLocation"
+        tools:targetApi="s" />
+    <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
+    <uses-permission android:name="android.permission.BLUETOOTH_ADVERTISE" />
+    <uses-permission android:name="android.permission.BLUETOOTH" android:maxSdkVersion="30" />
+    <uses-permission android:name="android.permission.BLUETOOTH_ADMIN" android:maxSdkVersion="30" />
+    <!-- Bluetooth scans before Android 12; BLUETOOTH_SCAN is neverForLocation after. -->
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" android:maxSdkVersion="30" />
+    <!-- The public map's "Use current location", approximate only. -->
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+
+    <uses-feature android:name="android.hardware.bluetooth" android:required="false" />
+    <uses-feature android:name="android.hardware.bluetooth_le" android:required="false" />
+    <uses-feature android:name="android.hardware.usb.host" android:required="false" />
+    <uses-feature android:name="android.hardware.wifi" android:required="false" />
+
+    <!-- Ratspeak, for the profile handover, and every same-signer app's
+         resident client, bound while the host serves. -->
+    <queries>
+        <package android:name="org.ratspeak.android" />
+        <intent>
+            <action android:name="org.ratspeak.core.RESIDENT_CLIENT" />
+        </intent>
+    </queries>
+
+    <application android:name="org.ratspeak.android.RatspeakApplication">
+        <service
+            android:name="org.ratspeak.android.RatspeakService"
+            android:process=":network"
+            android:foregroundServiceType="connectedDevice"
+            android:exported="true"
+            android:permission="org.ratspeak.permission.APPS" />
+
+        <!-- Ratspeak while Ratspeak Core is off: the host on storage alone, bound
+             only while Ratspeak's window is seen, never in the foreground. -->
+        <service
+            android:name="org.ratspeak.android.RatspeakOfflineService"
+            android:process=":network"
+            android:exported="true"
+            android:permission="org.ratspeak.permission.APPS" />
+
+        <!-- Whether Ratspeak Core is set up, for Ratspeak, without starting the network. -->
+        <provider
+            android:name="org.ratspeak.android.RatspeakSetupProvider"
+            android:authorities="org.ratspeak.core.setup"
+            android:process=":network"
+            android:exported="true"
+            android:permission="org.ratspeak.permission.APPS" />
+
+        <receiver
+            android:name="org.ratspeak.android.RatspeakBootReceiver"
+            android:process=":network"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
+
+        <!-- A plugged-in radio starts the network even with every window gone.
+             The matching VID/PID list is res/xml/usb_device_filter.xml. -->
+        <activity
+            android:name="org.ratspeak.android.UsbAttachActivity"
+            android:process=":network"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar"
+            android:noHistory="true"
+            android:excludeFromRecents="true"
+            android:taskAffinity=""
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.hardware.usb.action.USB_DEVICE_ATTACHED" />
+            </intent-filter>
+            <meta-data
+                android:name="android.hardware.usb.action.USB_DEVICE_ATTACHED"
+                android:resource="@xml/usb_device_filter" />
+        </activity>
+    </application>
+</manifest>

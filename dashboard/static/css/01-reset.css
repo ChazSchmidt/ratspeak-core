@@ -1,0 +1,39 @@
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body {
+    height: 100%;
+    overflow: hidden;
+}
+
+/* No page pinch or double-tap zoom; the expanded image viewer re-enables pinch. */
+html:not(.page-zoom-allowed),
+html:not(.page-zoom-allowed) body {
+    touch-action: pan-x pan-y;
+}
+
+*:focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
+}
+
+button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 1px;
+}
+
+.log-filter:focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 1px;
+}
+
+::selection {
+    background: var(--accent-bg);
+    color: var(--text-primary);
+}
+
+html[data-theme] body,
+html[data-theme] .shell-sidebar,
+html[data-theme] .panel,
+html[data-theme] .shell-tabbar {
+    transition: background-color var(--transition-base), color var(--transition-base), border-color var(--transition-base);
+}

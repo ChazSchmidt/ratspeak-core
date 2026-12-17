@@ -1,0 +1,461 @@
+/* Network, Activity, and Settings: screen layout on the ui-* components. */
+
+/* ---------------------------------------------------------------- Settings */
+/* hidden hides every screen part here, whatever its display. */
+#view-settings [hidden], #view-activity [hidden], #view-network [hidden] { display: none !important; }
+#view-settings { padding: 0; overflow: hidden; }
+.settings-page { height: 100%; }
+.settings-nav-pane { flex: 0 0 300px; width: 300px; }
+.settings-nav-pane .ui-pane-scroll { padding: 0 8px 16px; }
+.settings-nav { display: flex; flex-direction: column; gap: 2px; }
+/* Shut down is an action, not a section: it sits apart at the foot of the list. */
+.settings-shut-down-nav { margin-top: 12px; }
+.settings-index { display: flex; flex-direction: column; gap: 16px; padding: 0 8px; }
+.settings-detail-pane { display: block; }
+.settings-detail-page { width: 100%; max-width: 720px; margin: 0 auto; padding: 24px 32px 48px; box-sizing: border-box; }
+.settings-head { margin: 8px 0 24px; }
+.settings-head .ui-detail-title { margin: 0 0 4px; }
+.settings-head p { margin: 0; font-size: var(--text-sm); color: var(--text-secondary); line-height: 1.45; }
+.settings-head.is-bare { display: none; }
+.settings-panel { display: none; }
+.settings-panel.settings-panel-selected { display: block; }
+.settings-panel > .ui-group + .ui-group,
+.settings-panel > .ui-group + .ui-notice,
+.settings-panel > .ui-notice + .ui-group,
+.settings-panel > .ui-group-foot + .ui-group,
+.settings-panel > div > .ui-notice + .ui-group,
+#settings-propagation-status > .ui-group + .ui-notice,
+#settings-propagation-status > .ui-notice + .ui-section-title { margin-top: 16px; }
+.settings-panel > .ui-notice,
+.settings-panel .settings-restart-group > .ui-section-title,
+.settings-panel > div > .ui-section-title,
+.settings-panel > section > .ui-section-title { margin-top: 32px; }
+.settings-panel > .ui-notice:first-child,
+.settings-panel > .ui-section-title:first-child { margin-top: 0; }
+.settings-panel > div > .ui-notice { margin-bottom: 8px; }
+#settings-propagation-status > .ui-section-title,
+#settings-propagation-status > .settings-sec { margin-top: 32px; }
+/* A property row whose control sits below its label (choice tiles, fields). */
+.ui-prop.settings-prop-stack { flex-direction: column; align-items: stretch; gap: 12px; padding-top: 12px; padding-bottom: 16px; }
+.ui-prop.settings-prop-stack > .ui-prop-text { flex: 0 0 auto; }
+/* A section title with one trailing action. */
+.settings-sec { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0 0 8px 4px; }
+.settings-sec .ui-section-title { margin: 0; }
+.settings-fields { display: flex; flex-direction: column; gap: 12px; }
+.settings-field-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.settings-field-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.settings-field-actions--end { justify-content: flex-end; margin-top: 12px; }
+.settings-field-actions[hidden], .settings-head p[hidden] { display: none; }
+.settings-textarea { height: auto; min-height: 72px; padding-top: 8px; padding-bottom: 8px; resize: vertical; }
+.settings-inline-field { display: flex; gap: 8px; align-items: center; }
+.settings-inline-field .ui-input { flex: 1; min-width: 0; }
+.network-owner-fields > .ui-prop::before { content: ''; position: absolute; top: 0; left: 16px; right: 0; height: 1px; background: var(--border-row); }
+/* Offline Inbox: the inbox in use. */
+.settings-inbox-status { display: flex; flex-direction: column; gap: 4px; font-size: var(--text-xs); color: var(--text-secondary); line-height: 1.4; }
+.settings-inbox-status .ui-status { font-size: var(--text-xs); }
+.settings-inbox-sub { font-size: var(--text-xs); color: var(--text-secondary); }
+.settings-inbox-note { font-weight: 400; color: var(--text-muted); }
+.settings-inbox-notice .ui-notice-body p { margin: 0; }
+.settings-inbox-notice .ui-notice-body p + p { margin-top: 4px; }
+.ui-prop-text > .ui-hash-copy { align-self: flex-start; max-width: 100%; }
+/* Blocked people. */
+.block-list-row { display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 8px 16px; box-sizing: border-box; }
+.block-list-row + .block-list-row { border-top: 1px solid var(--border-row); }
+.block-list-row-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.block-list-row-text b { font-size: var(--text-base); font-weight: 500; color: var(--text-primary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.block-list-row-text small { font-size: var(--text-xs); color: var(--text-muted); }
+/* About. */
+.settings-about { display: flex; align-items: center; gap: 16px; margin: 8px 0 24px; }
+.settings-about-icon { display: block; flex: 0 0 auto; width: 64px; height: 64px; }
+.settings-about .ui-detail-title { margin: 0; }
+.settings-about p { margin: 2px 0 0; font-size: var(--text-sm); color: var(--text-secondary); }
+#settings-update-row .ui-btn .ui-spin { margin-right: 2px; }
+
+/* Choice tile (theme family, text size): the selection fill and a check, nothing else. */
+.settings-choices { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; }
+.settings-choices--sizes { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+.settings-choice { position: relative; display: flex; flex-direction: column; align-items: stretch; gap: 8px; min-width: 0; padding: 8px; box-sizing: border-box; border: 0; border-radius: var(--radius-control); background: var(--fill-control); color: var(--text-secondary); font: inherit; text-align: left; cursor: pointer; transition: background-color .15s ease; }
+.settings-choice:hover:not([aria-checked="true"]):not(:disabled) { background: var(--control-press); color: var(--text-primary); }
+.settings-choice[aria-checked="true"] { background: var(--selection-bg); color: var(--text-primary); }
+.settings-choice:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+.settings-choice:disabled { cursor: default; }
+.settings-choice-name { display: flex; align-items: center; gap: 6px; min-height: 20px; padding: 0 2px; font-size: var(--text-sm); font-weight: 500; line-height: 1.2; white-space: nowrap; }
+.settings-choice-name .ui-ico { width: 14px; height: 14px; margin-left: auto; color: var(--accent-ink); }
+.settings-size { align-items: center; gap: 4px; padding: 8px 4px; text-align: center; }
+.settings-size-aa { display: block; height: 32px; line-height: 32px; font-weight: 600; color: var(--text-primary); }
+.settings-size[data-scale="90"] .settings-size-aa { font-size: 14.4px; }
+.settings-size[data-scale="100"] .settings-size-aa { font-size: 16px; }
+.settings-size[data-scale="110"] .settings-size-aa { font-size: 17.6px; }
+.settings-size[data-scale="120"] .settings-size-aa { font-size: 19.2px; }
+.settings-size[data-scale="130"] .settings-size-aa { font-size: 20.8px; }
+.settings-size[data-scale="140"] .settings-size-aa { font-size: 22.4px; }
+.settings-size[data-scale="150"] .settings-size-aa { font-size: 24px; }
+.settings-size-pct { font-size: var(--text-2xs); font-variant-numeric: tabular-nums; }
+
+@media (max-width: 768px) {
+    .settings-nav-pane { flex: 1 1 auto; width: 100%; }
+    .settings-nav-pane .ui-pane-scroll { padding: 0 0 24px; }
+    .settings-index { padding: 0 16px; }
+    .settings-detail-page { max-width: none; padding: 0 16px 32px; }
+    .settings-head { margin: 0 0 16px; }
+    .settings-head .ui-detail-title { display: none; }
+    .settings-mobile-head { background: var(--surface-panel); }
+    /* A segmented control drops under its label. */
+    .ui-prop.settings-prop-wrap { flex-wrap: wrap; }
+    .ui-prop.settings-prop-wrap > .ui-seg { flex: 1 1 100%; }
+    .settings-choices { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .settings-choices--sizes { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .settings-choice { min-height: 44px; }
+    .settings-field-pair { grid-template-columns: 1fr; }
+}
+/* Another app's Reticulum owns discovery. */
+.network-external #discovery-settings-body, .network-external #settings-private-network { display: none; }
+.settings-btns { display: flex; flex-wrap: wrap; gap: 8px; }
+.ui-prop .settings-btns { flex: 0 0 auto; }
+.netid-share-dialog .ui-qr { align-self: center; }
+
+/* ---------------------------------------------------------------- Activity */
+#view-activity { padding: 0; overflow: hidden; }
+.activity-split { height: 100%; }
+.activity-master { flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; border-right: 1px solid var(--border-row); background: var(--surface-workspace); --row-surface: var(--surface-workspace); }
+.activity-detail { flex: 0 0 380px; width: 380px; }
+.activity-head .ui-pane-title { flex: 0 1 auto; }
+.activity-head .ui-status { margin-left: 4px; }
+.activity-head .ui-pane-actions { margin-left: auto; }
+.activity-active { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.activity-tools { display: flex; align-items: center; gap: 12px; padding: 0 var(--ui-gutter) 12px; }
+.activity-tools .ui-search { flex: 1; }
+.activity-mode { display: flex; align-items: center; gap: 8px; }
+.activity-mode[hidden] { display: none; }
+.activity-mode > .ui-label { margin: 0; white-space: nowrap; }
+.activity-drops { margin: 0 var(--ui-gutter) 12px; }
+.activity-cols { flex: 1; min-height: 0; display: flex; gap: 8px; }
+.activity-rail { flex: 0 0 220px; min-height: 0; overflow-y: auto; padding-bottom: 8px; }
+.activity-rail .ui-row-title { font-weight: 500; }
+.activity-rail .activity-problems { margin-top: 8px; }
+.activity-feed-wrap { flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; }
+.activity-scroll { flex: 1; min-height: 0; overflow-y: auto; padding-bottom: 8px; }
+.activity-feedhead { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 12px 0 20px; background: var(--row-surface); }
+.activity-feedhead > .t { font-size: var(--text-sm); font-weight: 600; color: var(--text-secondary); }
+.activity-feedhead .ui-pane-count { margin-left: auto; }
+.activity-feedhead .activity-new { margin-left: auto; }
+.activity-feedhead .ui-pane-count:not([hidden]) + .activity-new { margin-left: 0; }
+.activity-cap-note { margin: 8px 20px 16px; }
+.activity-message-filter { display: inline-flex; align-items: center; gap: 4px; min-width: 0; }
+.activity-list > .ui-caption { top: 44px; }
+.activity-time { font-family: var(--font-mono); }
+.activity-event .activity-adot { align-self: flex-start; margin-top: 7px; }
+.activity-out--online { color: var(--status-online-fg); }
+.activity-out--error { color: var(--status-error-fg); }
+.activity-out--warning { color: var(--status-warning-fg); }
+/* Area dot: a ring in the area's colour, filled for a problem. */
+.activity-adot { display: inline-block; flex: 0 0 auto; width: 10px; height: 10px; box-sizing: border-box; border-radius: 50%; border: 2px solid var(--ac, var(--text-muted)); }
+.activity-adot.is-blank { visibility: hidden; }
+.activity-adot.is-problem { background: var(--status-error-fg); border-color: var(--status-error-fg); }
+.activity-adot.a-network { --ac: var(--accent); }
+.activity-adot.a-interfaces { --ac: var(--status-warning-fg); }
+.activity-adot.a-links, .activity-adot.a-calls { --ac: var(--status-purple-fg); }
+.activity-adot.a-messages { --ac: var(--status-online-fg); }
+.activity-adot.a-channels { --ac: var(--status-info-fg); }
+.activity-adot.a-apps, .activity-adot.a-ratspeak { --ac: var(--text-muted); }
+.activity-adot.a-problems { --ac: var(--status-error-fg); }
+.activity-dscroll { padding: 24px; }
+.activity-dscroll .ui-detail-title { margin: 0 0 8px; overflow-wrap: anywhere; }
+.activity-dscroll .ui-status { margin: 0 0 16px; }
+.activity-dscroll .ui-notice { margin-bottom: 20px; }
+.activity-dscroll .ui-dl { margin: 0 0 24px; }
+.activity-dscroll .ui-dl code { font-family: var(--font-mono); font-size: var(--text-xs); color: var(--text-secondary); overflow-wrap: anywhere; }
+.activity-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.activity-copy-value { display: inline-flex; align-items: center; gap: 6px; padding: 2px 6px; margin: -2px -6px; border: 0; border-radius: var(--radius-tag); background: transparent; color: var(--text-secondary); font: inherit; cursor: pointer; }
+.activity-copy-value:hover { background: var(--control-hover); color: var(--text-primary); }
+.activity-copy-value:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 1px; }
+.activity-copy-value[data-action="reveal"] code { font-family: inherit; color: var(--accent-ink); }
+.activity-identifier-icon { width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 2; }
+.activity-gate { flex: 1; min-height: 0; overflow-y: auto; padding: 24px; }
+.activity-gate .ui-empty { max-width: 420px; }
+.activity-checks { display: flex; flex-direction: column; gap: 8px; margin: 16px auto 0; padding: 0; list-style: none; text-align: left; }
+.activity-checks li { display: flex; align-items: flex-start; gap: 8px; font-size: var(--text-sm); color: var(--text-secondary); line-height: 1.4; }
+.activity-checks .ui-ico { flex: 0 0 auto; width: 16px; height: 16px; margin-top: 2px; color: var(--status-online-fg); }
+@media (max-width: 768px) {
+    .activity-master { border-right: 0; }
+    .activity-tools { flex-direction: column; align-items: stretch; }
+    .activity-tools .ui-search { flex: 0 0 auto; }
+    .activity-mode { justify-content: space-between; }
+    .activity-mode .ui-seg { flex: 0 0 60%; }
+    .activity-cols { flex-direction: column; gap: 0; }
+    .activity-chips { padding: 0 16px 8px; }
+    .activity-feedhead { padding: 0 8px 0 16px; }
+    .activity-cap-note { margin-inline: 16px; }
+    .ui-dialog .activity-dscroll { padding: 0; }
+}
+
+/* ---------------------------------------------------------------- Network */
+/* ---------------------------------------------------------------- Small parts */
+   pressed fill (the kit gives aria-expanded="true" the menu-open fill). For the kit owner. */
+/* Traffic totals: mono, tabular, muted. */
+.net-io { display: inline-flex; gap: 12px; font-family: var(--font-mono); font-size: var(--text-xs); color: var(--text-muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.net-io b { display: inline-block; min-width: var(--net-io-slot, 7ch); white-space: nowrap; font-weight: 500; color: var(--text-secondary); }
+/* Each total sits in a slot as wide as the formatter's widest value, measured in this font (--net-io-slot, set by
+   the page); the arrow is outside it. Never clipped or ellipsized, so new values never change the line. */
+/* Icon tile, solid: an in-use way's tile (the tinted tile is the kit's). */
+.ui-tile.net-tile-solid { background: rgb(var(--k)); color: var(--surface-panel); }
+.ui-tile.net-tile-solid.ui-tile--neutral { background: var(--text-secondary); }
+/* Leading mark in connection and server rows: a gem for official servers, an initial for others, else the kind glyph. */
+.net-mark { display: inline-grid; place-items: center; flex: 0 0 auto; width: 24px; height: 24px; color: var(--text-secondary); }
+.net-mark .ui-ico { width: 20px; height: 20px; stroke-width: 1.8; }
+.net-mark.is-gem { color: var(--public-server-accent, var(--accent)); }
+/* The Ratspeak servers' tones, for their gem marks. */
+.public-server-card--ruby { --public-server-accent: var(--status-error); }
+.public-server-card--emerald { --public-server-accent: var(--status-online); }
+.public-server-card--diamond { --public-server-accent: var(--status-info); }
+.net-mark.is-initial { width: 24px; height: 24px; border-radius: 50%; background: var(--fill-control); font-size: var(--text-2xs); font-weight: 600; color: var(--text-secondary); }
+/* Discovered freshness dot: filled when heard today, a ring within 3 days, a faint ring after that. */
+.net-ddot { display: inline-block; flex: 0 0 auto; width: 8px; height: 8px; border-radius: 50%; background: var(--status-discovered); }
+.net-ddot.is-unknown { background: transparent; box-shadow: inset 0 0 0 2px var(--status-discovered); }
+.net-ddot.is-stale { background: transparent; box-shadow: inset 0 0 0 1.5px var(--text-disabled); }
+/* "Joined": a status, not an action. */
+.net-joined { display: inline-flex; align-items: center; gap: 4px; font-size: var(--text-xs); font-weight: 600; color: var(--status-online-fg); white-space: nowrap; }
+.net-joined .ui-ico { width: 14px; height: 14px; }
+.net-quiet-text { font-size: var(--text-xs); color: var(--text-muted); white-space: nowrap; }
+/* Sparkline: sample-driven, redrawn only when a stats sample arrives. */
+.net-spark { display: block; width: 100%; }
+.net-spark-fill { fill: var(--tint-bg); stroke: none; }
+.net-spark-line { fill: none; stroke: var(--accent); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+/* Before any traffic: one flat grey line through the middle. */
+.net-spark-empty { stroke: var(--border-surface-strong); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+
+/* ---------------------------------------------------------------- Way (Network › Connectivity)
+   One well per way to connect. In use, it takes its kind's tint, a thin ring, and a solid tile. */
+.net-way { --k: var(--theme-ink-rgb); padding: 16px; border-radius: var(--radius-card); background: var(--surface-sunken); transition: background-color .6s ease; }
+.net-way.k-tcp { --k: var(--status-info-rgb); } .net-way.k-ble { --k: var(--status-purple-rgb); } .net-way.k-local { --k: var(--status-warning-rgb); }
+.net-way.k-lora { --k: var(--status-online-rgb); } .net-way.k-host { --k: var(--theme-ink-rgb); } .net-way.k-discovered { --k: var(--status-discovered-rgb); }
+.net-way.is-on { background: rgba(var(--k), .11); box-shadow: inset 0 0 0 1px rgba(var(--k), .38); }
+/* Muted text never sits on a tint: it steps up to secondary, as on a selected row. */
+.net-way.is-on { --text-muted: var(--text-secondary); }
+.net-way.is-start { box-shadow: inset 0 0 0 1.5px var(--accent-border), 0 0 0 3px var(--tint-bg); }
+.net-way.is-flash { background: var(--tint-bg-active); transition: none; }
+.net-way-head { display: flex; align-items: center; gap: 12px; }
+.net-way-head:has([data-act="way-fold"]) { cursor: pointer; }
+.net-way-titles { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.net-way-title { display: flex; align-items: center; gap: 8px; margin: 0; font-size: var(--text-base); font-weight: 600; color: var(--text-primary); line-height: 1.3; }
+.net-way-status { display: flex; align-items: center; gap: 8px; margin: 0; font-size: var(--text-xs); color: var(--text-secondary); line-height: 1.4; }
+/* Room for the fold chevron even without one, so the switch never moves when a way turns on. */
+/* The switch stays flush right, over the rows' menus; the fold chevron appears to its left without moving it. */
+.net-way-ctl { flex: 0 0 auto; display: flex; align-items: center; justify-content: flex-end; gap: 4px; min-width: calc(var(--ui-switch-w) + 4px + var(--ui-icon-btn-sm)); }
+/* Three columns on every width: icons centred in the tile's width, text at tile + 12, ⋯ and chevrons on the right edge. */
+.net-way-body { margin-top: 12px; }
+.net-way-foot { display: flex; flex-wrap: wrap; gap: 8px 24px; margin-top: 12px; padding-left: calc(var(--ui-tile) + 12px); }
+.net-way :is(.net-way-foot, .net-links) .ui-link { text-align: start; }
+.net-way .net-mark { margin-inline: calc((var(--ui-tile) - 24px) / 2); }
+.net-way .net-snote { padding-left: calc(var(--ui-tile) + 12px); }
+.net-way .net-links .ui-ico { margin: 0 calc(var(--ui-tile) / 2) 0 calc((var(--ui-tile) - 16px) / 2); }
+/* Live connections as rows inside a way: the row opens the detail, the ⋯ opens the menu. */
+.net-crows { display: flex; flex-direction: column; gap: 2px; margin-left: -12px; }
+.net-crow { display: flex; align-items: center; gap: 4px; }
+.net-crow > .ui-row { flex: 1; min-width: 0; padding-left: 12px; }
+.net-crow .ui-row-sub .ui-dot { width: 8px; height: 8px; }
+/* Server rows to join: not navigable, so not list rows; the same gutters as one. */
+.net-slist { display: flex; flex-direction: column; margin: 0 -12px 4px; }
+.net-srow { display: flex; align-items: center; gap: 12px; min-height: var(--ui-row-1); padding: 0 12px; }
+.net-srow--toggle { border-radius: var(--radius-control); cursor: pointer; transition: background-color .12s ease; }
+.net-srow--toggle:hover { background: var(--row-hover); }
+.net-sname { flex: 1; min-width: 0; font-size: var(--text-base); font-weight: 500; color: var(--text-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.net-sname small { margin-left: 8px; font-size: var(--text-xs); font-weight: 400; color: var(--text-muted); }
+.net-way .ui-caption { padding-left: 12px; padding-right: 12px; }
+.net-snote { margin: 8px 0 4px; }
+.net-links { display: flex; flex-wrap: wrap; gap: 8px 24px; margin-top: 4px; }
+.net-seg-row { display: flex; flex-direction: column; gap: 8px; }
+
+/* ---------------------------------------------------------------- Network map */
+.netmap { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 16px; height: 100%; padding: 16px 24px 24px; box-sizing: border-box; overflow: hidden; }
+.netmap-stage { position: relative; display: flex; flex-direction: column; min-width: 0; min-height: 0; overflow: hidden; border: 1px solid var(--border-surface); border-radius: var(--radius-card); background: radial-gradient(circle at 50% var(--netmap-cy, 52%), rgba(var(--accent-rgb), .07) 0, transparent 58%), var(--surface-panel); }
+/* A pane too narrow for the title and the actions side by side puts the actions on a line of their own. */
+.netmap-hero { position: relative; z-index: 2; display: flex; flex-wrap: wrap; align-items: flex-start; gap: 12px 16px; min-height: 104px; padding: 24px 24px 0; box-sizing: border-box; overflow: hidden; flex: 0 0 auto; }
+/* In a pane the header and the strip have fixed heights, so changing data never moves the map. */
+.netmap-ann:not(.ui-btn--icon) { min-width: 136px; }
+.netmap-hero-text { flex: 1 1 160px; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.netmap-hero-sub { margin: 0; font-size: var(--text-sm); color: var(--text-secondary); line-height: 1.4; }
+.netmap-hero-actions { display: flex; align-items: center; gap: 8px; flex: 0 0 auto; }
+.netmap-map { position: relative; flex: 1; min-height: 0; }
+.netmap-plane { position: absolute; left: 0; top: 0; will-change: transform; }
+.netmap-svg { position: absolute; left: 0; top: 0; overflow: visible; }
+.netmap-hero { pointer-events: none; }
+.netmap-hero > * { pointer-events: auto; }
+.netmap-ring { fill: none; stroke: var(--border-surface-strong); stroke-width: 1; stroke-dasharray: 2 6; opacity: .7; }
+.netmap-spoke { stroke-width: 2; stroke-linecap: round; opacity: .55; }
+.netmap-spoke.is-pending { stroke-dasharray: 4 6; opacity: .8; animation: connectedPulse 1.2s ease-in-out infinite; }
+.netmap-spoke.is-paused { stroke-dasharray: 2 6; opacity: .35; }
+.netmap-ghost-spoke { stroke: var(--border-surface-strong); stroke-width: 1; stroke-dasharray: 3 6; opacity: .45; }
+.netmap .k-tcp { --kc: var(--status-info); --kfg: var(--status-info-fg); } .netmap .k-ble { --kc: var(--status-purple); --kfg: var(--status-purple-fg); }
+.netmap .k-local { --kc: var(--status-warning); --kfg: var(--status-warning-fg); } .netmap .k-lora { --kc: var(--status-online); --kfg: var(--status-online-fg); }
+.netmap .k-host { --kc: var(--text-secondary); --kfg: var(--text-secondary); }
+.netmap-spoke { stroke: var(--kc); }
+.netmap-canvas { position: absolute; left: 0; top: 0; z-index: 1; pointer-events: none; }
+/* You: a point on the ring's centre; your face is centred on it, your name hangs under it. */
+.netmap-you { position: absolute; z-index: 2; width: 0; height: 0; pointer-events: none; }
+.netmap-you-ring { position: absolute; left: 0; top: 0; transform: translate(-50%, -50%); display: grid; place-items: center; width: 76px; height: 76px; border-radius: 50%; background: var(--surface-panel); box-shadow: 0 0 0 1px var(--border-surface-strong), 0 0 0 8px rgba(var(--accent-rgb), .08), var(--shadow-md); }
+.netmap-you[data-on="true"] .netmap-you-ring { box-shadow: 0 0 0 2px var(--accent-border), 0 0 0 10px rgba(var(--accent-rgb), .10), var(--shadow-md); }
+.netmap-you-name { position: absolute; left: 0; top: 46px; transform: translateX(-50%); overflow: hidden; font-size: var(--text-sm); font-weight: 600; color: var(--text-primary); text-overflow: ellipsis; white-space: nowrap;
+    text-shadow: 0 0 2px var(--netmap-halo, var(--surface-panel)), 0 0 4px var(--netmap-halo, var(--surface-panel)); }
+.netmap-node { position: absolute; z-index: 3; width: 0; height: 0; }
+.netmap-node-btn { position: absolute; left: -26px; top: -26px; display: grid; place-items: center; width: 52px; height: 52px; padding: 0; box-sizing: border-box; border: 2px solid var(--kfg, var(--border-surface-strong)); border-radius: 50%; background: var(--surface-panel); color: var(--kfg, var(--text-secondary)); box-shadow: var(--shadow-sm); cursor: pointer; transition: transform .15s ease, background-color .15s ease; }
+.netmap-node-btn .ui-ico { width: 22px; height: 22px; stroke-width: 1.7; }
+.netmap-node-btn:hover { transform: scale(1.06); }
+.netmap-node-btn:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 3px; }
+.netmap-node.is-sel .netmap-node-btn { background: linear-gradient(var(--selection-bg), var(--selection-bg)), var(--surface-panel); }
+.netmap-node.is-paused .netmap-node-btn { opacity: .55; }
+.netmap-node.is-pending .netmap-node-btn { animation: connectedPulse 1.2s ease-in-out infinite; }
+.netmap-node.is-ghost .netmap-node-btn { border: 1.5px dashed var(--border-surface-strong); color: var(--text-muted); box-shadow: none; }
+.netmap-node.is-ghost .netmap-node-btn:hover { border-color: var(--accent); color: var(--accent-ink); background: var(--tint-bg); }
+.netmap-node.is-start .netmap-node-btn { border: 2px solid var(--accent); color: var(--accent-ink); background: linear-gradient(var(--tint-bg), var(--tint-bg)), var(--surface-panel); }
+.netmap-node.is-start .netmap-node-btn::after { content: ''; position: absolute; inset: -2px; border: 2px solid var(--accent); border-radius: 50%; pointer-events: none; animation: netmap-beacon 2.4s ease-out infinite; }
+@keyframes netmap-beacon { 0% { transform: scale(1); opacity: .55; } 70% { transform: scale(1.55); opacity: 0; } 100% { transform: scale(1.55); opacity: 0; } }
+.netmap-node.is-ann .netmap-node-btn { border-color: var(--status-online-fg); color: var(--status-online-fg); background: linear-gradient(var(--status-online-bg-strong), var(--status-online-bg-strong)), var(--surface-panel); box-shadow: 0 0 0 4px var(--status-online-bg-strong); }
+/* A label taps like its node. It is centred on the node, above it on the ring's upper part and below it elsewhere
+   (RS.kit.ringMap); one past the map's side slides back in. A halo of the card's surface keeps the ring off its words. */
+.netmap-label { position: absolute; left: 0; display: flex; flex-direction: column; align-items: center; gap: 2px; text-align: center; white-space: nowrap; cursor: pointer; transform: translateX(-50%);
+    text-shadow: 0 0 2px var(--netmap-halo, var(--surface-panel)), 0 0 4px var(--netmap-halo, var(--surface-panel)); }
+.netmap-label.at-top { bottom: 34px; } .netmap-label.at-bottom { top: 34px; }
+.netmap-label b { font-size: var(--text-sm); font-weight: 600; color: var(--text-primary); }
+.netmap-label span { font-size: var(--text-2xs); color: var(--text-muted); }
+.netmap-label em { font-size: var(--text-2xs); font-style: normal; font-weight: 600; color: var(--accent-ink); }
+.netmap-node.is-ghost .netmap-label b { font-weight: 500; color: var(--text-secondary); }
+/* A crowded label drops its second line, then narrows, then hides; its node and button label keep the words. */
+/* Caps in em, so larger text keeps the same words. */
+.netmap-label b { max-width: 11.2em; overflow: hidden; text-overflow: ellipsis; }
+.netmap-label.is-short span, .netmap-label.is-tight span { display: none; }
+.netmap-label.is-tight b { max-width: 6.4em; }
+.netmap-label.is-quiet { visibility: hidden; }
+.netmap-node.is-more .netmap-node-btn { border-style: dashed; }
+.netmap-more-n { font-size: var(--text-sm); font-weight: 600; font-variant-numeric: tabular-nums; }
+.netmap-ribbon { position: relative; z-index: 2; display: flex; align-items: center; gap: 32px; height: 88px; padding: 0 24px; box-sizing: border-box; flex: 0 0 auto; border-top: 1px solid var(--border-row); background: var(--surface-panel); }
+/* Map collapsed: the header only, then Connectivity (two columns on desktop). The loop is stopped. */
+.netmap.is-collapsed { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
+.netmap.is-collapsed .netmap-stage { background: var(--surface-panel); }
+.netmap.is-collapsed .netmap-hero { min-height: 0; padding-bottom: 20px; }
+.netmap.is-collapsed .netmap-ways { display: block; columns: 2 320px; column-gap: 8px; }
+.netmap.is-collapsed .netmap-ways > * { break-inside: avoid; margin: 0 0 8px; }
+.netmap.is-collapsed .netmap-ways > .ui-notice { column-span: all; }
+.netmap.is-collapsed .netmap-ways > .ui-section-title { break-after: avoid; margin: 4px 0 8px 4px; }
+.netmap-ribbon-spark { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.netmap-ribbon-spark .net-spark { height: 34px; }
+.netmap-cap { font-size: var(--text-2xs); color: var(--text-muted); }
+/* The strip is always its full height. Each value sits in a slot as wide as its widest (set by the page), with
+   tabular figures, so the columns never move as values change or the first traffic arrives. */
+.netmap-stat { display: flex; flex-direction: column; gap: 2px; flex: 0 0 auto; }
+.netmap-stat b { display: block; min-width: var(--net-count-slot, 5ch); white-space: nowrap; font-size: var(--text-xl); font-weight: 600; color: var(--text-primary); font-variant-numeric: tabular-nums; line-height: 1.2; }
+.netmap-stat b[data-live="announce"] { min-width: var(--net-ago-slot, 10ch); }
+.netmap-stat span { font-size: var(--text-2xs); color: var(--text-muted); }
+/* Side panel: Connectivity, a connection's detail, or the Discovered list. */
+.netmap-insp { display: flex; flex-direction: column; min-height: 0; overflow: hidden; border: 1px solid var(--border-surface); border-radius: var(--radius-card); background: var(--surface-panel); }
+.netmap-insp-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 56px; margin: 0 -16px 4px; padding: 8px 12px 4px 20px; box-sizing: border-box; background: var(--surface-panel); }
+.netmap-insp .netmap-insp-head.has-back { padding-left: 8px; }
+.netmap-insp-scroll { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 0 16px 20px; }
+.netmap-ways { display: flex; flex-direction: column; gap: 8px; }
+.netmap-ways > .ui-section-title { margin: 12px 0 0 4px; }
+/* Detail */
+.net-dhead { display: flex; align-items: center; gap: 12px; margin: 4px 0 16px; }
+.net-dhead-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.net-dhead-text .ui-detail-title { overflow-wrap: anywhere; }
+.net-dtitle { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.net-dtitle .ui-detail-title { min-width: 0; }
+.net-dtitle .ui-row-trail { margin-left: 0; padding-left: 0; font-size: var(--text-sm); }
+.net-dtitle .ui-row-trail.batt .ui-ico { width: 20px; height: 20px; }
+.net-dsub { margin: 0; font-size: var(--text-sm); color: var(--text-secondary); line-height: 1.4; }
+.net-io2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
+.net-io2 .ui-well { display: flex; flex-direction: column; gap: 2px; padding: 12px 16px; }
+.net-io2 .ui-well span { font-size: var(--text-2xs); color: var(--text-muted); }
+.net-io2 .ui-well b { font-family: var(--font-mono); font-size: var(--text-xl); font-weight: 500; color: var(--text-primary); font-variant-numeric: tabular-nums; }
+.net-dspark .net-spark { height: 44px; margin: 4px 0 16px; }
+.net-detail .ui-dl { margin: 8px 0 24px; }
+.net-sec { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 0 0 8px; }
+.net-sec .ui-section-title { margin: 0; }
+.net-events { display: flex; flex-direction: column; gap: 12px; margin: 0 0 24px; padding: 0; list-style: none; }
+.net-events li { display: grid; grid-template-columns: 10px minmax(0, 1fr) auto; gap: 12px; align-items: baseline; }
+.net-events .net-adot { transform: translateY(1px); }
+.net-events b { display: block; font-size: var(--text-sm); font-weight: 500; color: var(--text-primary); }
+.net-events small { display: block; font-size: var(--text-2xs); color: var(--text-muted); }
+.net-acts { display: flex; align-items: center; gap: 8px; }
+.net-acts .net-push { margin-left: auto; }
+.net-detail .ui-notice { margin: -8px 0 24px; }
+/* Discovered list */
+.net-list-top { display: flex; flex-direction: column; gap: 8px; margin: 4px 0 12px; }
+.net-list-top .ui-detail-title { display: flex; align-items: baseline; gap: 8px; }
+.net-dlist { display: flex; flex-direction: column; gap: 2px; margin: 0 -8px; }
+.net-drow { display: flex; align-items: center; gap: 8px; padding-right: 8px; }
+.net-drow > .ui-row { flex: 1; min-width: 0; }
+.net-drow.is-stale .ui-row-title { color: var(--text-secondary); }
+.net-list-foot { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; margin-top: 12px; }
+.net-list-foot .ui-caption { padding: 8px 0 0; }
+
+/* Phone: the map is a card above Connectivity, as tall as its drawing (layoutMap sets the map's height) plus the
+   strip; everything scrolls together. */
+@media (max-width: 768px) {
+    .netmap { display: block; height: auto; padding: 0 16px 24px; overflow: visible; }
+    /* The two filled squares sit 8 apart, so their 44 px hit areas meet without overlapping. */
+    .netmap-head .ui-pane-actions { gap: 8px; }
+    .netmap-map { flex: none; }
+    .netmap.is-collapsed .netmap-hero { padding-bottom: 16px; }
+    .netmap-hero { height: 68px; min-height: 0; padding: 16px 16px 0; gap: 12px; }
+    .netmap-hero-sub { font-size: var(--text-xs); }
+    .netmap-you-ring { width: 60px; height: 60px; }
+    .netmap-node-btn { left: -22px; top: -22px; width: 44px; height: 44px; }
+    .netmap-node-btn .ui-ico { width: 19px; height: 19px; }
+    .netmap-label b { font-size: var(--text-xs); }
+    .netmap-node.is-ghost .netmap-label span { display: none; }
+    .netmap-label.at-top { bottom: 28px; } .netmap-label.at-bottom { top: 28px; }
+    .netmap-label b { max-width: 9.25em; }
+    .netmap-label.is-tight b { max-width: 5.5em; }
+    .netmap-ribbon { gap: 16px; height: 80px; padding: 0 16px; }
+    .netmap-stat b { font-size: var(--text-base); }
+    .netmap-insp { margin-top: 16px; overflow: visible; }
+    .netmap-insp-scroll { overflow: visible; padding: 0 12px 16px; }
+    /* Static here, so it needs no fill of its own; a fill would square off the panel's rounded corners. */
+    .netmap-insp .netmap-insp-head { position: static; margin: 0 -12px 4px; padding: 8px 4px 4px 16px; background: none; }
+    .ui-dialog .net-dhead { margin-top: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .netmap-node.is-start .netmap-node-btn::after, .netmap-spoke.is-pending, .netmap-node.is-pending .netmap-node-btn { animation: none; }
+}
+html.net-reduce .netmap-node.is-start .netmap-node-btn::after, html.net-reduce .netmap-spoke.is-pending, html.net-reduce .netmap-node.is-pending .netmap-node-btn { animation: none; }
+/* While the view or page is hidden, keyframes pause (transform and opacity only). */
+.net-hidden *, .net-hidden *::after { animation-play-state: paused !important; }
+
+/* ---------------------------------------------------------------- Network screen frame and dialog parts */
+.netmap-scroll { flex: 1; min-height: 0; overflow-y: auto; }
+.net-dstatus { margin: -4px 0 16px; }
+.net-join-more { margin-top: 12px; padding-top: 4px; border-top: 1px solid var(--border-row); }
+.net-way-full { margin-top: 12px; }
+.net-two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; }
+.net-scanrow { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.net-scanrow .ui-btn { flex: 0 0 auto; }
+
+#view-network { padding: 0; overflow: hidden; }
+#view-network > .network-layout { display: flex; flex-direction: column; height: 100%; min-height: 0; padding: 0; gap: 0; }
+.netmap-root { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.netmap-root > .netmap { flex: 1; min-height: 0; }
+.network-owner-notice { margin: 16px 24px 0; }
+.network-external .netmap-root { display: none; }
+@media (max-width: 768px) {
+    #view-network { overflow: hidden; }
+    .netmap-root > .netmap-scroll { flex: 1; min-height: 0; overflow-y: auto; }
+}
+.netmap-insp-head { position: sticky; top: 0; z-index: 2; }
+
+/* ---------------------------------------------------------------- Ratspeak Core: the connect tour
+   Ratspeak's welcome hands its connect step here (connect_tour.js), on the kit dialog. */
+.connect-tour-heading { display: flex; flex: 1; flex-direction: column; gap: 2px; min-width: 0; }
+.connect-tour-heading .connect-tour-counter { margin: 0; padding: 0; }
+.connect-tour .ui-dialog-body > p { margin: 0 0 12px; }
+.connect-tour-home { color: var(--text-secondary); font-size: var(--text-sm); line-height: 1.45; }
+.connect-tour-lede { color: var(--text-primary); line-height: 1.45; }
+.connect-tour .ui-dialog-body > .ui-caption { margin: 0; padding: 8px 0 4px; }
+.connect-tour-servers { display: flex; flex-direction: column; margin: 0 -12px 8px; }
+.connect-tour-server[aria-disabled="true"]:not(.is-pending):not(.is-connected) { opacity: var(--opacity-disabled); cursor: default; }
+.connect-tour-server .ui-btn { pointer-events: none; }
+.connect-tour-other { display: flex; flex-direction: column; gap: 12px; margin-top: 12px; }
+.connect-tour-other[hidden] { display: none; }
+.connect-tour-other > .ui-btn { align-self: flex-start; }
+.connect-tour .ui-error, .connect-tour-note { margin-top: 12px; }
+.connect-tour-done[aria-disabled="true"], #connect-tour-done[aria-disabled="true"] { opacity: var(--opacity-disabled); cursor: default; }
+@media (max-width: 768px) { .connect-tour-servers { margin: 0 -20px 8px; } }

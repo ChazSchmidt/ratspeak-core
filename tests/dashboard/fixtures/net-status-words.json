@@ -1,0 +1,785 @@
+[
+  {
+    "name": "online",
+    "now_ms": 1795542060000,
+    "status": {
+      "connected": true,
+      "reach_count": 48,
+      "last_announce_at": null,
+      "paused_all": false,
+      "paused_count": 0,
+      "ways": [
+        {
+          "kind": "tcp",
+          "items": [
+            {
+              "id": "Ruby",
+              "iface_type": "tcp_client",
+              "name": "Ruby",
+              "state": "up",
+              "public_server_id": "ratspeak-ruby"
+            }
+          ]
+        }
+      ],
+      "ble": {
+        "available": true,
+        "on": false,
+        "paused": false,
+        "state": "off",
+        "expires_at": 0,
+        "duration": 0,
+        "peer_count": 0,
+        "peers": []
+      },
+      "local": {
+        "available": true
+      }
+    },
+    "word": "Online"
+  },
+  {
+    "name": "online with Bluetooth too",
+    "now_ms": 1795542060000,
+    "status": {
+      "connected": false,
+      "reach_count": 0,
+      "last_announce_at": null,
+      "paused_all": false,
+      "paused_count": 0,
+      "ways": [
+        {
+          "kind": "tcp",
+          "items": [
+            {
+              "id": "Ruby",
+              "iface_type": "tcp_client",
+              "name": "Ruby",
+              "state": "up"
+            }
+          ]
+        },
+        {
+          "kind": "ble",
+          "items": []
+        }
+      ],
+      "ble": {
+        "available": true,
+        "on": true,
+        "paused": false,
+        "state": "on",
+        "expires_at": 0,
+        "duration": 0,
+        "peer_count": 1,
+        "peers": [
+          "Marisol Vega"
+        ]
+      },
+      "local": {
+        "available": true
+      }
+    },
+    "word": "Online"
+  },
+  {
+    "name": "Bluetooth only, stays on",
+    "now_ms": 1795542060000,
+    "status": {
+      "connected": false,
+      "reach_count": 0,
+      "last_announce_at": null,
+      "paused_all": false,
+      "paused_count": 0,
+      "ways": [
+        {
+          "kind": "ble",
+          "items": []
+        }
+      ],
+      "ble": {
+        "available": true,
+        "on": true,
+        "paused": false,
+        "state": "on",
+        "expires_at": 0,
+        "duration": 0,
+        "peer_count": 1,
+        "peers": [
+          "Marisol Vega"
+        ]
+      },
+      "local": {
+        "available": true
+      }
+    },
+    "word": "Bluetooth only"
+  },
+  {
+    "name": "Bluetooth only, 22 minutes left",
+    "now_ms": 1795542060000,
+    "status": {
+      "connected": false,
+      "reach_count": 0,
+      "last_announce_at": null,
+      "paused_all": false,
+      "paused_count": 0,
+      "ways": [
+        {
+          "kind": "ble",
+          "items": []
+        }
+      ],
+      "ble": {
+        "available": true,
+        "on": true,
+        "paused": false,
+        "state": "on",
+        "expires_at": 1795543380.0,
+        "duration": 1800,
+        "peer_count": 1,
+        "peers": [
+          "Marisol Vega"
+        ]
+      },
+      "local": {
+        "available": true
+      }
+    },
+    "word": "Bluetooth · 22 min"
+  },
+  {
+    "name": "Bluetooth only, timer ran out",
+    "now_ms": 1795542060000,
+    "status": {
+      "connected": false,
+      "reach_count": 0,
+      "last_announce_at": null,
+      "paused_all": false,
+      "paused_count": 0,
+      "ways": [
+        {
+          "kind": "ble",
+          "items": []
+        }
+      ],
+      "ble": {
+        "available": true,
+        "on": true,
+        "paused": false,
+        "state": "on",
+        "expires_at": 1795542055.0,
+        "duration": 1800,
+        "peer_count": 1,
+        "peers": [
+          "Marisol Vega"
+        ]
+      },
+      "local": {
+        "available": true
+      }
+    },
+    "word": "Bluetooth · 1 min"
+  },
+  {
+    "name": "connecting",
+    "now_ms": 1795542060000,
+    "status": {
+      "connected": false,
+      "reach_count": 0,
+      "last_announce_at": null,
+      "paused_all": false,
+      "paused_count": 0,
+      "ways": [
+        {
+          "kind": "tcp",
+          "items": [
+            {
+              "id": "Ruby",
+              "iface_type": "tcp_client",
+              "name": "Ruby",
+              "state": "pending"
+            }
+          ]
+        }
+      ],
+      "ble": {
+        "available": true,
+        "on": false,
+        "paused": false,
+        "state": "off",
+        "expires_at": 0,
+        "duration": 0,
+        "peer_count": 0,
+        "peers": []
+      },
+      "local": {
+        "available": true
+      }
+    },
+    "word": "Connecting…"
+  },
+  {
+    "name": "Bluetooth looking",
+    "now_ms": 1795542060000,
+    "status": {
+      "connected": false,
+      "reach_count": 0,
+      "last_announce_at": null,
+      "paused_all": false,
+      "paused_count": 0,
+      "ways": [
+        {
+          "kind": "tcp",
+          "items": [
+            {
+              "id": "Ruby",
+              "iface_type": "tcp_client",
+              "name": "Ruby",
+              "state": "off"
+            }
+          ]
+        },
+        {
+          "kind": "ble",
+          "items": []
+        }
+      ],
+      "ble": {
+        "available": true,
+        "on": true,
+        "paused": false,
+        "state": "on",
+        "expires_at": 0,
+        "duration": 0,
+        "peer_count": 0,
+        "peers": []
+      },
+      "local": {
+        "available": true
+      }
+    },
+    "word": "Looking nearby…"
+  },
+  {
+    "name": "paused all",
+    "now_ms": 1795542060000,
+    "status": {
+      "connected": false,
+      "reach_count": 0,
+      "last_announce_at": null,
+      "paused_all": true,
+      "paused_count": 1,
+      "ways": [
+        {
+          "kind": "tcp",
+          "items": [
+            {
+              "id": "Ruby",
+              "iface_type": "tcp_client",
+              "name": "Ruby",
+              "state": "paused"
+            }
+          ]
+        }
+      ],
+      "ble": {
+        "available": true,
+        "on": false,
+        "paused": false,
+        "state": "off",
+        "expires_at": 0,
+        "duration": 0,
+        "peer_count": 0,
+        "peers": []
+      },
+      "local": {
+        "available": true
+      }
+    },
+    "word": "Paused"
+  },
+  {
+    "name": "every connection off",
+    "now_ms": 1795542060000,
+    "status": {
+      "connected": false,
+      "reach_count": 0,
+      "last_announce_at": null,
+      "paused_all": false,
+      "paused_count": 0,
+      "ways": [
+        {
+          "kind": "tcp",
+          "items": [
+            {
+              "id": "Ruby",
+              "iface_type": "tcp_client",
+              "name": "Ruby",
+              "state": "off"
+            }
+          ]
+        }
+      ],
+      "ble": {
+        "available": true,
+        "on": false,
+        "paused": false,
+        "state": "off",
+        "expires_at": 0,
+        "duration": 0,
+        "peer_count": 0,
+        "peers": []
+      },
+      "local": {
+        "available": true
+      }
+    },
+    "word": "Offline"
+  },
+  {
+    "name": "trouble",
+    "now_ms": 1795542060000,
+    "status": {
+      "connected": false,
+      "reach_count": 0,
+      "last_announce_at": null,
+      "paused_all": false,
+      "paused_count": 0,
+      "ways": [
+        {
+          "kind": "tcp",
+          "items": [
+            {
+              "id": "Ruby",
+              "iface_type": "tcp_client",
+              "name": "Ruby",
+              "state": "pending",
+              "trouble_code": "refused"
+            }
+          ]
+        }
+      ],
+      "ble": {
+        "available": true,
+        "on": false,
+        "paused": false,
+        "state": "off",
+        "expires_at": 0,
+        "duration": 0,
+        "peer_count": 0,
+        "peers": []
+      },
+      "local": {
+        "available": true
+      }
+    },
+    "word": "Offline"
+  },
+  {
+    "name": "Bluetooth off is trouble",
+    "now_ms": 1795542060000,
+    "status": {
+      "connected": false,
+      "reach_count": 0,
+      "last_announce_at": null,
+      "paused_all": false,
+      "paused_count": 0,
+      "ways": [
+        {
+          "kind": "tcp",
+          "items": [
+            {
+              "id": "Ruby",
+              "iface_type": "tcp_client",
+              "name": "Ruby",
+              "state": "off"
+            }
+          ]
+        },
+        {
+          "kind": "ble",
+          "items": []
+        }
+      ],
+      "ble": {
+        "available": true,
+        "on": true,
+        "paused": false,
+        "state": "bluetooth_off",
+        "expires_at": 0,
+        "duration": 0,
+        "peer_count": 0,
+        "peers": []
+      },
+      "local": {
+        "available": true
+      }
+    },
+    "word": "Offline"
+  },
+  {
+    "name": "Bluetooth waiting for permission",
+    "now_ms": 1795542060000,
+    "status": {
+      "connected": false,
+      "reach_count": 0,
+      "last_announce_at": null,
+      "paused_all": false,
+      "paused_count": 0,
+      "ways": [
+        {
+          "kind": "tcp",
+          "items": [
+            {
+              "id": "Ruby",
+              "iface_type": "tcp_client",
+              "name": "Ruby",
+              "state": "off"
+            }
+          ]
+        },
+        {
+          "kind": "ble",
+          "items": [
+            {
+              "id": "Bluetooth Peer",
+              "iface_type": "ble_peer",
+              "name": "Bluetooth Peer",
+              "state": "pending",
+              "trouble_code": "permission",
+              "peers": 0
+            }
+          ]
+        }
+      ],
+      "ble": {
+        "available": true,
+        "on": true,
+        "paused": false,
+        "state": "permission_needed",
+        "permission": "needed",
+        "expires_at": 0,
+        "duration": 1800,
+        "peer_count": 0,
+        "peers": []
+      },
+      "local": {
+        "available": true
+      }
+    },
+    "word": "Needs permission"
+  },
+  {
+    "name": "Bluetooth waiting for permission, Local Network looking",
+    "now_ms": 1795542060000,
+    "status": {
+      "connected": false,
+      "reach_count": 0,
+      "last_announce_at": null,
+      "paused_all": false,
+      "paused_count": 0,
+      "ways": [
+        {
+          "kind": "tcp",
+          "items": [
+            {
+              "id": "Ruby",
+              "iface_type": "tcp_client",
+              "name": "Ruby",
+              "state": "off"
+            }
+          ]
+        },
+        {
+          "kind": "ble",
+          "items": [
+            {
+              "id": "Bluetooth Peer",
+              "iface_type": "ble_peer",
+              "name": "Bluetooth Peer",
+              "state": "pending",
+              "trouble_code": "permission",
+              "peers": 0
+            }
+          ]
+        },
+        {
+          "kind": "local",
+          "items": [
+            {
+              "id": "Local Network",
+              "iface_type": "auto",
+              "name": "Local Network",
+              "state": "pending",
+              "peers": 0
+            }
+          ]
+        }
+      ],
+      "ble": {
+        "available": true,
+        "on": true,
+        "paused": false,
+        "state": "permission_needed",
+        "permission": "needed",
+        "expires_at": 0,
+        "duration": 1800,
+        "peer_count": 0,
+        "peers": []
+      },
+      "local": {
+        "available": true
+      }
+    },
+    "word": "Looking nearby…"
+  },
+  {
+    "name": "Bluetooth waiting for permission, a server connecting",
+    "now_ms": 1795542060000,
+    "status": {
+      "connected": false,
+      "reach_count": 0,
+      "last_announce_at": null,
+      "paused_all": false,
+      "paused_count": 0,
+      "ways": [
+        {
+          "kind": "tcp",
+          "items": [
+            {
+              "id": "Ruby",
+              "iface_type": "tcp_client",
+              "name": "Ruby",
+              "state": "pending"
+            }
+          ]
+        },
+        {
+          "kind": "ble",
+          "items": [
+            {
+              "id": "Bluetooth Peer",
+              "iface_type": "ble_peer",
+              "name": "Bluetooth Peer",
+              "state": "pending",
+              "trouble_code": "permission",
+              "peers": 0
+            }
+          ]
+        }
+      ],
+      "ble": {
+        "available": true,
+        "on": true,
+        "paused": false,
+        "state": "permission_needed",
+        "permission": "needed",
+        "expires_at": 0,
+        "duration": 1800,
+        "peer_count": 0,
+        "peers": []
+      },
+      "local": {
+        "available": true
+      }
+    },
+    "word": "Connecting…"
+  },
+  {
+    "name": "not connected",
+    "now_ms": 1795542060000,
+    "status": {
+      "connected": false,
+      "reach_count": 0,
+      "last_announce_at": null,
+      "paused_all": false,
+      "paused_count": 0,
+      "ways": [
+        {
+          "kind": "ble",
+          "items": []
+        }
+      ],
+      "ble": {
+        "available": true,
+        "on": false,
+        "paused": false,
+        "state": "off",
+        "expires_at": 0,
+        "duration": 0,
+        "peer_count": 0,
+        "peers": []
+      },
+      "local": {
+        "available": true
+      }
+    },
+    "word": "Not connected"
+  },
+  {
+    "name": "not connected, Local Network looking",
+    "now_ms": 1795542060000,
+    "status": {
+      "connected": false,
+      "reach_count": 0,
+      "last_announce_at": null,
+      "paused_all": false,
+      "paused_count": 0,
+      "ways": [
+        {
+          "kind": "local",
+          "items": [
+            {
+              "id": "Home Wi-Fi",
+              "iface_type": "auto",
+              "name": "Home Wi-Fi",
+              "state": "up"
+            }
+          ]
+        }
+      ],
+      "ble": {
+        "available": true,
+        "on": false,
+        "paused": false,
+        "state": "off",
+        "expires_at": 0,
+        "duration": 0,
+        "peer_count": 0,
+        "peers": []
+      },
+      "local": {
+        "available": true
+      }
+    },
+    "word": "Not connected"
+  },
+  {
+    "name": "Local Network peers",
+    "now_ms": 1795542060000,
+    "status": {
+      "connected": false,
+      "reach_count": 0,
+      "last_announce_at": null,
+      "paused_all": false,
+      "paused_count": 0,
+      "ways": [
+        {
+          "kind": "local",
+          "items": [
+            {
+              "id": "Home Wi-Fi",
+              "iface_type": "auto",
+              "name": "Home Wi-Fi",
+              "state": "up",
+              "peers": 3
+            }
+          ]
+        }
+      ],
+      "ble": {
+        "available": true,
+        "on": false,
+        "paused": false,
+        "state": "off",
+        "expires_at": 0,
+        "duration": 0,
+        "peer_count": 0,
+        "peers": []
+      },
+      "local": {
+        "available": true
+      }
+    },
+    "word": "Online"
+  },
+  {
+    "name": "radio up",
+    "now_ms": 1795542060000,
+    "status": {
+      "connected": false,
+      "reach_count": 0,
+      "last_announce_at": null,
+      "paused_all": false,
+      "paused_count": 0,
+      "ways": [
+        {
+          "kind": "lora",
+          "items": [
+            {
+              "id": "RNode",
+              "iface_type": "rnode",
+              "name": "RNode",
+              "state": "up",
+              "battery": {
+                "state": "discharging",
+                "percent": 76
+              }
+            }
+          ]
+        }
+      ],
+      "ble": {
+        "available": true,
+        "on": false,
+        "paused": false,
+        "state": "off",
+        "expires_at": 0,
+        "duration": 0,
+        "peer_count": 0,
+        "peers": []
+      },
+      "local": {
+        "available": true
+      }
+    },
+    "word": "Online"
+  },
+  {
+    "name": "radio waiting for USB",
+    "now_ms": 1795542060000,
+    "status": {
+      "connected": false,
+      "reach_count": 0,
+      "last_announce_at": null,
+      "paused_all": false,
+      "paused_count": 0,
+      "ways": [
+        {
+          "kind": "lora",
+          "items": [
+            {
+              "id": "RNode",
+              "iface_type": "rnode",
+              "name": "RNode",
+              "state": "pending",
+              "trouble_code": "usb"
+            }
+          ]
+        }
+      ],
+      "ble": {
+        "available": true,
+        "on": false,
+        "paused": false,
+        "state": "off",
+        "expires_at": 0,
+        "duration": 0,
+        "peer_count": 0,
+        "peers": []
+      },
+      "local": {
+        "available": true
+      }
+    },
+    "word": "Offline"
+  },
+  {
+    "name": "network is off",
+    "now_ms": 1795542060000,
+    "absent": true,
+    "status": null,
+    "word": "Network is off"
+  }
+]

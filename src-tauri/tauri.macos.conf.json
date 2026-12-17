@@ -1,0 +1,14 @@
+{
+  "build": {
+    "beforeBundleCommand": "bash src-tauri/macos/build-host-helper.sh"
+  },
+  "bundle": {
+    "macOS": {
+      "files": {
+        "Helpers/Ratspeak Core Host.app": "target/host-helper/Ratspeak Core Host.app",
+        "Library/LaunchAgents/org.ratspeak.core.host.plist": "macos/org.ratspeak.core.host.plist",
+        "Library/LaunchAgents/org.ratspeak.core.app.plist": "macos/org.ratspeak.core.app.plist"
+      }
+    }
+  }
+}

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="network_app_name">Ratspeak Core</string>
+    <!-- The launcher's label; "Ratspeak Core" is cut short under an icon. -->
+    <string name="network_launcher_label">RS Core</string>
+</resources>

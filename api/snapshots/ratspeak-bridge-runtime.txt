@@ -1,0 +1,97 @@
+pub mod ratspeak_bridge_runtime
+pub enum ratspeak_bridge_runtime::BridgeError
+pub ratspeak_bridge_runtime::BridgeError::Invalid(alloc::string::String)
+pub ratspeak_bridge_runtime::BridgeError::NotFound(&'static str)
+pub ratspeak_bridge_runtime::BridgeError::Storage
+pub ratspeak_bridge_runtime::BridgeError::Unavailable(&'static str)
+pub ratspeak_bridge_runtime::BridgeError::Unreachable(alloc::string::String)
+impl core::fmt::Display for ratspeak_bridge_runtime::BridgeError
+pub fn ratspeak_bridge_runtime::BridgeError::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+pub enum ratspeak_bridge_runtime::BridgeFeature
+pub ratspeak_bridge_runtime::BridgeFeature::BluetoothPeer
+pub ratspeak_bridge_runtime::BridgeFeature::Client
+pub ratspeak_bridge_runtime::BridgeFeature::LocalNetwork
+pub ratspeak_bridge_runtime::BridgeFeature::Serve
+pub enum ratspeak_bridge_runtime::HostAction
+pub ratspeak_bridge_runtime::HostAction::Announce
+pub ratspeak_bridge_runtime::HostAction::BluetoothPeer(bool)
+pub ratspeak_bridge_runtime::HostAction::LocalNetwork(bool)
+pub ratspeak_bridge_runtime::HostAction::Pause
+pub ratspeak_bridge_runtime::HostAction::Pause::iface_type: alloc::string::String
+pub ratspeak_bridge_runtime::HostAction::Pause::name: alloc::string::String
+pub ratspeak_bridge_runtime::HostAction::Reconnect
+pub ratspeak_bridge_runtime::HostAction::Reconnect::iface_type: alloc::string::String
+pub ratspeak_bridge_runtime::HostAction::Reconnect::name: alloc::string::String
+pub ratspeak_bridge_runtime::HostAction::RestartNetwork
+pub ratspeak_bridge_runtime::HostAction::Resume
+pub ratspeak_bridge_runtime::HostAction::Resume::iface_type: alloc::string::String
+pub ratspeak_bridge_runtime::HostAction::Resume::name: alloc::string::String
+pub enum ratspeak_bridge_runtime::HostRefusal
+pub ratspeak_bridge_runtime::HostRefusal::Busy
+pub ratspeak_bridge_runtime::HostRefusal::Failed
+pub struct ratspeak_bridge_runtime::Bridge
+impl ratspeak_bridge_runtime::Bridge
+pub fn ratspeak_bridge_runtime::Bridge::forget(&self)
+pub fn ratspeak_bridge_runtime::Bridge::from_stored(core::option::Option<&str>) -> Self
+pub fn ratspeak_bridge_runtime::Bridge::set_page_host(&self, alloc::sync::Arc<dyn ratspeak_bridge_runtime::PageHost>)
+pub fn ratspeak_bridge_runtime::Bridge::status<H: ratspeak_bridge_runtime::BridgeHost + ?core::marker::Sized>(&self, &H) -> ratspeak_api::bridge::BridgeStatus
+pub fn ratspeak_bridge_runtime::Bridge::tunnel(&self) -> &ratspeak_bridge_runtime::TunnelPort
+pub struct ratspeak_bridge_runtime::OpenedWindow
+pub ratspeak_bridge_runtime::OpenedWindow::approve_automatically: bool
+pub ratspeak_bridge_runtime::OpenedWindow::expires_in_seconds: u64
+pub ratspeak_bridge_runtime::OpenedWindow::text: alloc::string::String
+pub struct ratspeak_bridge_runtime::PageSnapshot
+pub ratspeak_bridge_runtime::PageSnapshot::servers: alloc::vec::Vec<ratspeak_api::network::WayItem>
+pub ratspeak_bridge_runtime::PageSnapshot::status: ratspeak_api::network::NetworkStatus
+pub struct ratspeak_bridge_runtime::RunningReticulum
+pub ratspeak_bridge_runtime::RunningReticulum::handle: rns_runtime::reticulum::ReticulumHandle
+pub ratspeak_bridge_runtime::RunningReticulum::uptime: core::time::Duration
+pub struct ratspeak_bridge_runtime::TunnelPort
+impl ratspeak_bridge_runtime::TunnelPort
+pub fn ratspeak_bridge_runtime::TunnelPort::diagnostics(&self) -> serde_json::value::Value
+pub fn ratspeak_bridge_runtime::TunnelPort::input(&self, &[u8]) -> bool
+pub fn ratspeak_bridge_runtime::TunnelPort::output(&self, &mut [u8]) -> usize
+pub fn ratspeak_bridge_runtime::TunnelPort::set_wake(&self, core::option::Option<alloc::sync::Arc<(dyn core::ops::function::Fn() + core::marker::Send + core::marker::Sync)>>)
+pub const ratspeak_bridge_runtime::APP_NAME: &str
+pub const ratspeak_bridge_runtime::SETTINGS_KEY: &str
+pub trait ratspeak_bridge_runtime::BridgeHost: core::marker::Send + core::marker::Sync + 'static
+pub fn ratspeak_bridge_runtime::BridgeHost::allows(&self, ratspeak_bridge_runtime::BridgeFeature) -> bool
+pub fn ratspeak_bridge_runtime::BridgeHost::bridge(&self) -> &ratspeak_bridge_runtime::Bridge
+pub fn ratspeak_bridge_runtime::BridgeHost::bridge_changed(&self, &ratspeak_api::bridge::BridgeStatus)
+pub fn ratspeak_bridge_runtime::BridgeHost::pair_requested(&self, &ratspeak_api::bridge::BridgePairRequest)
+pub fn ratspeak_bridge_runtime::BridgeHost::public_server_name(&self, &str) -> core::option::Option<&'static str>
+pub fn ratspeak_bridge_runtime::BridgeHost::require(&self, ratspeak_bridge_runtime::BridgeFeature) -> core::result::Result<(), &'static str>
+pub fn ratspeak_bridge_runtime::BridgeHost::reticulum(&self) -> core::option::Option<ratspeak_bridge_runtime::RunningReticulum>
+pub fn ratspeak_bridge_runtime::BridgeHost::rns_config_dir(&self) -> std::path::PathBuf
+pub fn ratspeak_bridge_runtime::BridgeHost::save_settings(&self, alloc::string::String) -> ratspeak_bridge_runtime::HostFuture<core::result::Result<(), ()>>
+impl<T: ratspeak_bridge_runtime::BridgeHost + ?core::marker::Sized> ratspeak_bridge_runtime::BridgeHost for alloc::sync::Arc<T>
+pub fn alloc::sync::Arc<T>::allows(&self, ratspeak_bridge_runtime::BridgeFeature) -> bool
+pub fn alloc::sync::Arc<T>::bridge(&self) -> &ratspeak_bridge_runtime::Bridge
+pub fn alloc::sync::Arc<T>::bridge_changed(&self, &ratspeak_api::bridge::BridgeStatus)
+pub fn alloc::sync::Arc<T>::pair_requested(&self, &ratspeak_api::bridge::BridgePairRequest)
+pub fn alloc::sync::Arc<T>::public_server_name(&self, &str) -> core::option::Option<&'static str>
+pub fn alloc::sync::Arc<T>::require(&self, ratspeak_bridge_runtime::BridgeFeature) -> core::result::Result<(), &'static str>
+pub fn alloc::sync::Arc<T>::reticulum(&self) -> core::option::Option<ratspeak_bridge_runtime::RunningReticulum>
+pub fn alloc::sync::Arc<T>::rns_config_dir(&self) -> std::path::PathBuf
+pub fn alloc::sync::Arc<T>::save_settings(&self, alloc::string::String) -> ratspeak_bridge_runtime::HostFuture<core::result::Result<(), ()>>
+pub trait ratspeak_bridge_runtime::PageHost: core::marker::Send + core::marker::Sync
+pub fn ratspeak_bridge_runtime::PageHost::act(&self, ratspeak_bridge_runtime::HostAction) -> ratspeak_bridge_runtime::HostFuture<core::result::Result<(), ratspeak_bridge_runtime::HostRefusal>>
+pub fn ratspeak_bridge_runtime::PageHost::snapshot(&self) -> ratspeak_bridge_runtime::HostFuture<ratspeak_bridge_runtime::PageSnapshot>
+pub async fn ratspeak_bridge_runtime::answer_pairing<H: ratspeak_bridge_runtime::BridgeHost>(&alloc::sync::Arc<H>, &str, bool) -> ratspeak_bridge_runtime::BridgeResult<ratspeak_api::bridge::BridgeStatus>
+pub async fn ratspeak_bridge_runtime::cancel_pairing<H: ratspeak_bridge_runtime::BridgeHost>(&alloc::sync::Arc<H>, &str) -> ratspeak_bridge_runtime::BridgeResult<()>
+pub async fn ratspeak_bridge_runtime::close_pairing<H: ratspeak_bridge_runtime::BridgeHost>(&alloc::sync::Arc<H>) -> ratspeak_bridge_runtime::BridgeResult<ratspeak_api::bridge::BridgeStatus>
+pub fn ratspeak_bridge_runtime::device_name() -> alloc::string::String
+pub fn ratspeak_bridge_runtime::identity_path(&std::path::Path) -> std::path::PathBuf
+pub async fn ratspeak_bridge_runtime::on_runtime_start<H: ratspeak_bridge_runtime::BridgeHost>(&alloc::sync::Arc<H>)
+pub async fn ratspeak_bridge_runtime::on_runtime_stop<H: ratspeak_bridge_runtime::BridgeHost>(&alloc::sync::Arc<H>)
+pub async fn ratspeak_bridge_runtime::open_pairing<H: ratspeak_bridge_runtime::BridgeHost>(&alloc::sync::Arc<H>, core::option::Option<u32>, bool) -> ratspeak_bridge_runtime::BridgeResult<ratspeak_bridge_runtime::OpenedWindow>
+pub async fn ratspeak_bridge_runtime::page_login<H: ratspeak_bridge_runtime::BridgeHost>(&alloc::sync::Arc<H>, &str) -> ratspeak_bridge_runtime::BridgeResult<alloc::string::String>
+pub async fn ratspeak_bridge_runtime::pair_device<H: ratspeak_bridge_runtime::BridgeHost>(&alloc::sync::Arc<H>, &str, core::option::Option<&str>) -> ratspeak_bridge_runtime::BridgeResult<(alloc::string::String, alloc::string::String)>
+pub async fn ratspeak_bridge_runtime::remove_device<H: ratspeak_bridge_runtime::BridgeHost>(&alloc::sync::Arc<H>, &str) -> ratspeak_bridge_runtime::BridgeResult<()>
+pub async fn ratspeak_bridge_runtime::remove_phone<H: ratspeak_bridge_runtime::BridgeHost>(&alloc::sync::Arc<H>, &str) -> ratspeak_bridge_runtime::BridgeResult<ratspeak_api::bridge::BridgeStatus>
+pub async fn ratspeak_bridge_runtime::rename_device<H: ratspeak_bridge_runtime::BridgeHost>(&alloc::sync::Arc<H>, &str, &str) -> ratspeak_bridge_runtime::BridgeResult<()>
+pub async fn ratspeak_bridge_runtime::set_phone_access<H: ratspeak_bridge_runtime::BridgeHost>(&alloc::sync::Arc<H>, &str, bool) -> ratspeak_bridge_runtime::BridgeResult<ratspeak_api::bridge::BridgeStatus>
+pub async fn ratspeak_bridge_runtime::set_share<H: ratspeak_bridge_runtime::BridgeHost>(&alloc::sync::Arc<H>, bool) -> ratspeak_bridge_runtime::BridgeResult<ratspeak_api::bridge::BridgeStatus>
+pub fn ratspeak_bridge_runtime::shed<H: ratspeak_bridge_runtime::BridgeHost + ?core::marker::Sized>(&H)
+pub type ratspeak_bridge_runtime::BridgeResult<T> = core::result::Result<T, ratspeak_bridge_runtime::BridgeError>
+pub type ratspeak_bridge_runtime::HostFuture<T> = core::pin::Pin<alloc::boxed::Box<(dyn core::future::future::Future<Output = T> + core::marker::Send)>>

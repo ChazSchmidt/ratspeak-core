@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+    <key>CFBundleIdentifier</key><string>org.ratspeak.core.host</string>
+    <key>CFBundleName</key><string>Ratspeak Core Host</string>
+    <key>CFBundleExecutable</key><string>ratspeakd</string>
+    <key>NSBluetoothAlwaysUsageDescription</key><string>Ratspeak Core uses Bluetooth to connect to radios and nearby phones when you turn them on.</string>
+    <key>NSLocalNetworkUsageDescription</key><string>Ratspeak Core uses your local network to reach other nodes when you enable a network interface.</string>
+    <key>NSMicrophoneUsageDescription</key><string>Ratspeak Core uses your microphone for voice calls and voice messages.</string>
+</dict></plist>

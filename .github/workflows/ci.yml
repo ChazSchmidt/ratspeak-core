@@ -1,0 +1,638 @@
+name: CI
+
+on:
+  workflow_dispatch:
+    inputs:
+      crash_rounds:
+        description: Crash-safety rounds, killing around sends (the full run is 100)
+        required: false
+        default: "3"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  RATSPEAK_RSRETICULUM_REF: 0b7c207b8b5b0f2430f6d85d5ba90766b712b798
+  RATSPEAK_RSLXMF_REF: fb4b47be5eccfff399e66f8bfa028582c3a83830
+  RATSPEAK_RSLXST_REF: 95ba31ca43a80f8840547b4416594fcfdb8d5722
+  RATSPEAK_LRGP_REF: 3c7e25277210082711f883a47dcd0ccb1734d612
+  # Reticulum 1.6.2, the reference bridge_upstream.rs checks against.
+  UPSTREAM_RETICULUM_REF: 88bbf939a8e2a3b61f2504d011cfd685c9de290c
+  # LXMF 1.3.2, the peer the runtime's upstream link tests run.
+  UPSTREAM_LXMF_REF: 15ca16fc37e7992cbc6c18cc936479befebad91c
+
+jobs:
+  api-compat:
+    name: Internal Rust API baseline
+    runs-on: macos-15
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          path: Ratspeak
+          fetch-depth: 0
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          repository: ${{ github.repository_owner }}/rsReticulum
+          ref: ${{ env.RATSPEAK_RSRETICULUM_REF }}
+          path: rsReticulum
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          repository: ${{ github.repository_owner }}/rsLXMF
+          ref: ${{ env.RATSPEAK_RSLXMF_REF }}
+          path: rsLXMF
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          repository: ${{ github.repository_owner }}/rsLXST
+          ref: ${{ env.RATSPEAK_RSLXST_REF }}
+          path: rsLXST
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          repository: ${{ github.repository_owner }}/lrgp-rs
+          ref: ${{ env.RATSPEAK_LRGP_REF }}
+          path: lrgp-rs
+      - name: Setup Python
+        uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: "3.12"
+      - uses: dtolnay/rust-toolchain@6c977a6ca4077a0ceb28ffbe03f59d46e9ac8772
+        with:
+          toolchain: nightly-2026-08-01
+          targets: aarch64-apple-darwin
+      - uses: Swatinem/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6
+        with:
+          workspaces: Ratspeak
+          cache-bin: true
+      - name: Install API snapshot tool
+        run: cargo install cargo-public-api --version 0.52.0 --locked
+      - name: Check reviewed Rust API baseline
+        run: python3 tools/check-api-baseline.py
+        working-directory: Ratspeak
+      - name: Check manifest and feature contract
+        run: python3 tools/check-api-manifest.py
+        working-directory: Ratspeak
+      - name: Check reviewed compatibility floor
+        run: python3 tools/check-api-compatibility.py
+        working-directory: Ratspeak
+      - name: Check wire-contract changes keep or bump the API version
+        working-directory: Ratspeak
+        env:
+          BASE: ${{ github.event.before }}
+        run: |
+          python3 tools/test_check_wire_contract.py
+          if [ -n "$BASE" ] && [ "$BASE" != "0000000000000000000000000000000000000000" ] \
+            && git fetch --no-tags --depth=1 origin "$BASE"; then
+            python3 tools/check-wire-contract.py --base "$BASE"
+          else
+            echo "No base commit to compare the wire contract with."
+          fi
+
+  test:
+    name: Test
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      CARGO_PROFILE_DEV_DEBUG: line-tables-only
+    steps:
+      - name: Free runner disk for the test binaries
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /usr/local/.ghcup /opt/hostedtoolcache/CodeQL
+          df -h "$GITHUB_WORKSPACE"
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          path: Ratspeak
+          fetch-depth: 0
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          repository: ${{ github.repository_owner }}/rsReticulum
+          ref: ${{ env.RATSPEAK_RSRETICULUM_REF }}
+          path: rsReticulum
+          fetch-depth: 0
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          repository: ${{ github.repository_owner }}/rsLXMF
+          ref: ${{ env.RATSPEAK_RSLXMF_REF }}
+          path: rsLXMF
+          fetch-depth: 0
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          repository: ${{ github.repository_owner }}/rsLXST
+          ref: ${{ env.RATSPEAK_RSLXST_REF }}
+          path: rsLXST
+          fetch-depth: 0
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          repository: ${{ github.repository_owner }}/lrgp-rs
+          ref: ${{ env.RATSPEAK_LRGP_REF }}
+          path: lrgp-rs
+          fetch-depth: 0
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          repository: markqvist/Reticulum
+          ref: ${{ env.UPSTREAM_RETICULUM_REF }}
+          path: upstream/Reticulum
+          persist-credentials: false
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          repository: markqvist/LXMF
+          ref: ${{ env.UPSTREAM_LXMF_REF }}
+          path: upstream/LXMF
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 22.22.0
+      - name: Setup Python
+        uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: "3.12"
+      - name: Install upstream Reticulum's dependencies
+        run: python3 -m pip install cryptography==46.0.5 pyserial==3.5
+      - uses: dtolnay/rust-toolchain@6c977a6ca4077a0ceb28ffbe03f59d46e9ac8772
+        with:
+          toolchain: 1.96.0
+      - uses: Swatinem/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6
+        with:
+          cache-bin: false
+          workspaces: |
+            Ratspeak
+            Ratspeak/src-tauri
+            Ratspeak/crates/ratspeak-shell
+          save-if: ${{ github.ref == 'refs/heads/main' }}
+      - name: Install system deps
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            libwebkit2gtk-4.1-dev \
+            libssl-dev \
+            libgtk-3-dev \
+            libayatana-appindicator3-dev \
+            librsvg2-dev \
+            libudev-dev \
+            libpcsclite-dev \
+            libasound2-dev \
+            libdbus-1-dev \
+            pkg-config
+      - name: Keep tests off any real Ratspeak profile
+        shell: bash
+        run: echo "RATSPEAK_DATA_DIR=$RUNNER_TEMP/ratspeak-test-profile" >> "$GITHUB_ENV"
+      - name: Validate shell scripts
+        run: |
+          for script in dashboard/build-css.sh scripts/release/*.sh src-tauri/scripts/*.sh; do
+            bash -n "$script" || exit 1
+          done
+        working-directory: Ratspeak
+      - name: Validate workflow dependency pins
+        run: bash scripts/ci/check-workflow-dependency-pins.sh
+        working-directory: Ratspeak
+      - name: Test Android artifact page-alignment gate
+        run: python3 -m unittest discover -s scripts/release -p 'test_android_page_alignment.py'
+        working-directory: Ratspeak
+      - name: Test release scripts
+        run: node --test scripts/release/*.test.mjs
+        working-directory: Ratspeak
+      - name: Build dashboard CSS
+        run: bash dashboard/build-css.sh
+        working-directory: Ratspeak
+      - name: Test Rust workspace
+        run: cargo test --workspace --locked
+        working-directory: Ratspeak
+        env:
+          RATSPEAK_CRASH_ROUNDS: ${{ inputs.crash_rounds }}
+      - name: Test shared app shell
+        run: cargo test --manifest-path crates/ratspeak-shell/Cargo.toml --locked
+        working-directory: Ratspeak
+      - name: Stage the host sidecars the Tauri shell bundles
+        shell: bash
+        run: bash src-tauri/scripts/build-host-sidecar.sh --debug
+        working-directory: Ratspeak
+      - name: Test network app shell
+        run: cargo test --manifest-path src-tauri/Cargo.toml --locked
+        working-directory: Ratspeak
+      - name: Test dashboard behavior
+        run: |
+          for test in tests/dashboard/test_*.js; do
+            node "$test"
+          done
+        working-directory: Ratspeak
+
+  lint:
+    name: Lint
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          path: Ratspeak
+          fetch-depth: 0
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          repository: ${{ github.repository_owner }}/rsReticulum
+          ref: ${{ env.RATSPEAK_RSRETICULUM_REF }}
+          path: rsReticulum
+          fetch-depth: 0
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          repository: ${{ github.repository_owner }}/rsLXMF
+          ref: ${{ env.RATSPEAK_RSLXMF_REF }}
+          path: rsLXMF
+          fetch-depth: 0
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          repository: ${{ github.repository_owner }}/rsLXST
+          ref: ${{ env.RATSPEAK_RSLXST_REF }}
+          path: rsLXST
+          fetch-depth: 0
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          repository: ${{ github.repository_owner }}/lrgp-rs
+          ref: ${{ env.RATSPEAK_LRGP_REF }}
+          path: lrgp-rs
+          fetch-depth: 0
+      - uses: dtolnay/rust-toolchain@6c977a6ca4077a0ceb28ffbe03f59d46e9ac8772
+        with:
+          toolchain: 1.96.0
+          components: clippy, rustfmt
+      - uses: Swatinem/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6
+        with:
+          cache-bin: false
+          workspaces: |
+            Ratspeak
+            Ratspeak/src-tauri
+            Ratspeak/crates/ratspeak-shell
+          save-if: ${{ github.ref == 'refs/heads/main' }}
+      - name: Install system deps
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            libwebkit2gtk-4.1-dev \
+            libssl-dev \
+            libgtk-3-dev \
+            libayatana-appindicator3-dev \
+            librsvg2-dev \
+            libudev-dev \
+            libpcsclite-dev \
+            libasound2-dev \
+            libdbus-1-dev \
+            pkg-config
+      - name: Check formatting
+        run: |
+          cargo fmt --all -- --check
+          cargo fmt --manifest-path crates/ratspeak-shell/Cargo.toml --all -- --check
+          cargo fmt --manifest-path src-tauri/Cargo.toml --all -- --check
+        working-directory: Ratspeak
+      - name: Clippy (workspace, all targets and features)
+        run: cargo clippy --workspace --all-targets --all-features --locked -- -D warnings
+        working-directory: Ratspeak
+      - name: Clippy (shared app shell)
+        run: cargo clippy --manifest-path crates/ratspeak-shell/Cargo.toml --all-targets --all-features --locked -- -D warnings
+        working-directory: Ratspeak
+      - name: Stage the host sidecars the Tauri shell bundles
+        shell: bash
+        run: bash src-tauri/scripts/build-host-sidecar.sh --debug
+        working-directory: Ratspeak
+      - name: Clippy (network app shell)
+        run: cargo clippy --manifest-path src-tauri/Cargo.toml --all-targets --all-features --locked -- -D warnings
+        working-directory: Ratspeak
+
+  msrv:
+    name: Rust 1.90 MSRV
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          path: Ratspeak
+          fetch-depth: 0
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          repository: ${{ github.repository_owner }}/rsReticulum
+          ref: ${{ env.RATSPEAK_RSRETICULUM_REF }}
+          path: rsReticulum
+          fetch-depth: 0
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          repository: ${{ github.repository_owner }}/rsLXMF
+          ref: ${{ env.RATSPEAK_RSLXMF_REF }}
+          path: rsLXMF
+          fetch-depth: 0
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          repository: ${{ github.repository_owner }}/rsLXST
+          ref: ${{ env.RATSPEAK_RSLXST_REF }}
+          path: rsLXST
+          fetch-depth: 0
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          repository: ${{ github.repository_owner }}/lrgp-rs
+          ref: ${{ env.RATSPEAK_LRGP_REF }}
+          path: lrgp-rs
+          fetch-depth: 0
+      - uses: dtolnay/rust-toolchain@6c977a6ca4077a0ceb28ffbe03f59d46e9ac8772
+        with:
+          toolchain: 1.90.0
+          components: clippy
+      - uses: Swatinem/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6
+        with:
+          cache-bin: false
+          workspaces: |
+            Ratspeak
+            Ratspeak/src-tauri
+          save-if: ${{ github.ref == 'refs/heads/main' }}
+      - name: Install system deps
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            libwebkit2gtk-4.1-dev \
+            libssl-dev \
+            libgtk-3-dev \
+            libayatana-appindicator3-dev \
+            librsvg2-dev \
+            libudev-dev \
+            libpcsclite-dev \
+            libasound2-dev \
+            libdbus-1-dev \
+            pkg-config
+      - name: Clippy (workspace, all targets and features)
+        run: cargo clippy --workspace --all-targets --all-features --locked -- -D warnings
+        working-directory: Ratspeak
+      - name: Stage the host sidecars the Tauri shell bundles
+        shell: bash
+        run: bash src-tauri/scripts/build-host-sidecar.sh --debug
+        working-directory: Ratspeak
+      - name: Clippy (network app shell)
+        run: cargo clippy --manifest-path src-tauri/Cargo.toml --all-targets --all-features --locked -- -D warnings
+        working-directory: Ratspeak
+      - uses: dtolnay/rust-toolchain@6c977a6ca4077a0ceb28ffbe03f59d46e9ac8772
+        with:
+          toolchain: 1.85.0
+          targets: thumbv7em-none-eabihf
+          components: clippy
+      - name: rsnode-update Rust 1.85 MSRV and no_std
+        run: |
+          cargo +1.85.0 clippy -p rsnode-update --all-targets --all-features --locked -- -D warnings
+          cargo +1.85.0 check -p rsnode-update --target thumbv7em-none-eabihf --locked
+        working-directory: Ratspeak
+
+  platform-test:
+    name: Test (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 90
+    env:
+      CARGO_PROFILE_DEV_DEBUG: line-tables-only
+      # Upstream Python is unreliable on Windows; Linux and macOS run it.
+      SKIP_PYTHON_INTEROP: ${{ matrix.os == 'windows-latest' && '1' || '' }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04-arm, macos-latest, windows-latest]
+    steps:
+      # Test the LF sources the Windows release builds from.
+      - name: Check out with LF line endings
+        if: runner.os == 'Windows'
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          path: Ratspeak
+          fetch-depth: 0
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          repository: ${{ github.repository_owner }}/rsReticulum
+          ref: ${{ env.RATSPEAK_RSRETICULUM_REF }}
+          path: rsReticulum
+          fetch-depth: 0
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          repository: ${{ github.repository_owner }}/rsLXMF
+          ref: ${{ env.RATSPEAK_RSLXMF_REF }}
+          path: rsLXMF
+          fetch-depth: 0
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          repository: ${{ github.repository_owner }}/rsLXST
+          ref: ${{ env.RATSPEAK_RSLXST_REF }}
+          path: rsLXST
+          fetch-depth: 0
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          repository: ${{ github.repository_owner }}/lrgp-rs
+          ref: ${{ env.RATSPEAK_LRGP_REF }}
+          path: lrgp-rs
+          fetch-depth: 0
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        if: runner.os != 'Windows'
+        with:
+          repository: markqvist/Reticulum
+          ref: ${{ env.UPSTREAM_RETICULUM_REF }}
+          path: upstream/Reticulum
+          persist-credentials: false
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        if: runner.os != 'Windows'
+        with:
+          repository: markqvist/LXMF
+          ref: ${{ env.UPSTREAM_LXMF_REF }}
+          path: upstream/LXMF
+          persist-credentials: false
+      - name: Setup Python
+        if: runner.os != 'Windows'
+        uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: "3.12"
+      - name: Install upstream Reticulum's dependencies
+        if: runner.os != 'Windows'
+        run: python3 -m pip install cryptography==46.0.5 pyserial==3.5
+      - uses: dtolnay/rust-toolchain@6c977a6ca4077a0ceb28ffbe03f59d46e9ac8772
+        with:
+          toolchain: 1.96.0
+      - uses: Swatinem/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6
+        with:
+          cache-bin: false
+          workspaces: |
+            Ratspeak
+            Ratspeak/src-tauri
+          save-if: ${{ github.ref == 'refs/heads/main' }}
+      - name: Install system deps
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            libwebkit2gtk-4.1-dev \
+            libssl-dev \
+            libgtk-3-dev \
+            libayatana-appindicator3-dev \
+            librsvg2-dev \
+            libudev-dev \
+            libpcsclite-dev \
+            libasound2-dev \
+            libdbus-1-dev \
+            pkg-config
+      - name: Keep tests off any real Ratspeak profile
+        shell: bash
+        run: echo "RATSPEAK_DATA_DIR=$RUNNER_TEMP/ratspeak-test-profile" >> "$GITHUB_ENV"
+      - name: Build dashboard CSS
+        shell: bash
+        run: bash dashboard/build-css.sh
+        working-directory: Ratspeak
+      - name: Test Rust workspace
+        run: cargo test --workspace --locked
+        working-directory: Ratspeak
+      - name: Test shared app shell
+        run: cargo test --manifest-path crates/ratspeak-shell/Cargo.toml --locked
+        working-directory: Ratspeak
+      - name: Stage the host sidecars the Tauri shell bundles
+        shell: bash
+        run: bash src-tauri/scripts/build-host-sidecar.sh --debug
+        working-directory: Ratspeak
+      - name: Test network app shell
+        run: cargo test --manifest-path src-tauri/Cargo.toml --locked
+        working-directory: Ratspeak
+      - name: Test native storage namespace lifecycle
+        run: cargo test -p ratspeak-runtime --lib --all-features --locked storage_namespace_
+        working-directory: Ratspeak
+      # The iOS project's identifiers, versions, permissions and entitlements; release-ios.yml builds it.
+      - name: Validate iOS project metadata
+        if: runner.os == 'macOS'
+        shell: bash
+        run: bash scripts/release/assert-ios-project-metadata.sh .
+        working-directory: Ratspeak
+
+  # Ratspeak Core ships on Android as its own app, org.ratspeak.core. Its iOS
+  # app's metadata is checked above; release-ios.yml builds it.
+  mobile-rust-lint:
+    name: Mobile gate (${{ matrix.target }}, ${{ matrix.toolchain }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            target: aarch64-linux-android
+            toolchain: 1.96.0
+            native_android_lint: true
+          - os: ubuntu-latest
+            target: aarch64-linux-android
+            toolchain: 1.90.0
+            native_android_lint: false
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          path: Ratspeak
+          fetch-depth: 0
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          repository: ${{ github.repository_owner }}/rsReticulum
+          ref: ${{ env.RATSPEAK_RSRETICULUM_REF }}
+          path: rsReticulum
+          fetch-depth: 0
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          repository: ${{ github.repository_owner }}/rsLXMF
+          ref: ${{ env.RATSPEAK_RSLXMF_REF }}
+          path: rsLXMF
+          fetch-depth: 0
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          repository: ${{ github.repository_owner }}/rsLXST
+          ref: ${{ env.RATSPEAK_RSLXST_REF }}
+          path: rsLXST
+          fetch-depth: 0
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          repository: ${{ github.repository_owner }}/lrgp-rs
+          ref: ${{ env.RATSPEAK_LRGP_REF }}
+          path: lrgp-rs
+          fetch-depth: 0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        if: matrix.target == 'aarch64-linux-android'
+        with:
+          node-version: 22.22.0
+      - name: Setup Android bridge Python
+        if: matrix.native_android_lint
+        uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: "3.12"
+      - name: Load reviewed mobile toolchains
+        if: matrix.target == 'aarch64-linux-android'
+        id: mobile-source
+        working-directory: Ratspeak
+        run: node scripts/release/source-integrity.mjs github-outputs >> "$GITHUB_OUTPUT"
+      - uses: dtolnay/rust-toolchain@6c977a6ca4077a0ceb28ffbe03f59d46e9ac8772
+        with:
+          toolchain: ${{ matrix.toolchain }}
+          targets: ${{ matrix.target }}
+          components: clippy
+      - uses: Swatinem/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6
+        with:
+          cache-bin: false
+          workspaces: |
+            Ratspeak
+            Ratspeak/src-tauri
+          save-if: ${{ github.ref == 'refs/heads/main' }}
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961
+        if: matrix.target == 'aarch64-linux-android'
+        with:
+          distribution: temurin
+          java-version: ${{ steps.mobile-source.outputs.java }}
+          cache: gradle
+          cache-dependency-path: Ratspeak/android/**/*.gradle*
+      - uses: android-actions/setup-android@9fc6c4e9069bf8d3d10b2204b1fb8f6ef7065407
+        if: matrix.target == 'aarch64-linux-android'
+        with:
+          # The legacy "tools" package is no longer published by Google's SDK repository.
+          # compileSdk's platform: the btleplug check compiles against its android.jar.
+          packages: platform-tools platforms;android-36
+      - name: Install and isolate reviewed Android NDK
+        if: matrix.target == 'aarch64-linux-android'
+        shell: bash
+        working-directory: Ratspeak
+        env:
+          PINNED_ANDROID_NDK: ${{ steps.mobile-source.outputs.android_ndk }}
+        run: |
+          node scripts/release/android-sdk-view.mjs install \
+            --sdk "$ANDROID_HOME" --ndk "$PINNED_ANDROID_NDK"
+          node scripts/release/android-sdk-view.mjs create \
+            --sdk "$ANDROID_HOME" --ndk "$PINNED_ANDROID_NDK" \
+            --parent "$RUNNER_TEMP" --github-env "$GITHUB_ENV"
+      - name: Clippy Android
+        if: matrix.target == 'aarch64-linux-android'
+        shell: bash
+        working-directory: Ratspeak
+        env:
+          PINNED_ANDROID_NDK: ${{ steps.mobile-source.outputs.android_ndk }}
+          TAURI_ANDROID_PACKAGE_UNESCAPED: org.ratspeak.core
+          WRY_ANDROID_PACKAGE: org.ratspeak.core
+        run: |
+          node scripts/release/android-sdk-view.mjs verify --view "$RATSPEAK_ANDROID_SDK_VIEW" --ndk "$PINNED_ANDROID_NDK"
+          export AR_aarch64_linux_android="$ANDROID_NDK_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-ar"
+          export CC_aarch64_linux_android="$ANDROID_NDK_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin/aarch64-linux-android28-clang"
+          export CXX_aarch64_linux_android="$ANDROID_NDK_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin/aarch64-linux-android28-clang++"
+          cargo clippy -p ratspeak-host-android --target ${{ matrix.target }} --all-targets --locked -- -D warnings
+          cargo clippy --manifest-path src-tauri/Cargo.toml --lib --target ${{ matrix.target }} --locked -- -D warnings
+      - name: Test Android btleplug permission cleanup
+        if: matrix.native_android_lint
+        working-directory: Ratspeak
+        run: |
+          python3 scripts/ci/check-btleplug-integration.py
+          python3 scripts/ci/test-btleplug-disconnect.py --android-jar "$ANDROID_HOME/platforms/android-36/android.jar"
+      - name: Build the network's Android libraries and run their tests and release lint
+        if: matrix.native_android_lint
+        shell: bash
+        working-directory: Ratspeak
+        env:
+          PINNED_ANDROID_NDK: ${{ steps.mobile-source.outputs.android_ndk }}
+        run: |
+          node scripts/release/android-sdk-view.mjs verify --view "$RATSPEAK_ANDROID_SDK_VIEW" --ndk "$PINNED_ANDROID_NDK"
+          bash dashboard/build-css.sh
+          android/build-android-libs.sh --release arm64-v8a 2>&1 | tee "$RUNNER_TEMP/ratspeak-core-android-ci-build.log"
+          node scripts/release/android-sdk-view.mjs verify \
+            --view "$RATSPEAK_ANDROID_SDK_VIEW" --ndk "$PINNED_ANDROID_NDK" \
+            --cargo-log "$RUNNER_TEMP/ratspeak-core-android-ci-build.log"
+          python3 scripts/release/assert-android-jni-boundaries.py source
+          ./android/gradlew -p android --warning-mode all --no-daemon \
+            :network-client:testDebugUnitTest :network-host:testDebugUnitTest \
+            :network-ui:testDebugUnitTest :network-app:testDebugUnitTest \
+            :network-client:lintRelease :network-host:lintRelease :network-ui:lintRelease :network-app:lintRelease

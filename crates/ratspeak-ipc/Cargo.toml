@@ -1,0 +1,41 @@
+[package]
+name = "ratspeak-ipc"
+description = "Ratspeak host IPC contract — framing, messages, version negotiation, event replay, transport"
+version.workspace = true
+edition.workspace = true
+license-file.workspace = true
+rust-version.workspace = true
+# Published to crates.io so any client can speak to the host.
+publish = true
+repository = "https://github.com/ratspeak/ratspeak-core"
+
+[features]
+# Async listener/connector with peer checks; the contract alone stays sync.
+transport = ["dep:tokio"]
+
+[dependencies]
+dirs = "6"
+ratspeak-api = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+thiserror = { workspace = true }
+tokio = { workspace = true, optional = true }
+zeroize = "1"
+
+# The temporary-folder socket fallback is named for the user.
+[target.'cfg(unix)'.dependencies]
+libc = "0.2"
+
+# The pipe's name and DACL take the user's SID.
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.61", features = [
+    "Win32_Foundation",
+    "Win32_Security",
+    "Win32_Security_Authorization",
+    "Win32_System_Pipes",
+    "Win32_System_Threading",
+] }
+
+[dev-dependencies]
+tempfile = "3"
+tokio = { workspace = true }

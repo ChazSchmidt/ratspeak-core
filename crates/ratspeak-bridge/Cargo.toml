@@ -1,0 +1,32 @@
+[package]
+name = "ratspeak-bridge"
+description = "Ratspeak Core bridge core: addresses, wire formats, pairing, the device page and the phone's TCP stack"
+version.workspace = true
+edition.workspace = true
+license = "PolyForm-Noncommercial-1.0.0"
+rust-version.workspace = true
+publish = false
+
+[features]
+# The tunnel's userspace TCP stack; only the iOS host enables it.
+phone = ["dep:smoltcp"]
+
+[dependencies]
+base64 = { workspace = true }
+getrandom = "0.3"
+httparse = { version = "1.10", default-features = false, features = ["std"] }
+rmpv = { workspace = true }
+miniz_oxide = { version = "0.8", default-features = false, features = ["with-alloc"] }
+serde = { workspace = true }
+sha2 = "0.10"
+subtle = "2.6"
+# 0.13 needs Rust 1.91; 0.12 covers everything the stack uses.
+smoltcp = { version = "0.12", default-features = false, features = ["alloc", "medium-ip", "proto-ipv6", "socket-tcp"], optional = true }
+
+[dev-dependencies]
+serde_json = { workspace = true }
+# A second interface plays Safari in the phone stack's tests.
+smoltcp = { version = "0.12", default-features = false, features = ["alloc", "medium-ip", "proto-ipv6", "socket-tcp"] }
+
+[lints.rust]
+unsafe_code = "forbid"

@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Ratspeak Core's window and launcher, in its own process (:netui).
+     Ratspeak opens it by its component, org.ratspeak.core/.NetworkActivity. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+    <application>
+        <!-- androidx.startup runs only in the default process; Tauri's window
+             needs ProcessLifecycleOwner in :netui too. -->
+        <provider
+            android:name="org.ratspeak.core.NetUiStartupProvider"
+            android:process=":netui"
+            android:authorities="${applicationId}.netui-startup"
+            android:exported="false">
+            <meta-data
+                android:name="androidx.lifecycle.ProcessLifecycleInitializer"
+                android:value="androidx.startup" />
+        </provider>
+
+        <activity
+            android:name="org.ratspeak.core.NetworkActivity"
+            android:process=":netui"
+            android:launchMode="singleTask"
+            android:label="@string/network_launcher_label"
+            android:icon="@mipmap/ic_launcher_network"
+            android:roundIcon="@mipmap/ic_launcher_network_round"
+            android:configChanges="orientation|keyboardHidden|keyboard|screenSize|locale|smallestScreenSize|screenLayout|uiMode"
+            android:screenOrientation="portrait"
+            android:windowSoftInputMode="adjustResize"
+            android:exported="true"
+            tools:ignore="DiscouragedApi,LockedOrientationActivity">
+            <!-- Portrait-only, as Ratspeak's window, until a large-screen
+                 layout is designed. -->
+            <property
+                android:name="android.window.PROPERTY_COMPAT_ALLOW_RESTRICTED_RESIZABILITY"
+                android:value="true" />
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+    </application>
+</manifest>

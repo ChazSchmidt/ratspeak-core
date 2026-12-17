@@ -1,0 +1,50 @@
+# Build artifacts
+/target/
+src-tauri/target/
+crates/ratspeak-shell/target/
+
+# Local release staging output
+/dist/
+/checksums-*.txt
+/dashboard/static/style.css
+
+# Scripts outside these folders are not tracked.
+/scripts/*
+!/scripts/ci/
+!/scripts/ci/check-workflow-dependency-pins.sh
+!/scripts/release/
+!/scripts/release/assert-no-tauri-dev-url.sh
+
+# Generated Tauri metadata and local icon source manifests
+/src-tauri/gen/schemas/
+/src-tauri/icon-manifest.json
+/src-tauri/gen/apple/assets/
+
+# Runtime data
+.ratspeak/
+*.db
+*.key
+
+# Signing material
+*.p12
+*.mobileprovision
+*.provisionprofile
+*.jks
+*.keystore
+src-tauri/gen/android/keystore.properties
+src-tauri/gen/android/upload-keystore.jks
+
+# OS
+.DS_Store
+Thumbs.db
+__pycache__/
+*.pyc
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Host sidecars staged by src-tauri/scripts/build-host-sidecar.sh
+/src-tauri/binaries/

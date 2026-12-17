@@ -1,0 +1,113 @@
+[workspace]
+resolver = "3"
+exclude = ["src-tauri", "crates/ratspeak-shell", "vendor/tao-0.37.2", "vendor/wry-0.57.1", "vendor/tauri-runtime-wry-2.12.3"]
+members = [
+    "crates/ratspeak-api",
+    "crates/ratspeak-bridge",
+    "crates/ratspeak-bridge-runtime",
+    "crates/ratspeak-common",
+    "crates/ratspeak-db",
+    "crates/ratspeak-diagnostics",
+    "crates/ratspeak-host",
+    "crates/ratspeak-host-android",
+    "crates/ratspeak-host-ios",
+    "crates/ratspeak-host-macros",
+    "crates/ratspeak-ipc",
+    "crates/ratspeak-ipc-client",
+    "crates/ratspeak-runtime",
+    "crates/rsnode-update",
+]
+
+[workspace.package]
+version = "1.0.0"
+edition = "2024"
+license-file = "LICENSE"
+rust-version = "1.90"
+publish = false
+
+[workspace.dependencies]
+# --- From rsReticulum (sibling directory) ---
+rns-crypto = { path = "../rsReticulum/crates/rns-crypto", version = "~1.6.0" }
+rns-wire = { path = "../rsReticulum/crates/rns-wire", version = "~1.6.0" }
+rns-identity = { path = "../rsReticulum/crates/rns-identity", version = "~1.6.0" }
+rns-transport = { path = "../rsReticulum/crates/rns-transport", version = "~1.6.0" }
+rns-link = { path = "../rsReticulum/crates/rns-link", version = "~1.6.0" }
+rns-protocol = { path = "../rsReticulum/crates/rns-protocol", version = "~1.6.0" }
+rns-interface = { path = "../rsReticulum/crates/rns-interface", version = "~1.6.0" }
+rns-runtime = { path = "../rsReticulum/crates/rns-runtime", version = "~1.6.0" }
+rns-ratkey = { path = "../rsReticulum/crates/rns-ratkey", version = "~1.6.0" }
+
+# --- From rsLXMF (sibling directory) ---
+lxmf-core = { path = "../rsLXMF/crates/lxmf-core", version = "~1.6.0" }
+
+# --- From rsLXST (sibling directory) ---
+lxst-core = { path = "../rsLXST/crates/lxst-core", version = "0.6.0" }
+lxst-codec2 = { path = "../rsLXST/crates/lxst-codec2", version = "0.6.0" }
+lxst-rns = { path = "../rsLXST/crates/lxst-rns", version = "0.6.0" }
+lxst-telephony = { path = "../rsLXST/crates/lxst-telephony", version = "0.6.0" }
+
+# --- Internal crates ---
+# lrgp is an exact sibling source dependency; registry publication is out of scope.
+lrgp = { path = "../lrgp-rs", version = "0.4.3" }
+ratspeak-api = { path = "crates/ratspeak-api", version = "1.0.0" }
+ratspeak-bridge = { path = "crates/ratspeak-bridge", version = "1.0.0" }
+ratspeak-bridge-runtime = { path = "crates/ratspeak-bridge-runtime", version = "1.0.0" }
+ratspeak-common = { path = "crates/ratspeak-common", version = "1.0.0" }
+ratspeak-db = { path = "crates/ratspeak-db", version = "1.0.0" }
+ratspeak-diagnostics = { path = "crates/ratspeak-diagnostics", version = "1.0.0" }
+ratspeak-ipc = { path = "crates/ratspeak-ipc", version = "1.0.0" }
+ratspeak-ipc-client = { path = "crates/ratspeak-ipc-client", version = "1.0.0" }
+ratspeak-host = { path = "crates/ratspeak-host", version = "1.0.0" }
+ratspeak-host-macros = { path = "crates/ratspeak-host-macros", version = "1.0.0" }
+ratspeak-runtime = { path = "crates/ratspeak-runtime", version = "1.0.0" }
+rsnode-update = { path = "crates/rsnode-update", version = "0.1.0" }
+
+# --- External dependencies ---
+
+base64 = "0.22"
+
+# Serialization
+ciborium = "0.2"
+rmpv = "1"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+# Async
+tokio = { version = "1", features = ["full"] }
+bytes = "1"
+
+# Audio
+cpal = "0.15"
+ogg = { version = "0.9.2", default-features = false }
+
+# Serial
+serialport = "4"
+
+# Logging
+tracing = "0.1"
+
+# Error handling
+thiserror = "2"
+
+# Database
+rusqlite = { version = "0.43", features = ["bundled", "fallible_uint"] }
+r2d2 = "0.8"
+r2d2_sqlite = "0.38"
+
+# Misc
+hex = "0.4"
+# Keep this exact image version until its newer dependency surface is reviewed
+# independently; the Rust 1.90 MSRV lift does not implicitly authorize it.
+image = { version = "=0.25.5", default-features = false, features = ["bmp", "gif", "jpeg", "png", "webp"] }
+
+# The same release profile as the window app (src-tauri), so the shipped host is
+# stripped and fully optimized like it.
+[profile.release]
+strip = true
+lto = true
+codegen-units = 1
+panic = "unwind"
+
+# Stripped proc macros built for macOS 13+ fail to load on macOS 27 runners; they never ship.
+[profile.release.build-override]
+strip = false

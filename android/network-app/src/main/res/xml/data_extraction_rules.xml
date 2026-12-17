@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- RatspeakCoreBackupAgent applies these excludes; a test keeps the two equal. -->
+<data-extraction-rules>
+    <cloud-backup>
+        <exclude domain="sharedpref" path="shared_instance_credentials.xml" />
+        <!-- A hand-over in flight is between the two apps on this device; a restore pulls again. -->
+        <exclude domain="root" path=".handover-incoming" />
+        <exclude domain="root" path=".handover-release" />
+        <exclude domain="root" path=".handover-counts" />
+        <!-- Adoption's 1.x copy holds clear keys and phrases; it is for this device only. -->
+        <exclude domain="root" path=".ratspeak/backups" />
+    </cloud-backup>
+    <device-transfer>
+        <exclude domain="sharedpref" path="shared_instance_credentials.xml" />
+        <!-- A hand-over in flight is between the two apps on this device; a restore pulls again. -->
+        <exclude domain="root" path=".handover-incoming" />
+        <exclude domain="root" path=".handover-release" />
+        <exclude domain="root" path=".handover-counts" />
+        <!-- Adoption's 1.x copy holds clear keys and phrases; it is for this device only. -->
+        <exclude domain="root" path=".ratspeak/backups" />
+    </device-transfer>
+</data-extraction-rules>

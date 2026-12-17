@@ -1,0 +1,33 @@
+[package]
+name = "ratspeak-host-android"
+description = "Ratspeak Core's host as the Android library its network service loads"
+version.workspace = true
+edition.workspace = true
+license-file.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[lib]
+name = "ratspeak_host"
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+tracing = { workspace = true }
+
+# Only Android links the host, so the desktop workspace never unifies the
+# mobile feature set (mobile-throttle above all) into its own builds.
+[target.'cfg(target_os = "android")'.dependencies]
+ratspeak-api = { path = "../ratspeak-api" }
+ratspeak-common = { path = "../ratspeak-common" }
+ratspeak-diagnostics = { path = "../ratspeak-diagnostics" }
+ratspeak-ipc = { path = "../ratspeak-ipc" }
+ratspeak-host = { path = "../ratspeak-host", default-features = false, features = ["ble", "rnode-tcp", "mobile-throttle", "seed", "lxst-voice"] }
+rns-interface = { workspace = true, features = ["ble", "mobile-throttle"] }
+btleplug = "=0.13.4"
+jni = "0.19"
+jni-btleplug = { package = "jni", version = "0.22" }
+serde_json = { workspace = true }
+tokio = { version = "1", features = ["rt-multi-thread", "sync", "time", "macros"] }
+
+[dev-dependencies]
+ratspeak-runtime = { path = "../ratspeak-runtime", default-features = false }

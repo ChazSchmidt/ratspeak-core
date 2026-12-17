@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Only apps signed with Ratspeak's key may start or bind the other's
+         exported services. Both apps declare it, so either may install first. -->
+    <permission
+        android:name="org.ratspeak.permission.APPS"
+        android:protectionLevel="signature" />
+    <uses-permission android:name="org.ratspeak.permission.APPS" />
+
+    <!-- Every app that uses the network must see its package. -->
+    <queries>
+        <package android:name="org.ratspeak.core" />
+    </queries>
+</manifest>

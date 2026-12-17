@@ -1,0 +1,64 @@
+[package]
+name = "ratspeak-shell"
+description = "Ratspeak app shell — host link, command forwarding, event relay, notifications"
+version = "1.0.0"
+edition = "2024"
+license-file = "../../LICENSE"
+rust-version = "1.90"
+publish = false
+
+# Built by each app's own src-tauri workspace, which carries the vendored
+# Tauri patches; outside the Tauri-free root workspace on purpose.
+
+[dependencies]
+ratspeak-common = { path = "../ratspeak-common", version = "1.0.0" }
+ratspeak-ipc-client = { path = "../ratspeak-ipc-client", version = "1.0.0" }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tauri = "2"
+tauri-plugin-notification = "2"
+tokio = { version = "1", features = ["full"] }
+tracing = "0.1"
+
+[target.'cfg(target_os = "android")'.dependencies]
+hex = "0.4"
+jni = "0.19"
+
+[target.'cfg(target_os = "ios")'.dependencies]
+block2 = "0.6"
+libc = "0.2"
+objc2 = "0.6"
+objc2-foundation = { version = "0.3", default-features = false, features = ["std", "NSString"] }
+
+[target.'cfg(not(any(target_os = "android", target_os = "ios")))'.dependencies]
+tauri = { version = "2", features = ["tray-icon"] }
+
+[target.'cfg(target_os = "linux")'.dependencies]
+# Tauri's GTK stack's: alerts over its session bus, and a late tray host.
+gio = "0.18"
+# StatusNotifierItem tray for both apps: reports left-clicks, and never loads libayatana-appindicator.
+tray-icon = { version = "0.25", default-features = false, features = ["ksni"] }
+
+[target.'cfg(target_os = "macos")'.dependencies]
+libc = "0.2"
+objc2 = "0.6"
+objc2-app-kit = { version = "0.3", default-features = false, features = ["std", "libc", "NSApplication", "NSResponder", "NSRunningApplication", "NSWorkspace"] }
+objc2-foundation = { version = "0.3", default-features = false, features = ["std", "NSArray", "NSDictionary", "NSEnumerator", "NSError", "NSObject", "NSString", "NSURL", "NSUserNotification"] }
+objc2-service-management = { version = "0.3", default-features = false, features = ["std", "objc2", "objc2-foundation", "SMAppService"] }
+
+[target.'cfg(windows)'.dependencies]
+windows = { version = "0.61", features = ["Data_Xml_Dom", "Foundation", "UI_Notifications", "Win32_Foundation", "Win32_System_Registry"] }
+
+[dev-dependencies]
+hex = "0.4"
+lrgp = { path = "../../../lrgp-rs", version = "0.4.3" }
+ratspeak-ipc = { path = "../ratspeak-ipc", version = "1.0.0", features = ["transport"] }
+tempfile = "3"
+
+# Standalone checks and tests only; an app's src-tauri build ignores both.
+[workspace]
+
+[patch.crates-io]
+tao = { path = "../../vendor/tao-0.37.2" }
+wry = { path = "../../vendor/wry-0.57.1" }
+tauri-runtime-wry = { path = "../../vendor/tauri-runtime-wry-2.12.3" }

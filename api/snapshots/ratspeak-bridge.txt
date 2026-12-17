@@ -1,0 +1,417 @@
+pub mod ratspeak_bridge
+pub mod ratspeak_bridge::addr
+pub const ratspeak_bridge::addr::DEST_PREFIX_LEN: usize
+pub const ratspeak_bridge::addr::PHONE_ADDR: core::net::ip_addr::Ipv6Addr
+pub const ratspeak_bridge::addr::PREFIX: core::net::ip_addr::Ipv6Addr
+pub const ratspeak_bridge::addr::PREFIX_LEN: u8
+pub const ratspeak_bridge::addr::STACK_ADDR: core::net::ip_addr::Ipv6Addr
+pub fn ratspeak_bridge::addr::dest_prefix_of(&core::net::ip_addr::Ipv6Addr) -> core::option::Option<[u8; 10]>
+pub fn ratspeak_bridge::addr::device_address(&[u8; 16]) -> core::net::ip_addr::Ipv6Addr
+pub fn ratspeak_bridge::addr::in_prefix(&core::net::ip_addr::Ipv6Addr) -> bool
+pub fn ratspeak_bridge::addr::is_device_address(&core::net::ip_addr::Ipv6Addr, &[u8; 16]) -> bool
+pub fn ratspeak_bridge::addr::is_reserved(&core::net::ip_addr::Ipv6Addr) -> bool
+pub mod ratspeak_bridge::limits
+pub const ratspeak_bridge::limits::ACTION_WINDOW_SECS: u64
+pub const ratspeak_bridge::limits::CONNECTION_BUDGET: core::time::Duration
+pub const ratspeak_bridge::limits::DRAIN_BUDGET: core::time::Duration
+pub const ratspeak_bridge::limits::FORM_TOKEN_LEN: usize
+pub const ratspeak_bridge::limits::ICMP_ERRORS_PER_SEC: u32
+pub const ratspeak_bridge::limits::LOGIN_CODE_LEN: usize
+pub const ratspeak_bridge::limits::LOGIN_CODE_TTL_SECS: u64
+pub const ratspeak_bridge::limits::MAX_ACTIONS: usize
+pub const ratspeak_bridge::limits::MAX_CONNECTIONS: usize
+pub const ratspeak_bridge::limits::MAX_CONTROL_MESSAGE: usize
+pub const ratspeak_bridge::limits::MAX_DEVICES: usize
+pub const ratspeak_bridge::limits::MAX_DEVICE_NAME: usize
+pub const ratspeak_bridge::limits::MAX_ERROR_CODE: usize
+pub const ratspeak_bridge::limits::MAX_FORM_BODY: usize
+pub const ratspeak_bridge::limits::MAX_HEADERS: usize
+pub const ratspeak_bridge::limits::MAX_LOGIN_CODES: usize
+pub const ratspeak_bridge::limits::MAX_PAIRING_WINDOW_SECS: u64
+pub const ratspeak_bridge::limits::MAX_PHONE_NAME: usize
+pub const ratspeak_bridge::limits::MAX_REQUEST: usize
+pub const ratspeak_bridge::limits::MAX_RESPONSE: usize
+pub const ratspeak_bridge::limits::MAX_SESSIONS: usize
+pub const ratspeak_bridge::limits::MAX_SESSIONS_PER_PHONE: usize
+pub const ratspeak_bridge::limits::MAX_WINDOW_PHONES: usize
+pub const ratspeak_bridge::limits::MEMORY_BUDGET: usize
+pub const ratspeak_bridge::limits::MSS: usize
+pub const ratspeak_bridge::limits::MTU: usize
+pub const ratspeak_bridge::limits::PACKET_QUEUE: usize
+pub const ratspeak_bridge::limits::PAIRING_WINDOW_SECS: u64
+pub const ratspeak_bridge::limits::RX_BUFFER: usize
+pub const ratspeak_bridge::limits::SECRET_LEN: usize
+pub const ratspeak_bridge::limits::SESSION_IDLE_SECS: u64
+pub const ratspeak_bridge::limits::SESSION_MAX_AGE_SECS: u64
+pub const ratspeak_bridge::limits::SESSION_TOKEN_LEN: usize
+pub const ratspeak_bridge::limits::TX_BUFFER: usize
+pub mod ratspeak_bridge::page
+pub enum ratspeak_bridge::page::Action
+pub ratspeak_bridge::page::Action::Announce
+pub ratspeak_bridge::page::Action::BluetoothPeer(bool)
+pub ratspeak_bridge::page::Action::LocalNetwork(bool)
+pub ratspeak_bridge::page::Action::Pause(alloc::string::String)
+pub ratspeak_bridge::page::Action::Reconnect(alloc::string::String)
+pub ratspeak_bridge::page::Action::RestartNetwork
+pub ratspeak_bridge::page::Action::Resume(alloc::string::String)
+impl ratspeak_bridge::page::Action
+pub fn ratspeak_bridge::page::Action::interface(&self) -> core::option::Option<&str>
+pub fn ratspeak_bridge::page::Action::parse(&str) -> core::option::Option<Self>
+pub fn ratspeak_bridge::page::Action::value(&self) -> alloc::string::String
+pub enum ratspeak_bridge::page::Failure
+pub ratspeak_bridge::page::Failure::BadReply
+pub ratspeak_bridge::page::Failure::Radio
+pub ratspeak_bridge::page::Failure::Refused(ratspeak_bridge::wire::ErrorCode)
+pub ratspeak_bridge::page::Failure::Timeout
+pub ratspeak_bridge::page::Failure::Unreachable
+pub enum ratspeak_bridge::page::Handled
+pub ratspeak_bridge::page::Handled::Action(ratspeak_bridge::page::Action)
+pub ratspeak_bridge::page::Handled::Response(alloc::vec::Vec<u8>)
+impl ratspeak_bridge::page::Handled
+pub fn ratspeak_bridge::page::Handled::into_response(self) -> core::option::Option<alloc::vec::Vec<u8>>
+pub enum ratspeak_bridge::page::InterfaceKind
+pub ratspeak_bridge::page::InterfaceKind::Bluetooth
+pub ratspeak_bridge::page::InterfaceKind::Internet
+pub ratspeak_bridge::page::InterfaceKind::LocalNetwork
+pub ratspeak_bridge::page::InterfaceKind::Other
+pub ratspeak_bridge::page::InterfaceKind::Radio
+pub ratspeak_bridge::page::InterfaceKind::Server
+impl ratspeak_bridge::page::InterfaceKind
+pub fn ratspeak_bridge::page::InterfaceKind::label(self) -> &'static str
+pub fn ratspeak_bridge::page::InterfaceKind::per_interface(self) -> bool
+pub enum ratspeak_bridge::page::InterfaceState
+pub ratspeak_bridge::page::InterfaceState::Connecting
+pub ratspeak_bridge::page::InterfaceState::Off
+pub ratspeak_bridge::page::InterfaceState::Paused
+pub ratspeak_bridge::page::InterfaceState::Up
+impl ratspeak_bridge::page::InterfaceState
+pub fn ratspeak_bridge::page::InterfaceState::label(self) -> &'static str
+pub enum ratspeak_bridge::page::Method
+pub ratspeak_bridge::page::Method::Get
+pub ratspeak_bridge::page::Method::Head
+pub ratspeak_bridge::page::Method::Post
+pub enum ratspeak_bridge::page::Notice
+pub ratspeak_bridge::page::Notice::Announced
+pub ratspeak_bridge::page::Notice::BluetoothPeerOff
+pub ratspeak_bridge::page::Notice::BluetoothPeerOn
+pub ratspeak_bridge::page::Notice::Busy
+pub ratspeak_bridge::page::Notice::Failed
+pub ratspeak_bridge::page::Notice::LocalNetworkOff
+pub ratspeak_bridge::page::Notice::LocalNetworkOn
+pub ratspeak_bridge::page::Notice::OwnConnection
+pub ratspeak_bridge::page::Notice::Paused
+pub ratspeak_bridge::page::Notice::Reconnecting
+pub ratspeak_bridge::page::Notice::Restarting
+pub ratspeak_bridge::page::Notice::Resumed
+pub ratspeak_bridge::page::Notice::Stale
+pub ratspeak_bridge::page::Notice::TooMany
+impl ratspeak_bridge::page::Notice
+pub fn ratspeak_bridge::page::Notice::code(self) -> &'static str
+pub fn ratspeak_bridge::page::Notice::done(self) -> bool
+pub fn ratspeak_bridge::page::Notice::from_code(&str) -> core::option::Option<Self>
+pub fn ratspeak_bridge::page::Notice::text(self) -> &'static str
+pub enum ratspeak_bridge::page::ParseError
+pub ratspeak_bridge::page::ParseError::Body
+pub ratspeak_bridge::page::ParseError::Incomplete
+pub ratspeak_bridge::page::ParseError::Malformed
+pub ratspeak_bridge::page::ParseError::MediaType
+pub ratspeak_bridge::page::ParseError::Method
+pub ratspeak_bridge::page::ParseError::TooLarge
+impl ratspeak_bridge::page::ParseError
+pub fn ratspeak_bridge::page::ParseError::status(self) -> core::option::Option<u16>
+pub struct ratspeak_bridge::page::ActionLimits
+impl ratspeak_bridge::page::ActionLimits
+pub fn ratspeak_bridge::page::ActionLimits::forget(&mut self, &ratspeak_bridge::PhoneId)
+pub fn ratspeak_bridge::page::ActionLimits::new() -> Self
+pub fn ratspeak_bridge::page::ActionLimits::take(&mut self, ratspeak_bridge::PhoneId, u64) -> bool
+pub struct ratspeak_bridge::page::DeviceFacts
+pub ratspeak_bridge::page::DeviceFacts::bluetooth_peer: core::option::Option<bool>
+pub ratspeak_bridge::page::DeviceFacts::interfaces: alloc::vec::Vec<ratspeak_bridge::page::InterfaceFacts>
+pub ratspeak_bridge::page::DeviceFacts::last_announce: core::option::Option<core::time::Duration>
+pub ratspeak_bridge::page::DeviceFacts::local_network: core::option::Option<bool>
+pub ratspeak_bridge::page::DeviceFacts::name: alloc::string::String
+pub ratspeak_bridge::page::DeviceFacts::path: core::option::Option<ratspeak_bridge::page::PathFacts>
+pub ratspeak_bridge::page::DeviceFacts::phone_kind: core::option::Option<ratspeak_bridge::page::InterfaceKind>
+pub ratspeak_bridge::page::DeviceFacts::uptime: core::time::Duration
+pub ratspeak_bridge::page::DeviceFacts::version: alloc::string::String
+pub struct ratspeak_bridge::page::Form
+pub ratspeak_bridge::page::Form::action: ratspeak_bridge::page::Action
+pub ratspeak_bridge::page::Form::token: alloc::string::String
+impl ratspeak_bridge::page::Form
+pub fn ratspeak_bridge::page::Form::parse(&[u8]) -> core::option::Option<Self>
+pub struct ratspeak_bridge::page::FormToken(_)
+impl ratspeak_bridge::page::FormToken
+pub fn ratspeak_bridge::page::FormToken::generate() -> Self
+pub fn ratspeak_bridge::page::FormToken::matches(&self, &str) -> bool
+pub fn ratspeak_bridge::page::FormToken::to_text(&self) -> alloc::string::String
+impl core::fmt::Debug for ratspeak_bridge::page::FormToken
+pub fn ratspeak_bridge::page::FormToken::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl serde_core::ser::Serialize for ratspeak_bridge::page::FormToken
+pub fn ratspeak_bridge::page::FormToken::serialize<S: serde_core::ser::Serializer>(&self, S) -> core::result::Result<<S as serde_core::ser::Serializer>::Ok, <S as serde_core::ser::Serializer>::Error>
+impl<'de> serde_core::de::Deserialize<'de> for ratspeak_bridge::page::FormToken
+pub fn ratspeak_bridge::page::FormToken::deserialize<D: serde_core::de::Deserializer<'de>>(D) -> core::result::Result<Self, <D as serde_core::de::Deserializer>::Error>
+pub struct ratspeak_bridge::page::InterfaceFacts
+pub ratspeak_bridge::page::InterfaceFacts::id: alloc::string::String
+pub ratspeak_bridge::page::InterfaceFacts::kind: ratspeak_bridge::page::InterfaceKind
+pub ratspeak_bridge::page::InterfaceFacts::name: alloc::string::String
+pub ratspeak_bridge::page::InterfaceFacts::phone_uses: bool
+pub ratspeak_bridge::page::InterfaceFacts::rx: u64
+pub ratspeak_bridge::page::InterfaceFacts::state: ratspeak_bridge::page::InterfaceState
+pub ratspeak_bridge::page::InterfaceFacts::tx: u64
+pub struct ratspeak_bridge::page::LoginCode(pub [u8; 16])
+impl ratspeak_bridge::page::LoginCode
+pub fn ratspeak_bridge::page::LoginCode::generate() -> Self
+pub fn ratspeak_bridge::page::LoginCode::parse(&str) -> core::option::Option<Self>
+pub fn ratspeak_bridge::page::LoginCode::to_text(&self) -> alloc::string::String
+impl core::fmt::Debug for ratspeak_bridge::page::LoginCode
+pub fn ratspeak_bridge::page::LoginCode::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+pub struct ratspeak_bridge::page::MemoryLoginCodes
+impl ratspeak_bridge::page::MemoryLoginCodes
+pub fn ratspeak_bridge::page::MemoryLoginCodes::is_empty(&self) -> bool
+pub fn ratspeak_bridge::page::MemoryLoginCodes::len(&self) -> usize
+pub fn ratspeak_bridge::page::MemoryLoginCodes::new() -> Self
+pub fn ratspeak_bridge::page::MemoryLoginCodes::revoke_phone(&mut self, &ratspeak_bridge::PhoneId)
+impl ratspeak_bridge::page::LoginCodeStore for ratspeak_bridge::page::MemoryLoginCodes
+pub fn ratspeak_bridge::page::MemoryLoginCodes::issue(&mut self, ratspeak_bridge::PhoneId, u64) -> ratspeak_bridge::page::LoginCode
+pub fn ratspeak_bridge::page::MemoryLoginCodes::redeem(&mut self, &ratspeak_bridge::page::LoginCode, &ratspeak_bridge::PhoneId, u64) -> bool
+pub struct ratspeak_bridge::page::MemorySessions
+impl ratspeak_bridge::page::MemorySessions
+pub fn ratspeak_bridge::page::MemorySessions::from_records(alloc::vec::Vec<ratspeak_bridge::page::SessionRecord>, u64) -> Self
+pub fn ratspeak_bridge::page::MemorySessions::new() -> Self
+pub fn ratspeak_bridge::page::MemorySessions::prune(&mut self, u64)
+pub fn ratspeak_bridge::page::MemorySessions::records(&self) -> &[ratspeak_bridge::page::SessionRecord]
+pub fn ratspeak_bridge::page::MemorySessions::take_changed(&mut self) -> bool
+impl ratspeak_bridge::page::SessionStore for ratspeak_bridge::page::MemorySessions
+pub fn ratspeak_bridge::page::MemorySessions::check(&mut self, &ratspeak_bridge::page::SessionToken, &ratspeak_bridge::PhoneId, u64) -> core::option::Option<ratspeak_bridge::page::FormToken>
+pub fn ratspeak_bridge::page::MemorySessions::create(&mut self, ratspeak_bridge::PhoneId, u64) -> ratspeak_bridge::page::SessionToken
+pub fn ratspeak_bridge::page::MemorySessions::revoke_phone(&mut self, &ratspeak_bridge::PhoneId)
+pub struct ratspeak_bridge::page::PageContext<'a>
+pub ratspeak_bridge::page::PageContext::address: core::net::ip_addr::Ipv6Addr
+pub ratspeak_bridge::page::PageContext::can_change: bool
+pub ratspeak_bridge::page::PageContext::codes: &'a mut dyn ratspeak_bridge::page::LoginCodeStore
+pub ratspeak_bridge::page::PageContext::facts: &'a ratspeak_bridge::page::DeviceFacts
+pub ratspeak_bridge::page::PageContext::now: u64
+pub ratspeak_bridge::page::PageContext::phone: ratspeak_bridge::PhoneId
+pub ratspeak_bridge::page::PageContext::sessions: &'a mut dyn ratspeak_bridge::page::SessionStore
+pub struct ratspeak_bridge::page::PageServer
+impl ratspeak_bridge::page::PageServer
+pub fn ratspeak_bridge::page::PageServer::handle(&[u8], &mut ratspeak_bridge::page::PageContext<'_>) -> ratspeak_bridge::page::Handled
+pub struct ratspeak_bridge::page::PathFacts
+pub ratspeak_bridge::page::PathFacts::hops: core::option::Option<u8>
+pub ratspeak_bridge::page::PathFacts::interface: core::option::Option<alloc::string::String>
+pub ratspeak_bridge::page::PathFacts::rtt: core::option::Option<core::time::Duration>
+pub struct ratspeak_bridge::page::Request<'a>
+pub ratspeak_bridge::page::Request::content_length: usize
+pub ratspeak_bridge::page::Request::content_type: core::option::Option<&'a str>
+pub ratspeak_bridge::page::Request::cookies: alloc::vec::Vec<&'a str>
+pub ratspeak_bridge::page::Request::fetch_site: core::option::Option<&'a str>
+pub ratspeak_bridge::page::Request::head_len: usize
+pub ratspeak_bridge::page::Request::host: core::option::Option<&'a str>
+pub ratspeak_bridge::page::Request::method: ratspeak_bridge::page::Method
+pub ratspeak_bridge::page::Request::origins: alloc::vec::Vec<&'a str>
+pub ratspeak_bridge::page::Request::target: &'a str
+impl ratspeak_bridge::page::Request<'_>
+pub fn ratspeak_bridge::page::Request<'_>::body<'b>(&self, &'b [u8]) -> core::option::Option<&'b [u8]>
+pub fn ratspeak_bridge::page::Request<'_>::total_len(&self) -> usize
+pub struct ratspeak_bridge::page::SessionRecord
+pub ratspeak_bridge::page::SessionRecord::created: u64
+pub ratspeak_bridge::page::SessionRecord::form: ratspeak_bridge::page::FormToken
+pub ratspeak_bridge::page::SessionRecord::hash: [u8; 32]
+pub ratspeak_bridge::page::SessionRecord::last_used: u64
+pub ratspeak_bridge::page::SessionRecord::phone: ratspeak_bridge::PhoneId
+pub struct ratspeak_bridge::page::SessionToken(_)
+impl ratspeak_bridge::page::SessionToken
+pub fn ratspeak_bridge::page::SessionToken::from_cookie_value(&str) -> core::option::Option<Self>
+pub fn ratspeak_bridge::page::SessionToken::generate() -> Self
+pub fn ratspeak_bridge::page::SessionToken::hash(&self) -> [u8; 32]
+pub fn ratspeak_bridge::page::SessionToken::to_cookie_value(&self) -> alloc::string::String
+impl core::fmt::Debug for ratspeak_bridge::page::SessionToken
+pub fn ratspeak_bridge::page::SessionToken::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+pub const ratspeak_bridge::page::COOKIE: &str
+pub const ratspeak_bridge::page::FORM_CONTENT_TYPE: &str
+pub trait ratspeak_bridge::page::LoginCodeStore
+pub fn ratspeak_bridge::page::LoginCodeStore::issue(&mut self, ratspeak_bridge::PhoneId, u64) -> ratspeak_bridge::page::LoginCode
+pub fn ratspeak_bridge::page::LoginCodeStore::redeem(&mut self, &ratspeak_bridge::page::LoginCode, &ratspeak_bridge::PhoneId, u64) -> bool
+impl ratspeak_bridge::page::LoginCodeStore for ratspeak_bridge::page::MemoryLoginCodes
+pub fn ratspeak_bridge::page::MemoryLoginCodes::issue(&mut self, ratspeak_bridge::PhoneId, u64) -> ratspeak_bridge::page::LoginCode
+pub fn ratspeak_bridge::page::MemoryLoginCodes::redeem(&mut self, &ratspeak_bridge::page::LoginCode, &ratspeak_bridge::PhoneId, u64) -> bool
+pub trait ratspeak_bridge::page::SessionStore
+pub fn ratspeak_bridge::page::SessionStore::check(&mut self, &ratspeak_bridge::page::SessionToken, &ratspeak_bridge::PhoneId, u64) -> core::option::Option<ratspeak_bridge::page::FormToken>
+pub fn ratspeak_bridge::page::SessionStore::create(&mut self, ratspeak_bridge::PhoneId, u64) -> ratspeak_bridge::page::SessionToken
+pub fn ratspeak_bridge::page::SessionStore::revoke_phone(&mut self, &ratspeak_bridge::PhoneId)
+impl ratspeak_bridge::page::SessionStore for ratspeak_bridge::page::MemorySessions
+pub fn ratspeak_bridge::page::MemorySessions::check(&mut self, &ratspeak_bridge::page::SessionToken, &ratspeak_bridge::PhoneId, u64) -> core::option::Option<ratspeak_bridge::page::FormToken>
+pub fn ratspeak_bridge::page::MemorySessions::create(&mut self, ratspeak_bridge::PhoneId, u64) -> ratspeak_bridge::page::SessionToken
+pub fn ratspeak_bridge::page::MemorySessions::revoke_phone(&mut self, &ratspeak_bridge::PhoneId)
+pub fn ratspeak_bridge::page::action_redirect(ratspeak_bridge::page::Notice) -> alloc::vec::Vec<u8>
+pub fn ratspeak_bridge::page::failure_response(ratspeak_bridge::page::Failure, ratspeak_bridge::page::Method) -> alloc::vec::Vec<u8>
+pub fn ratspeak_bridge::page::is_icon_request(&str) -> bool
+pub fn ratspeak_bridge::page::login_url(&core::net::ip_addr::Ipv6Addr, &ratspeak_bridge::page::LoginCode) -> alloc::string::String
+pub fn ratspeak_bridge::page::minimal_request(&ratspeak_bridge::page::Request<'_>, &[u8]) -> core::option::Option<alloc::vec::Vec<u8>>
+pub fn ratspeak_bridge::page::parse_request(&[u8]) -> core::result::Result<ratspeak_bridge::page::Request<'_>, ratspeak_bridge::page::ParseError>
+pub mod ratspeak_bridge::pairing
+pub enum ratspeak_bridge::pairing::PairEvent
+pub ratspeak_bridge::pairing::PairEvent::Approved
+pub ratspeak_bridge::pairing::PairEvent::Approved::name: alloc::string::String
+pub ratspeak_bridge::pairing::PairEvent::Approved::phone: ratspeak_bridge::PhoneId
+pub ratspeak_bridge::pairing::PairEvent::Requested
+pub ratspeak_bridge::pairing::PairEvent::Requested::name: alloc::string::String
+pub ratspeak_bridge::pairing::PairEvent::Requested::phone: ratspeak_bridge::PhoneId
+pub enum ratspeak_bridge::pairing::PairingCodeError
+pub ratspeak_bridge::pairing::PairingCodeError::Malformed
+pub ratspeak_bridge::pairing::PairingCodeError::NotPairing
+pub ratspeak_bridge::pairing::PairingCodeError::Version
+impl core::error::Error for ratspeak_bridge::pairing::PairingCodeError
+impl core::fmt::Display for ratspeak_bridge::pairing::PairingCodeError
+pub fn ratspeak_bridge::pairing::PairingCodeError::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+pub struct ratspeak_bridge::pairing::PairingCode
+pub ratspeak_bridge::pairing::PairingCode::dest_hash: [u8; 16]
+pub ratspeak_bridge::pairing::PairingCode::secret: [u8; 10]
+impl ratspeak_bridge::pairing::PairingCode
+pub fn ratspeak_bridge::pairing::PairingCode::generate([u8; 16]) -> Self
+pub fn ratspeak_bridge::pairing::PairingCode::parse(&str) -> core::result::Result<Self, ratspeak_bridge::pairing::PairingCodeError>
+pub fn ratspeak_bridge::pairing::PairingCode::to_text(&self) -> alloc::string::String
+impl core::fmt::Debug for ratspeak_bridge::pairing::PairingCode
+pub fn ratspeak_bridge::pairing::PairingCode::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+pub struct ratspeak_bridge::pairing::PairingWindow
+impl ratspeak_bridge::pairing::PairingWindow
+pub fn ratspeak_bridge::pairing::PairingWindow::answer(&mut self, &ratspeak_bridge::PhoneId, bool, u64) -> bool
+pub fn ratspeak_bridge::pairing::PairingWindow::approves_automatically(&self) -> bool
+pub fn ratspeak_bridge::pairing::PairingWindow::expires_at(&self) -> u64
+pub fn ratspeak_bridge::pairing::PairingWindow::forget(&mut self, &ratspeak_bridge::PhoneId)
+pub fn ratspeak_bridge::pairing::PairingWindow::is_expired(&self, u64) -> bool
+pub fn ratspeak_bridge::pairing::PairingWindow::new(&ratspeak_bridge::pairing::PairingCode, impl core::convert::Into<alloc::string::String>, u64, u64, bool) -> Self
+pub fn ratspeak_bridge::pairing::PairingWindow::open(&ratspeak_bridge::pairing::PairingCode, impl core::convert::Into<alloc::string::String>, u64) -> Self
+pub fn ratspeak_bridge::pairing::PairingWindow::pending(&self, u64) -> core::option::Option<(ratspeak_bridge::PhoneId, &str)>
+pub fn ratspeak_bridge::pairing::PairingWindow::secret(&self) -> &[u8; 10]
+pub fn ratspeak_bridge::pairing::PairingWindow::submit(&mut self, ratspeak_bridge::PhoneId, &ratspeak_bridge::wire::PairRequest, u64) -> (ratspeak_bridge::wire::PairReply, core::option::Option<ratspeak_bridge::pairing::PairEvent>)
+impl core::fmt::Debug for ratspeak_bridge::pairing::PairingWindow
+pub fn ratspeak_bridge::pairing::PairingWindow::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+pub const ratspeak_bridge::pairing::QR_SCHEME: &str
+pub fn ratspeak_bridge::pairing::comparison_code(&[u8; 64], &[u8; 64], &[u8; 10]) -> u32
+pub fn ratspeak_bridge::pairing::format_comparison_code(u32) -> alloc::string::String
+pub fn ratspeak_bridge::pairing::secrets_match(&[u8; 10], &[u8; 10]) -> bool
+pub mod ratspeak_bridge::phone
+pub enum ratspeak_bridge::phone::Event
+pub ratspeak_bridge::phone::Event::Closed
+pub ratspeak_bridge::phone::Event::Closed::conn: ratspeak_bridge::phone::ConnId
+pub ratspeak_bridge::phone::Event::PageRequest
+pub ratspeak_bridge::phone::Event::PageRequest::conn: ratspeak_bridge::phone::ConnId
+pub ratspeak_bridge::phone::Event::PageRequest::device: core::net::ip_addr::Ipv6Addr
+pub ratspeak_bridge::phone::Event::PageRequest::method: ratspeak_bridge::page::Method
+pub ratspeak_bridge::phone::Event::PageRequest::request: alloc::vec::Vec<u8>
+pub struct ratspeak_bridge::phone::ConnId(_)
+pub struct ratspeak_bridge::phone::PhoneStack
+impl ratspeak_bridge::phone::PhoneStack
+pub fn ratspeak_bridge::phone::PhoneStack::connections(&self) -> usize
+pub fn ratspeak_bridge::phone::PhoneStack::fail(&mut self, ratspeak_bridge::phone::ConnId) -> bool
+pub fn ratspeak_bridge::phone::PhoneStack::held_bytes(&self) -> usize
+pub fn ratspeak_bridge::phone::PhoneStack::input(&mut self, &[u8], std::time::Instant)
+pub fn ratspeak_bridge::phone::PhoneStack::new(std::time::Instant) -> Self
+pub fn ratspeak_bridge::phone::PhoneStack::next_poll(&mut self, std::time::Instant) -> core::option::Option<std::time::Instant>
+pub fn ratspeak_bridge::phone::PhoneStack::output(&mut self) -> core::option::Option<alloc::vec::Vec<u8>>
+pub fn ratspeak_bridge::phone::PhoneStack::poll(&mut self, std::time::Instant) -> alloc::vec::Vec<ratspeak_bridge::phone::Event>
+pub fn ratspeak_bridge::phone::PhoneStack::respond(&mut self, ratspeak_bridge::phone::ConnId, alloc::vec::Vec<u8>) -> bool
+pub fn ratspeak_bridge::phone::PhoneStack::set_devices(&mut self, &[core::net::ip_addr::Ipv6Addr])
+pub fn ratspeak_bridge::phone::PhoneStack::shed(&mut self, std::time::Instant)
+pub fn ratspeak_bridge::phone::PhoneStack::stats(&self) -> ratspeak_bridge::phone::Stats
+pub fn ratspeak_bridge::phone::PhoneStack::trace(&self) -> alloc::vec::Vec<alloc::string::String>
+pub struct ratspeak_bridge::phone::Stats
+pub ratspeak_bridge::phone::Stats::accepted: u64
+pub ratspeak_bridge::phone::Stats::bad_tcp: u64
+pub ratspeak_bridge::phone::Stats::icmp_errors: u64
+pub ratspeak_bridge::phone::Stats::last_wrong_source: core::option::Option<core::net::ip_addr::Ipv6Addr>
+pub ratspeak_bridge::phone::Stats::not_ipv6: u64
+pub ratspeak_bridge::phone::Stats::outside_prefix: u64
+pub ratspeak_bridge::phone::Stats::packets: u64
+pub ratspeak_bridge::phone::Stats::requests: u64
+pub ratspeak_bridge::phone::Stats::resets: u64
+pub ratspeak_bridge::phone::Stats::sent: u64
+pub ratspeak_bridge::phone::Stats::wrong_source: u64
+pub mod ratspeak_bridge::wire
+pub enum ratspeak_bridge::wire::ErrorCode
+pub ratspeak_bridge::wire::ErrorCode::Bad
+pub ratspeak_bridge::wire::ErrorCode::Busy
+pub ratspeak_bridge::wire::ErrorCode::Closed
+pub ratspeak_bridge::wire::ErrorCode::Full
+pub ratspeak_bridge::wire::ErrorCode::Size
+pub ratspeak_bridge::wire::ErrorCode::Unknown
+pub ratspeak_bridge::wire::ErrorCode::Unpaired
+pub ratspeak_bridge::wire::ErrorCode::Version
+impl ratspeak_bridge::wire::ErrorCode
+pub fn ratspeak_bridge::wire::ErrorCode::as_str(self) -> &'static str
+pub fn ratspeak_bridge::wire::ErrorCode::encode(self) -> alloc::vec::Vec<u8>
+pub fn ratspeak_bridge::wire::ErrorCode::parse(&str) -> Self
+pub fn ratspeak_bridge::wire::ErrorCode::to_value(self) -> rmpv::Value
+pub enum ratspeak_bridge::wire::LoginReply
+pub ratspeak_bridge::wire::LoginReply::Code
+pub ratspeak_bridge::wire::LoginReply::Code::code: [u8; 16]
+pub ratspeak_bridge::wire::LoginReply::Code::ttl: u32
+pub ratspeak_bridge::wire::LoginReply::Error(ratspeak_bridge::wire::ErrorCode)
+impl ratspeak_bridge::wire::LoginReply
+pub fn ratspeak_bridge::wire::LoginReply::decode(&[u8]) -> core::result::Result<Self, ratspeak_bridge::wire::WireError>
+pub fn ratspeak_bridge::wire::LoginReply::encode(&self) -> alloc::vec::Vec<u8>
+pub fn ratspeak_bridge::wire::LoginReply::from_value(&rmpv::Value) -> core::result::Result<Self, ratspeak_bridge::wire::WireError>
+pub fn ratspeak_bridge::wire::LoginReply::to_value(&self) -> rmpv::Value
+pub enum ratspeak_bridge::wire::PageReply
+pub ratspeak_bridge::wire::PageReply::Error(ratspeak_bridge::wire::ErrorCode)
+pub ratspeak_bridge::wire::PageReply::Http(alloc::vec::Vec<u8>)
+impl ratspeak_bridge::wire::PageReply
+pub fn ratspeak_bridge::wire::PageReply::from_value(rmpv::Value) -> core::result::Result<Self, ratspeak_bridge::wire::WireError>
+pub fn ratspeak_bridge::wire::PageReply::packed(alloc::vec::Vec<u8>) -> rmpv::Value
+pub fn ratspeak_bridge::wire::PageReply::to_value(&self) -> rmpv::Value
+pub enum ratspeak_bridge::wire::PairReply
+pub ratspeak_bridge::wire::PairReply::Error(ratspeak_bridge::wire::ErrorCode)
+pub ratspeak_bridge::wire::PairReply::State
+pub ratspeak_bridge::wire::PairReply::State::name: alloc::string::String
+pub ratspeak_bridge::wire::PairReply::State::state: ratspeak_bridge::wire::PairState
+impl ratspeak_bridge::wire::PairReply
+pub fn ratspeak_bridge::wire::PairReply::decode(&[u8]) -> core::result::Result<Self, ratspeak_bridge::wire::WireError>
+pub fn ratspeak_bridge::wire::PairReply::encode(&self) -> alloc::vec::Vec<u8>
+pub fn ratspeak_bridge::wire::PairReply::from_value(&rmpv::Value) -> core::result::Result<Self, ratspeak_bridge::wire::WireError>
+pub fn ratspeak_bridge::wire::PairReply::to_value(&self) -> rmpv::Value
+pub enum ratspeak_bridge::wire::PairState
+pub ratspeak_bridge::wire::PairState::Approved
+pub ratspeak_bridge::wire::PairState::Expired
+pub ratspeak_bridge::wire::PairState::Pending
+pub ratspeak_bridge::wire::PairState::Refused
+impl ratspeak_bridge::wire::PairState
+pub fn ratspeak_bridge::wire::PairState::as_str(self) -> &'static str
+pub enum ratspeak_bridge::wire::WireError
+pub ratspeak_bridge::wire::WireError::Malformed
+pub ratspeak_bridge::wire::WireError::Size
+pub ratspeak_bridge::wire::WireError::Version
+impl ratspeak_bridge::wire::WireError
+pub fn ratspeak_bridge::wire::WireError::code(self) -> ratspeak_bridge::wire::ErrorCode
+impl core::error::Error for ratspeak_bridge::wire::WireError
+impl core::fmt::Display for ratspeak_bridge::wire::WireError
+pub fn ratspeak_bridge::wire::WireError::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+pub struct ratspeak_bridge::wire::LoginRequest
+impl ratspeak_bridge::wire::LoginRequest
+pub fn ratspeak_bridge::wire::LoginRequest::decode(&[u8]) -> core::result::Result<Self, ratspeak_bridge::wire::WireError>
+pub fn ratspeak_bridge::wire::LoginRequest::encode(&self) -> alloc::vec::Vec<u8>
+pub fn ratspeak_bridge::wire::LoginRequest::from_value(&rmpv::Value) -> core::result::Result<Self, ratspeak_bridge::wire::WireError>
+pub fn ratspeak_bridge::wire::LoginRequest::to_value(&self) -> rmpv::Value
+pub struct ratspeak_bridge::wire::PairRequest
+pub ratspeak_bridge::wire::PairRequest::name: alloc::string::String
+pub ratspeak_bridge::wire::PairRequest::secret: [u8; 10]
+impl ratspeak_bridge::wire::PairRequest
+pub fn ratspeak_bridge::wire::PairRequest::decode(&[u8]) -> core::result::Result<Self, ratspeak_bridge::wire::WireError>
+pub fn ratspeak_bridge::wire::PairRequest::encode(&self) -> alloc::vec::Vec<u8>
+pub fn ratspeak_bridge::wire::PairRequest::from_value(&rmpv::Value) -> core::result::Result<Self, ratspeak_bridge::wire::WireError>
+pub fn ratspeak_bridge::wire::PairRequest::to_value(&self) -> rmpv::Value
+pub const ratspeak_bridge::wire::PATH_LOGIN: &str
+pub const ratspeak_bridge::wire::PATH_PAGE: &str
+pub const ratspeak_bridge::wire::PATH_PAIR: &str
+pub const ratspeak_bridge::wire::VERSION: u64
+pub fn ratspeak_bridge::wire::decode(&[u8]) -> core::result::Result<rmpv::Value, ratspeak_bridge::wire::WireError>
+pub fn ratspeak_bridge::wire::encode(&rmpv::Value) -> alloc::vec::Vec<u8>
+pub fn ratspeak_bridge::wire::page_request_from_value(&rmpv::Value) -> core::result::Result<&[u8], ratspeak_bridge::wire::WireError>
+pub fn ratspeak_bridge::wire::page_request_value(&[u8]) -> core::result::Result<rmpv::Value, ratspeak_bridge::wire::WireError>
+pub struct ratspeak_bridge::PhoneId(pub [u8; 16])
+impl core::fmt::Debug for ratspeak_bridge::PhoneId
+pub fn ratspeak_bridge::PhoneId::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl serde_core::ser::Serialize for ratspeak_bridge::PhoneId
+pub fn ratspeak_bridge::PhoneId::serialize<S: serde_core::ser::Serializer>(&self, S) -> core::result::Result<<S as serde_core::ser::Serializer>::Ok, <S as serde_core::ser::Serializer>::Error>
+impl<'de> serde_core::de::Deserialize<'de> for ratspeak_bridge::PhoneId
+pub fn ratspeak_bridge::PhoneId::deserialize<D: serde_core::de::Deserializer<'de>>(D) -> core::result::Result<Self, <D as serde_core::de::Deserializer>::Error>

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>LSUIElement</key>
+	<true/>
+	<key>NSBluetoothAlwaysUsageDescription</key>
+	<string>Ratspeak Core uses Bluetooth to connect to radios and nearby phones when you turn them on.</string>
+	<key>NSBluetoothPeripheralUsageDescription</key>
+	<string>Ratspeak Core uses Bluetooth to connect to radios and nearby phones when you turn them on.</string>
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>Required when you enable a TCP, Local, or Bluetooth Peer interface in Network settings so Ratspeak Core can reach other nodes on your local network.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Ratspeak Core uses your microphone for voice calls and voice messages.</string>
+</dict>
+</plist>

@@ -1,0 +1,45 @@
+pub mod ratspeak_diagnostics
+pub mod ratspeak_diagnostics::diagnostic_writer
+pub struct ratspeak_diagnostics::diagnostic_writer::DiagnosticFileRuntime
+impl ratspeak_diagnostics::diagnostic_writer::DiagnosticFileRuntime
+pub fn ratspeak_diagnostics::diagnostic_writer::DiagnosticFileRuntime::dropped_counter(&self) -> ratspeak_diagnostics::diagnostic_writer::DroppedLogLines
+pub fn ratspeak_diagnostics::diagnostic_writer::DiagnosticFileRuntime::make_writer(&self) -> ratspeak_diagnostics::diagnostic_writer::DiagnosticMakeWriter
+pub fn ratspeak_diagnostics::diagnostic_writer::DiagnosticFileRuntime::shutdown(self) -> core::io::error::Result<()>
+pub fn ratspeak_diagnostics::diagnostic_writer::DiagnosticFileRuntime::start(&std::path::Path) -> core::io::error::Result<Self>
+impl core::ops::drop::Drop for ratspeak_diagnostics::diagnostic_writer::DiagnosticFileRuntime
+pub fn ratspeak_diagnostics::diagnostic_writer::DiagnosticFileRuntime::drop(&mut self)
+pub struct ratspeak_diagnostics::diagnostic_writer::DiagnosticMakeWriter
+impl ratspeak_diagnostics::diagnostic_writer::DiagnosticMakeWriter
+pub fn ratspeak_diagnostics::diagnostic_writer::DiagnosticMakeWriter::record_writer(&self) -> ratspeak_diagnostics::diagnostic_writer::DiagnosticRecordWriter
+pub struct ratspeak_diagnostics::diagnostic_writer::DiagnosticRecordWriter
+impl core::io::write::Write for ratspeak_diagnostics::diagnostic_writer::DiagnosticRecordWriter
+pub fn ratspeak_diagnostics::diagnostic_writer::DiagnosticRecordWriter::flush(&mut self) -> core::io::error::Result<()>
+pub fn ratspeak_diagnostics::diagnostic_writer::DiagnosticRecordWriter::write(&mut self, &[u8]) -> core::io::error::Result<usize>
+impl core::ops::drop::Drop for ratspeak_diagnostics::diagnostic_writer::DiagnosticRecordWriter
+pub fn ratspeak_diagnostics::diagnostic_writer::DiagnosticRecordWriter::drop(&mut self)
+pub struct ratspeak_diagnostics::diagnostic_writer::DroppedLogLines(_)
+impl ratspeak_diagnostics::diagnostic_writer::DroppedLogLines
+pub fn ratspeak_diagnostics::diagnostic_writer::DroppedLogLines::get(&self) -> usize
+pub const ratspeak_diagnostics::diagnostic_writer::ACTIVE_LOG_NAME: &str
+pub const ratspeak_diagnostics::diagnostic_writer::ARCHIVE_COUNT: usize
+pub const ratspeak_diagnostics::diagnostic_writer::MAX_FILE_BYTES: u64
+pub const ratspeak_diagnostics::diagnostic_writer::MAX_RECORD_BYTES: usize
+pub const ratspeak_diagnostics::diagnostic_writer::WRITER_QUEUE_RECORDS: usize
+pub mod ratspeak_diagnostics::diagnostics
+pub fn ratspeak_diagnostics::diagnostics::field_allowed(&str) -> bool
+pub fn ratspeak_diagnostics::diagnostics::metadata_allowed(&tracing_core::metadata::Metadata<'_>) -> bool
+pub fn ratspeak_diagnostics::diagnostics::target_allowed(&str) -> bool
+pub struct ratspeak_diagnostics::TracingGuard
+impl ratspeak_diagnostics::TracingGuard
+pub fn ratspeak_diagnostics::TracingGuard::shutdown(&mut self)
+pub fn ratspeak_diagnostics::diagnostics_enabled() -> bool
+pub fn ratspeak_diagnostics::env_flag(&str) -> bool
+pub fn ratspeak_diagnostics::field_allowed(&str) -> bool
+pub fn ratspeak_diagnostics::file_log_directory() -> core::option::Option<std::path::PathBuf>
+pub fn ratspeak_diagnostics::file_log_enabled() -> bool
+pub fn ratspeak_diagnostics::file_log_tail(usize) -> core::io::error::Result<alloc::string::String>
+pub fn ratspeak_diagnostics::file_log_tails(usize) -> core::io::error::Result<alloc::vec::Vec<(alloc::string::String, alloc::string::String)>>
+pub fn ratspeak_diagnostics::init(&str) -> ratspeak_diagnostics::TracingGuard
+pub fn ratspeak_diagnostics::init_in(&std::path::Path, &str) -> ratspeak_diagnostics::TracingGuard
+pub fn ratspeak_diagnostics::metadata_allowed(&tracing_core::metadata::Metadata<'_>) -> bool
+pub fn ratspeak_diagnostics::set_file_log(bool) -> core::io::error::Result<()>

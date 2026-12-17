@@ -1,0 +1,24 @@
+[package]
+name = "ratspeak-api"
+description = "Typed contract between the Ratspeak Core host and its clients"
+version.workspace = true
+edition.workspace = true
+license-file.workspace = true
+rust-version.workspace = true
+# Published to crates.io so any client can speak to the host.
+publish = true
+repository = "https://github.com/ratspeak/ratspeak-core"
+
+[features]
+# JSON Schemas of every contract type, for the wire-contract snapshot (`wire`).
+schema = ["dep:schemars"]
+
+[dependencies]
+schemars = { version = "1.2", optional = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+zeroize = "1"
+
+[dev-dependencies]
+# The snapshot test needs the schemas.
+ratspeak-api = { path = ".", features = ["schema"] }

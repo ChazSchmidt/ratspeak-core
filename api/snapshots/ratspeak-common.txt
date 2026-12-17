@@ -1,0 +1,288 @@
+pub mod ratspeak_common
+pub mod ratspeak_common::agreement
+pub const ratspeak_common::agreement::PREFERENCE: &str
+pub const ratspeak_common::agreement::PREFERENCES: &str
+pub fn ratspeak_common::agreement::accepted(&serde_json::value::Value) -> bool
+pub fn ratspeak_common::agreement::accepted_in(&std::path::Path) -> bool
+pub fn ratspeak_common::agreement::has_identity_material(&std::path::Path) -> bool
+pub mod ratspeak_common::alloc
+pub struct ratspeak_common::alloc::ZeroizingAllocator<A>(pub A)
+impl<A: core::alloc::global::GlobalAlloc> core::alloc::global::GlobalAlloc for ratspeak_common::alloc::ZeroizingAllocator<A>
+pub unsafe fn ratspeak_common::alloc::ZeroizingAllocator<A>::alloc(&self, core::alloc::layout::Layout) -> *mut u8
+pub unsafe fn ratspeak_common::alloc::ZeroizingAllocator<A>::alloc_zeroed(&self, core::alloc::layout::Layout) -> *mut u8
+pub unsafe fn ratspeak_common::alloc::ZeroizingAllocator<A>::dealloc(&self, *mut u8, core::alloc::layout::Layout)
+pub unsafe fn ratspeak_common::alloc::ZeroizingAllocator<A>::realloc(&self, *mut u8, core::alloc::layout::Layout, usize) -> *mut u8
+pub const ratspeak_common::alloc::WIPE_LIMIT: usize
+pub mod ratspeak_common::bluetooth_peer
+pub const ratspeak_common::bluetooth_peer::BLE_PEER_CLASS: &str
+pub fn ratspeak_common::bluetooth_peer::is_ble_peer_interface(&str, core::option::Option<&str>) -> bool
+pub mod ratspeak_common::channel_share
+pub struct ratspeak_common::channel_share::ChannelShareArgs
+pub ratspeak_common::channel_share::ChannelShareArgs::hub_destination_hash: alloc::string::String
+pub ratspeak_common::channel_share::ChannelShareArgs::room: core::option::Option<alloc::string::String>
+pub struct ratspeak_common::channel_share::ChannelShareTarget
+pub ratspeak_common::channel_share::ChannelShareTarget::format: &'static str
+pub ratspeak_common::channel_share::ChannelShareTarget::hub_destination_hash: alloc::string::String
+pub ratspeak_common::channel_share::ChannelShareTarget::payload: alloc::string::String
+pub ratspeak_common::channel_share::ChannelShareTarget::room: core::option::Option<alloc::string::String>
+pub const ratspeak_common::channel_share::FORMAT: &str
+pub fn ratspeak_common::channel_share::build(&str, core::option::Option<&str>) -> core::result::Result<ratspeak_common::channel_share::ChannelShareTarget, alloc::string::String>
+pub fn ratspeak_common::channel_share::parse(&str) -> core::result::Result<ratspeak_common::channel_share::ChannelShareTarget, alloc::string::String>
+pub mod ratspeak_common::config
+pub struct ratspeak_common::config::DashboardConfig
+pub ratspeak_common::config::DashboardConfig::data_dir: std::path::PathBuf
+pub ratspeak_common::config::DashboardConfig::data_root: std::path::PathBuf
+pub ratspeak_common::config::DashboardConfig::max_log_entries: usize
+pub ratspeak_common::config::DashboardConfig::rns_config_dir: std::path::PathBuf
+pub ratspeak_common::config::DashboardConfig::rns_config_dir_overridden: bool
+impl ratspeak_common::config::DashboardConfig
+pub fn ratspeak_common::config::DashboardConfig::db_path(&self) -> std::path::PathBuf
+pub fn ratspeak_common::config::DashboardConfig::files_dir(&self) -> std::path::PathBuf
+pub fn ratspeak_common::config::DashboardConfig::identities_dir(&self) -> std::path::PathBuf
+pub fn ratspeak_common::config::DashboardConfig::identity_cache_dir(&self, &str) -> std::path::PathBuf
+pub fn ratspeak_common::config::DashboardConfig::identity_files_dir(&self, &str) -> std::path::PathBuf
+pub fn ratspeak_common::config::DashboardConfig::identity_profile_dir(&self, &str) -> std::path::PathBuf
+pub fn ratspeak_common::config::DashboardConfig::identity_rns_config_dir(&self, &str) -> std::path::PathBuf
+pub fn ratspeak_common::config::DashboardConfig::new(std::path::PathBuf) -> Self
+pub fn ratspeak_common::config::DashboardConfig::uses_app_private_rns_config_dir(&self) -> bool
+pub const ratspeak_common::config::LEGACY_RNS_INSTANCE_CONTROL_PORT: u16
+pub const ratspeak_common::config::LEGACY_RNS_SHARED_INSTANCE_PORT: u16
+pub const ratspeak_common::config::RATSPEAK_RNS_CONFIG_DIR_ENV: &str
+pub const ratspeak_common::config::RATSPEAK_RNS_INSTANCE_CONTROL_PORT: u16
+pub const ratspeak_common::config::RATSPEAK_RNS_SHARED_INSTANCE_PORT: u16
+pub mod ratspeak_common::delivery
+pub mod ratspeak_common::delivery::policy
+pub const ratspeak_common::delivery::policy::FOLLOWERS_USE_INBOX_AFTER_DEPOSIT: bool
+pub const ratspeak_common::delivery::policy::INTERFACE_WAKE_MIN_SECS: f64
+pub const ratspeak_common::delivery::policy::LANE_LIMIT: usize
+pub const ratspeak_common::delivery::policy::OFF_ENDS_WAITING: bool
+pub const ratspeak_common::delivery::policy::TIMER_PERIOD_SECS: f64
+pub const ratspeak_common::delivery::policy::WAIT_LIMIT_SECS: f64
+pub const ratspeak_common::delivery::policy::WAKE_CAP: u32
+pub fn ratspeak_common::delivery::policy::gate_secs(ratspeak_common::delivery::WakeGate, u32, u32) -> f64
+pub fn ratspeak_common::delivery::policy::method_waits(&str) -> bool
+pub enum ratspeak_common::delivery::AfterFailure
+pub ratspeak_common::delivery::AfterFailure::Fail
+pub ratspeak_common::delivery::AfterFailure::FailExhausted
+pub ratspeak_common::delivery::AfterFailure::FailExpired
+pub ratspeak_common::delivery::AfterFailure::Wait
+pub enum ratspeak_common::delivery::OutboundState
+pub ratspeak_common::delivery::OutboundState::Cancelled
+pub ratspeak_common::delivery::OutboundState::Delivered
+pub ratspeak_common::delivery::OutboundState::Failed
+pub ratspeak_common::delivery::OutboundState::LinkEstablishing
+pub ratspeak_common::delivery::OutboundState::Paper
+pub ratspeak_common::delivery::OutboundState::Propagated
+pub ratspeak_common::delivery::OutboundState::Propagating
+pub ratspeak_common::delivery::OutboundState::Rejected
+pub ratspeak_common::delivery::OutboundState::ReusingBackchannel
+pub ratspeak_common::delivery::OutboundState::ReusingDirectLink
+pub ratspeak_common::delivery::OutboundState::Routing
+pub ratspeak_common::delivery::OutboundState::Sending
+pub ratspeak_common::delivery::OutboundState::SendingViaLink
+pub ratspeak_common::delivery::OutboundState::Sent
+pub ratspeak_common::delivery::OutboundState::Timeout
+pub ratspeak_common::delivery::OutboundState::Waiting
+impl ratspeak_common::delivery::OutboundState
+pub const ratspeak_common::delivery::OutboundState::ALL: [Self; 16]
+pub const fn ratspeak_common::delivery::OutboundState::as_str(self) -> &'static str
+pub const fn ratspeak_common::delivery::OutboundState::clears_outbox(self) -> bool
+pub const fn ratspeak_common::delivery::OutboundState::ends_delivery_clock(self) -> bool
+pub const fn ratspeak_common::delivery::OutboundState::is_final(self) -> bool
+pub fn ratspeak_common::delivery::OutboundState::parse(&str) -> core::option::Option<Self>
+pub const fn ratspeak_common::delivery::OutboundState::phase(self) -> ratspeak_common::delivery::Phase
+pub const fn ratspeak_common::delivery::OutboundState::sends_a_copy(self) -> bool
+pub const fn ratspeak_common::delivery::OutboundState::starts_delivery_clock(self) -> bool
+pub const fn ratspeak_common::delivery::OutboundState::yields_to_proof(self) -> bool
+pub enum ratspeak_common::delivery::Phase
+pub ratspeak_common::delivery::Phase::Done
+pub ratspeak_common::delivery::Phase::Ended
+pub ratspeak_common::delivery::Phase::InFlight
+pub ratspeak_common::delivery::Phase::Waiting
+pub enum ratspeak_common::delivery::WakeCause
+pub ratspeak_common::delivery::WakeCause::Inbox
+pub ratspeak_common::delivery::WakeCause::Network
+pub ratspeak_common::delivery::WakeCause::NewSend
+pub ratspeak_common::delivery::WakeCause::Queue
+pub ratspeak_common::delivery::WakeCause::Recipient
+pub ratspeak_common::delivery::WakeCause::Start
+pub ratspeak_common::delivery::WakeCause::Timer
+pub ratspeak_common::delivery::WakeCause::User
+impl ratspeak_common::delivery::WakeCause
+pub const ratspeak_common::delivery::WakeCause::ALL: [Self; 8]
+pub const fn ratspeak_common::delivery::WakeCause::code(self) -> &'static str
+pub const fn ratspeak_common::delivery::WakeCause::gate(self) -> ratspeak_common::delivery::WakeGate
+pub const fn ratspeak_common::delivery::WakeCause::needs_network(self) -> bool
+pub fn ratspeak_common::delivery::WakeCause::stronger(self, Self) -> Self
+pub enum ratspeak_common::delivery::WakeGate
+pub ratspeak_common::delivery::WakeGate::Broad
+pub ratspeak_common::delivery::WakeGate::Open
+pub ratspeak_common::delivery::WakeGate::Targeted
+pub struct ratspeak_common::delivery::Failure
+pub ratspeak_common::delivery::Failure::can_wait: bool
+pub ratspeak_common::delivery::Failure::entry: core::option::Option<ratspeak_common::delivery::OutboxClock>
+pub ratspeak_common::delivery::Failure::keep_trying: bool
+pub ratspeak_common::delivery::Failure::now: f64
+pub struct ratspeak_common::delivery::OutboxClock
+pub ratspeak_common::delivery::OutboxClock::auto_sends: u32
+pub ratspeak_common::delivery::OutboxClock::method_waits: bool
+pub ratspeak_common::delivery::OutboxClock::queued_at: f64
+pub const ratspeak_common::delivery::PROGRESS_STEPS: [&str; 4]
+pub fn ratspeak_common::delivery::after_failure(&ratspeak_common::delivery::Failure) -> ratspeak_common::delivery::AfterFailure
+pub fn ratspeak_common::delivery::sql_list(impl core::ops::function::Fn(ratspeak_common::delivery::OutboundState) -> bool) -> alloc::string::String
+pub fn ratspeak_common::delivery::wait_expired(f64, f64) -> bool
+pub mod ratspeak_common::emitter
+pub enum ratspeak_common::emitter::EmitError
+pub ratspeak_common::emitter::EmitError::Rejected
+pub ratspeak_common::emitter::EmitError::Stale
+pub ratspeak_common::emitter::EmitError::Unavailable
+pub struct ratspeak_common::emitter::NoopEmitter
+impl ratspeak_common::emitter::Emitter for ratspeak_common::emitter::NoopEmitter
+pub fn ratspeak_common::emitter::NoopEmitter::try_emit(&self, &str, serde_json::value::Value) -> core::result::Result<(), ratspeak_common::emitter::EmitError>
+pub trait ratspeak_common::emitter::EmitEvent
+pub fn ratspeak_common::emitter::EmitEvent::emit_event<E: ratspeak_api::Event>(&self, &<E as ratspeak_api::Event>::Payload)
+pub fn ratspeak_common::emitter::EmitEvent::try_emit_event<E: ratspeak_api::Event>(&self, &<E as ratspeak_api::Event>::Payload) -> core::result::Result<(), ratspeak_common::emitter::EmitError>
+impl<T: ratspeak_common::emitter::Emitter + ?core::marker::Sized> ratspeak_common::emitter::EmitEvent for T
+pub fn T::emit_event<E: ratspeak_api::Event>(&self, &<E as ratspeak_api::Event>::Payload)
+pub fn T::try_emit_event<E>(&self, &<E as ratspeak_api::Event>::Payload) -> core::result::Result<(), ratspeak_common::emitter::EmitError> where E: ratspeak_api::Event
+pub trait ratspeak_common::emitter::Emitter: core::marker::Send + core::marker::Sync
+pub fn ratspeak_common::emitter::Emitter::try_emit(&self, &str, serde_json::value::Value) -> core::result::Result<(), ratspeak_common::emitter::EmitError>
+impl ratspeak_common::emitter::Emitter for ratspeak_common::emitter::NoopEmitter
+pub fn ratspeak_common::emitter::NoopEmitter::try_emit(&self, &str, serde_json::value::Value) -> core::result::Result<(), ratspeak_common::emitter::EmitError>
+pub mod ratspeak_common::errors
+pub enum ratspeak_common::errors::CoreError
+pub ratspeak_common::errors::CoreError::Invalid(alloc::string::String)
+pub mod ratspeak_common::message_preview
+pub fn ratspeak_common::message_preview::markdown_to_plain_text(&str) -> alloc::string::String
+pub fn ratspeak_common::message_preview::message_body(&str, core::option::Option<u8>, bool) -> alloc::string::String
+pub mod ratspeak_common::names
+pub fn ratspeak_common::names::default_display_name(&str) -> alloc::string::String
+pub mod ratspeak_common::paper
+pub const ratspeak_common::paper::PAPER_URI_INPUT_LIMIT: usize
+pub fn ratspeak_common::paper::normalize_paper_uri(&str) -> core::option::Option<alloc::string::String>
+pub mod ratspeak_common::radio
+pub struct ratspeak_common::radio::RnodeCatalog
+pub ratspeak_common::radio::RnodeCatalog::bandwidth_max: u64
+pub ratspeak_common::radio::RnodeCatalog::bandwidth_min: u64
+pub ratspeak_common::radio::RnodeCatalog::coding_rate_max: u8
+pub ratspeak_common::radio::RnodeCatalog::coding_rate_min: u8
+pub ratspeak_common::radio::RnodeCatalog::default_preset: &'static str
+pub ratspeak_common::radio::RnodeCatalog::default_region: &'static str
+pub ratspeak_common::radio::RnodeCatalog::frequency_max: u64
+pub ratspeak_common::radio::RnodeCatalog::frequency_min: u64
+pub ratspeak_common::radio::RnodeCatalog::presets: &'static [ratspeak_common::radio::RnodePreset]
+pub ratspeak_common::radio::RnodeCatalog::regions: &'static [ratspeak_common::radio::RnodeRegion]
+pub ratspeak_common::radio::RnodeCatalog::spreading_factor_max: u8
+pub ratspeak_common::radio::RnodeCatalog::spreading_factor_min: u8
+pub ratspeak_common::radio::RnodeCatalog::tx_power_max: i8
+pub ratspeak_common::radio::RnodeCatalog::tx_power_min: i8
+impl ratspeak_common::radio::RnodeCatalog
+pub fn ratspeak_common::radio::RnodeCatalog::to_wire(&self) -> ratspeak_api::interfaces::RadioCatalog
+pub struct ratspeak_common::radio::RnodeParams
+pub ratspeak_common::radio::RnodeParams::bandwidth: u64
+pub ratspeak_common::radio::RnodeParams::coding_rate: u8
+pub ratspeak_common::radio::RnodeParams::frequency: u64
+pub ratspeak_common::radio::RnodeParams::spreading_factor: u8
+pub ratspeak_common::radio::RnodeParams::tx_power: i8
+pub struct ratspeak_common::radio::RnodePreset
+pub ratspeak_common::radio::RnodePreset::bandwidth: u64
+pub ratspeak_common::radio::RnodePreset::coding_rate: u8
+pub ratspeak_common::radio::RnodePreset::description: &'static str
+pub ratspeak_common::radio::RnodePreset::key: &'static str
+pub ratspeak_common::radio::RnodePreset::label: &'static str
+pub ratspeak_common::radio::RnodePreset::spreading_factor: u8
+pub ratspeak_common::radio::RnodePreset::tx_power: i8
+pub struct ratspeak_common::radio::RnodeRegion
+pub ratspeak_common::radio::RnodeRegion::airtime_limit_long: core::option::Option<f32>
+pub ratspeak_common::radio::RnodeRegion::airtime_limit_short: core::option::Option<f32>
+pub ratspeak_common::radio::RnodeRegion::frequency: u64
+pub ratspeak_common::radio::RnodeRegion::key: &'static str
+pub ratspeak_common::radio::RnodeRegion::label: &'static str
+pub ratspeak_common::radio::RnodeRegion::max: u64
+pub ratspeak_common::radio::RnodeRegion::min: u64
+pub const ratspeak_common::radio::DEFAULT_RNODE_PRESET_KEY: &str
+pub const ratspeak_common::radio::DEFAULT_RNODE_REGION_KEY: &str
+pub const ratspeak_common::radio::RNODE_BANDWIDTH_MAX_HZ: u64
+pub const ratspeak_common::radio::RNODE_BANDWIDTH_MIN_HZ: u64
+pub const ratspeak_common::radio::RNODE_CODING_RATE_MAX: u8
+pub const ratspeak_common::radio::RNODE_CODING_RATE_MIN: u8
+pub const ratspeak_common::radio::RNODE_FREQUENCY_MAX_HZ: u64
+pub const ratspeak_common::radio::RNODE_FREQUENCY_MIN_HZ: u64
+pub const ratspeak_common::radio::RNODE_PRESETS: &[ratspeak_common::radio::RnodePreset]
+pub const ratspeak_common::radio::RNODE_REGIONS: &[ratspeak_common::radio::RnodeRegion]
+pub const ratspeak_common::radio::RNODE_SPREADING_FACTOR_MAX: u8
+pub const ratspeak_common::radio::RNODE_SPREADING_FACTOR_MIN: u8
+pub const ratspeak_common::radio::RNODE_TX_POWER_MAX_DBM: i8
+pub const ratspeak_common::radio::RNODE_TX_POWER_MIN_DBM: i8
+pub fn ratspeak_common::radio::default_rnode_params() -> ratspeak_common::radio::RnodeParams
+pub fn ratspeak_common::radio::infer_rnode_preset(u64, u8, u8, i8) -> core::option::Option<&'static str>
+pub fn ratspeak_common::radio::infer_rnode_region(u64) -> core::option::Option<&'static str>
+pub fn ratspeak_common::radio::resolve_rnode_params(&str, &str) -> core::option::Option<ratspeak_common::radio::RnodeParams>
+pub fn ratspeak_common::radio::rnode_catalog() -> ratspeak_common::radio::RnodeCatalog
+pub fn ratspeak_common::radio::rnode_preset(&str) -> core::option::Option<&'static ratspeak_common::radio::RnodePreset>
+pub fn ratspeak_common::radio::rnode_region(&str) -> core::option::Option<&'static ratspeak_common::radio::RnodeRegion>
+pub mod ratspeak_common::room
+pub enum ratspeak_common::room::RoomError
+pub ratspeak_common::room::RoomError::Empty
+pub ratspeak_common::room::RoomError::TooLong(usize)
+pub fn ratspeak_common::room::normalize_room(&str, usize) -> core::result::Result<alloc::string::String, ratspeak_common::room::RoomError>
+pub mod ratspeak_common::session
+pub struct ratspeak_common::session::Session
+pub ratspeak_common::session::Session::igen: u64
+pub ratspeak_common::session::Session::rgen: u64
+pub fn ratspeak_common::session::current() -> core::option::Option<ratspeak_common::session::Session>
+pub fn ratspeak_common::session::scope<F: core::future::future::Future>(ratspeak_common::session::Session, F) -> impl core::future::future::Future<Output = <F as core::future::future::Future>::Output>
+pub fn ratspeak_common::session::spawn<F>(F) -> tokio::runtime::task::join::JoinHandle<<F as core::future::future::Future>::Output> where F: core::future::future::Future + core::marker::Send + 'static, <F as core::future::future::Future>::Output: core::marker::Send + 'static
+pub mod ratspeak_common::types
+pub use ratspeak_common::types::DiscoveredEntry
+pub use ratspeak_common::types::DiscoveredInterfaces
+pub use ratspeak_common::types::NetworkSettings
+pub struct ratspeak_common::types::LrgpMsgMeta
+pub ratspeak_common::types::LrgpMsgMeta::app_id: alloc::string::String
+pub ratspeak_common::types::LrgpMsgMeta::command: alloc::string::String
+pub ratspeak_common::types::LrgpMsgMeta::contact_hash: alloc::string::String
+pub ratspeak_common::types::LrgpMsgMeta::identity_id: alloc::string::String
+pub ratspeak_common::types::LrgpMsgMeta::sent_at: f64
+pub ratspeak_common::types::LrgpMsgMeta::session_id: alloc::string::String
+pub struct ratspeak_common::types::PeerRow
+pub ratspeak_common::types::PeerRow::display_name: alloc::string::String
+pub ratspeak_common::types::PeerRow::first_seen: core::option::Option<f64>
+pub ratspeak_common::types::PeerRow::hash: alloc::string::String
+pub ratspeak_common::types::PeerRow::identity_hash: alloc::string::String
+pub ratspeak_common::types::PeerRow::is_contact: bool
+pub ratspeak_common::types::PeerRow::last_interface: alloc::string::String
+pub ratspeak_common::types::PeerRow::last_seen: core::option::Option<f64>
+pub ratspeak_common::types::PeerRow::profile_status: alloc::string::String
+pub ratspeak_common::types::PeerRow::services: alloc::vec::Vec<alloc::string::String>
+pub const ratspeak_common::types::LXMF_DELIVERY_APP_NAME: &str
+pub const ratspeak_common::types::LXMF_PROPAGATION_APP_NAME: &str
+pub const ratspeak_common::types::MAX_DISCOVERED_PROPAGATION_NODES: usize
+pub const ratspeak_common::types::PROPAGATION_NODE_TTL_SECS: u64
+pub fn ratspeak_common::types::hex_to_array16(&str) -> core::option::Option<[u8; 16]>
+pub mod ratspeak_common::version
+pub fn ratspeak_common::version::display_version() -> &'static str
+pub fn ratspeak_common::version::from_build(core::option::Option<&'static str>, &'static str) -> &'static str
+pub enum ratspeak_common::CoreError
+pub ratspeak_common::CoreError::Invalid(alloc::string::String)
+pub enum ratspeak_common::EmitError
+pub ratspeak_common::EmitError::Rejected
+pub ratspeak_common::EmitError::Stale
+pub ratspeak_common::EmitError::Unavailable
+pub struct ratspeak_common::NoopEmitter
+impl ratspeak_common::emitter::Emitter for ratspeak_common::emitter::NoopEmitter
+pub fn ratspeak_common::emitter::NoopEmitter::try_emit(&self, &str, serde_json::value::Value) -> core::result::Result<(), ratspeak_common::emitter::EmitError>
+pub const ratspeak_common::LXMF_DELIVERY_APP_NAME: &str
+pub const ratspeak_common::LXMF_PROPAGATION_APP_NAME: &str
+pub trait ratspeak_common::EmitEvent
+pub fn ratspeak_common::EmitEvent::emit_event<E: ratspeak_api::Event>(&self, &<E as ratspeak_api::Event>::Payload)
+pub fn ratspeak_common::EmitEvent::try_emit_event<E: ratspeak_api::Event>(&self, &<E as ratspeak_api::Event>::Payload) -> core::result::Result<(), ratspeak_common::emitter::EmitError>
+impl<T: ratspeak_common::emitter::Emitter + ?core::marker::Sized> ratspeak_common::emitter::EmitEvent for T
+pub fn T::emit_event<E: ratspeak_api::Event>(&self, &<E as ratspeak_api::Event>::Payload)
+pub fn T::try_emit_event<E>(&self, &<E as ratspeak_api::Event>::Payload) -> core::result::Result<(), ratspeak_common::emitter::EmitError> where E: ratspeak_api::Event
+pub trait ratspeak_common::Emitter: core::marker::Send + core::marker::Sync
+pub fn ratspeak_common::Emitter::try_emit(&self, &str, serde_json::value::Value) -> core::result::Result<(), ratspeak_common::emitter::EmitError>
+impl ratspeak_common::emitter::Emitter for ratspeak_common::emitter::NoopEmitter
+pub fn ratspeak_common::emitter::NoopEmitter::try_emit(&self, &str, serde_json::value::Value) -> core::result::Result<(), ratspeak_common::emitter::EmitError>
+pub fn ratspeak_common::default_display_name(&str) -> alloc::string::String
+pub fn ratspeak_common::display_version() -> &'static str
+pub fn ratspeak_common::hex_to_array16(&str) -> core::option::Option<[u8; 16]>

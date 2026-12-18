@@ -4,6 +4,7 @@
 use crate::Blocked;
 
 // RatspeakHost's lifecycle codes.
+pub(crate) const STARTING: i32 = 0;
 pub(crate) const FAILED: i32 = 2;
 pub(crate) const STOPPED: i32 = 3;
 /// `RatspeakCore.REASON_SETUP`.
@@ -22,12 +23,14 @@ pub(crate) fn blocked_by(state: i32, reason: Option<&str>) -> Option<Blocked> {
         // Held before Ratspeak Core's own agreement: not set up, never a person's Stop.
         STOPPED if reason == Some(SETUP_NEEDED) => Some(Blocked::NotSetUp),
         STOPPED => Some(Blocked::Stopped),
+        STARTING if reason == Some("moving") => Some(Blocked::Moving),
         FAILED => Some(
             match reason.map(parse_failure).as_ref().map(|(r, _)| r.as_str()) {
                 Some("profile_busy") => Blocked::ProfileInUse,
                 Some("newer_schema") => Blocked::NewerDatabase,
                 Some("missing_native") => Blocked::Incomplete,
                 Some("update_messenger") => Blocked::UpdateMessenger,
+                Some("handover") => Blocked::Handover,
                 // The hand-over's own space check and the one-time update's both.
                 Some("no_space" | "adoption_failed") => Blocked::AdoptFailed,
                 _ => Blocked::Storage,
@@ -53,6 +56,8 @@ mod tests {
             Some(Blocked::Stopped)
         );
         assert_eq!(blocked_by(1, None), None);
+        assert_eq!(blocked_by(STARTING, None), None);
+        assert_eq!(blocked_by(STARTING, Some("moving")), Some(Blocked::Moving));
         for (reason, gate) in [
             ("profile_busy", Blocked::ProfileInUse),
             ("newer_schema", Blocked::NewerDatabase),
@@ -61,7 +66,8 @@ mod tests {
             ("no_space:1400000000", Blocked::AdoptFailed),
             ("no_space", Blocked::AdoptFailed),
             ("adoption_failed", Blocked::AdoptFailed),
-            ("handover", Blocked::Storage),
+            ("handover", Blocked::Handover),
+            ("storage", Blocked::Storage),
         ] {
             assert_eq!(blocked_by(FAILED, Some(reason)), Some(gate), "{reason}");
         }

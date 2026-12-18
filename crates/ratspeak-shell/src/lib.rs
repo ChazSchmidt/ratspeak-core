@@ -102,6 +102,10 @@ pub enum Blocked {
     Superseded,
     /// Android and iOS: the service could not open the profile's storage.
     Storage,
+    /// Android: moving the profile from Ratspeak failed; Ratspeak keeps it.
+    Handover,
+    /// Android: Ratspeak's profile is moving here, which can take minutes.
+    Moving,
     /// Android: the package is missing the host's native library.
     Incomplete,
     /// Android: Ratspeak from before Ratspeak Core holds the profile.
@@ -141,6 +145,8 @@ impl Blocked {
             Self::NotAdded => "not_added",
             Self::Superseded => "superseded",
             Self::Storage => "storage",
+            Self::Handover => "handover",
+            Self::Moving => "moving",
             Self::Incomplete => "incomplete",
             Self::UpdateMessenger => "update_messenger",
             Self::NotSetUp => "not_set_up",
@@ -295,6 +301,16 @@ impl Shell {
                 && let Some((reason, short_by)) = android_host::failure()
             {
                 value["failure"] = serde_json::json!({ "reason": reason, "short_by": short_by });
+            }
+            // Ratspeak Core's own window reads what its service recorded, for Copy details.
+            #[cfg(target_os = "android")]
+            if matches!(blocked, Blocked::Storage | Blocked::Handover)
+                && let Some(failure) = ratspeak_ipc_client::owner::read_failure(&self.data_root)
+            {
+                value["failure"] = serde_json::json!({
+                    "reason": failure.reason,
+                    "detail": failure.detail,
+                });
             }
         }
         if let Some(object) = value.as_object_mut() {
@@ -487,6 +503,8 @@ fn check_owner_lock(shell: &Shell, attached: bool, held_before: &mut bool) {
                     Some(
                         Blocked::Stopped
                             | Blocked::Storage
+                            | Blocked::Handover
+                            | Blocked::Moving
                             | Blocked::Incomplete
                             | Blocked::UpdateMessenger
                     )

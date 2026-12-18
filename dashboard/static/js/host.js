@@ -18,7 +18,7 @@ var HOST_ACTION_FAILURES = {
 
 var HOST_UPDATES = ['app', 'network', 'both'];
 var HOST_BLOCKS = ['profile_in_use', 'newer_database', 'stopped', 'not_added', 'superseded', 'storage', 'incomplete', 'update_messenger',
-    'adopting', 'adopt_failed', 'legacy_profile'];
+    'adopting', 'adopt_failed', 'legacy_profile', 'handover', 'moving'];
 var HOST_ADOPT_STAGES = ['copy', 'update', 'check'];
 // The one-time update shows its steps only once it has taken this long.
 var HOST_ADOPTING_SHOWN_AFTER_MS = 1000;
@@ -93,6 +93,12 @@ function hostStatusModel(state, pendingAction, appVersion) {
     }
     if (state.blocked === 'adopting') {
         return { tone: 'progress', meta: 'Updating your data…', actions: [], locked: false };
+    }
+    if (state.blocked === 'moving') {
+        return { tone: 'progress', meta: 'Moving your data…', actions: [], locked: false };
+    }
+    if (state.blocked === 'handover') {
+        return { tone: 'warning', meta: 'Your data is still in Ratspeak', actions: ['start'], locked: false };
     }
     if (state.blocked === 'adopt_failed') {
         return { tone: 'warning', meta: 'Your data wasn’t changed', actions: ['start'], locked: false };
@@ -183,7 +189,31 @@ function hostEmptyStateModel(state) {
             title: 'Ratspeak Core could not start',
             description: 'It could not open your data. Make sure the phone has free space, then try again.',
             action: 'start',
-            label: 'Try again'
+            label: 'Try again',
+            secondary: state.failure && state.failure.detail ? 'copy_details' : '',
+            secondaryLabel: 'Copy details'
+        };
+    }
+    // Android: Ratspeak keeps its copy until Ratspeak Core has the profile.
+    if (state.blocked === 'handover') {
+        return {
+            title: 'Your data is still in Ratspeak',
+            description: 'Ratspeak Core couldn’t move it here, so nothing changed. Try again in a moment.',
+            action: 'start',
+            label: 'Try again',
+            secondary: state.failure && state.failure.detail ? 'copy_details' : '',
+            secondaryLabel: 'Copy details'
+        };
+    }
+    // Android: the move runs in the service and can take minutes; Turn on waits for it.
+    if (state.blocked === 'moving') {
+        return {
+            title: 'Moving your data',
+            description: 'Ratspeak Core is moving your identities and messages from Ratspeak. This happens once.',
+            action: 'start',
+            label: 'Moving…',
+            disabled: true,
+            busy: true
         };
     }
     if (state.blocked === 'incomplete') {
@@ -406,7 +436,7 @@ function renderHostEmptyState() {
     if (button) {
         button.dataset.hostAction = model.action;
         button.hidden = !model.action;
-        button.disabled = !!_hostPendingAction;
+        button.disabled = !!_hostPendingAction || !!model.disabled;
         button.textContent = _hostPendingAction ? HOST_ACTION_PROGRESS[_hostPendingAction] : model.label;
     }
 }

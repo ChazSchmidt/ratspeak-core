@@ -219,6 +219,30 @@ async function main() {
     assert.strictEqual(c.hostEmptyStateModel(SPACE).description, 'Free up 120 MB, then try again.');
     delete c.isAndroid;
     assert.deepStrictEqual(plain(c.hostStatusModel(SPACE, null)).actions, ['start']);
+    // Android: a storage failure and a failed move each carry their copyable detail.
+    var STORAGE = c.normalizeHostState({ state: 'absent', blocked: 'storage',
+        failure: { reason: 'storage', detail: 'stage=storage kind=NotFound' } });
+    assert.strictEqual(c.hostEmptyStateModel(STORAGE).secondary, 'copy_details');
+    assert.strictEqual(c.hostEmptyStateModel(c.normalizeHostState({ state: 'absent', blocked: 'storage' })).secondary, '');
+    var HANDOVER = c.normalizeHostState({ state: 'absent', blocked: 'handover',
+        failure: { reason: 'handover', detail: 'stage=copy kind=IOException' } });
+    assert.deepStrictEqual(plain(c.hostEmptyStateModel(HANDOVER)), {
+        title: 'Your data is still in Ratspeak',
+        description: 'Ratspeak Core couldn’t move it here, so nothing changed. Try again in a moment.',
+        action: 'start',
+        label: 'Try again',
+        secondary: 'copy_details',
+        secondaryLabel: 'Copy details'
+    });
+    assert.notStrictEqual(c.hostEmptyStateModel(HANDOVER).title, c.hostEmptyStateModel(STORAGE).title);
+    // Android: a move in progress keeps Turn on disabled and says what it waits for.
+    var MOVING = c.normalizeHostState({ state: 'absent', blocked: 'moving' });
+    assert.deepStrictEqual(plain(c.hostStatusModel(MOVING, null)),
+        { tone: 'progress', meta: 'Moving your data…', actions: [], locked: false });
+    var moving = c.hostEmptyStateModel(MOVING);
+    assert.strictEqual(moving.title, 'Moving your data');
+    assert.strictEqual(moving.label, 'Moving…');
+    assert.strictEqual(moving.disabled, true);
     // Android: an old Ratspeak holds the data; the network never starts empty.
     var UPDATE_FIRST = c.normalizeHostState({ state: 'absent', blocked: 'update_messenger' });
     assert.deepStrictEqual(plain(c.hostStatusModel(UPDATE_FIRST, null)),
@@ -460,6 +484,19 @@ async function main() {
     wait[0].fn();
     assert.strictEqual(slow.elements['host-empty-action'].textContent, 'Turn on', 'the wait is bounded');
     assert.strictEqual(slow.reloads, 0);
+
+    // A long move: the service says so, and Turn on stays disabled past the start's wait.
+    var long = loadHost({ host_state: Promise.resolve(OFF), host_clients: never });
+    await flush();
+    long.responses.host_start = Promise.resolve({ ok: true });
+    long.responses.host_state = Promise.resolve({ state: 'absent' });
+    await long.context.runHostAction('start');
+    long.listeners.host_state({ state: 'absent', blocked: 'moving' });
+    long.timers.filter(function(timer) { return !timer.cleared; }).forEach(function(timer) { timer.fn(); });
+    assert.strictEqual(long.elements['host-empty-action'].textContent, 'Moving…');
+    assert.strictEqual(long.elements['host-empty-action'].disabled, true, 'Turn on waits for the move');
+    long.listeners.host_state(READY);
+    assert.strictEqual(long.reloads, 1);
 
     var served = loadHost({ host_state: Promise.resolve(OFF), host_clients: never });
     await flush();

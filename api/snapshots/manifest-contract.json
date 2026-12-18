@@ -1738,6 +1738,17 @@
           "sourceKind": "registry"
         },
         {
+          "name": "embed-resource",
+          "rename": null,
+          "kind": "build",
+          "target": null,
+          "requirement": "^3.0",
+          "optional": false,
+          "defaultFeatures": true,
+          "features": [],
+          "sourceKind": "registry"
+        },
+        {
           "name": "static_vcruntime",
           "rename": null,
           "kind": "build",

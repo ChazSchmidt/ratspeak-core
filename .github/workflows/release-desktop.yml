@@ -411,6 +411,15 @@ jobs:
             Write-Output "$binary needs no VC++ redistributable"
           }
 
+      - name: Check the Windows version info
+        shell: pwsh
+        run: |
+          $version = (cargo metadata --manifest-path Ratspeak/Cargo.toml --format-version 1 --no-deps | ConvertFrom-Json).packages |
+            Where-Object { $_.name -eq "ratspeak-host" } | ForEach-Object { $_.version }
+          & Ratspeak/scripts/release/assert-windows-version-info.ps1 -ExpectedVersion $version `
+            Ratspeak/src-tauri/binaries/ratspeakd-x86_64-pc-windows-msvc.exe `
+            Ratspeak/src-tauri/binaries/ratspeakctl-x86_64-pc-windows-msvc.exe
+
       - name: Check for bundled dev URLs
         shell: bash
         working-directory: Ratspeak

@@ -106,10 +106,20 @@ test("dependency-set schema rejects source and platform identity drift", () => {
   unsupportedAndroidAbi.product.androidArtifactTargets.push("i686");
   assert.throws(() => validateDependencySet(unsupportedAndroidAbi), /i686 is unsupported/);
 
-  // Ratspeak Core's first release has no predecessor. A sibling is its exact
-  // commit; the retired integration-tag alias is refused.
-  assert.equal(set.product.predecessor, null);
+  // The first release has no predecessor; later ones must build past it. A
+  // sibling is its exact commit; the retired integration-tag alias is refused.
   assert.doesNotThrow(() => validateDependencySet(set));
+  const firstRelease = structuredClone(set);
+  firstRelease.product.predecessor = null;
+  assert.doesNotThrow(() => validateDependencySet(firstRelease));
+  if (set.product.predecessor !== null) {
+    const reusedBuild = structuredClone(set);
+    reusedBuild.product.platformBuilds = {
+      androidVersionCode: set.product.predecessor.androidVersionCode,
+      iosBundleVersion: set.product.predecessor.iosBundleVersion,
+    };
+    assert.throws(() => validateDependencySet(reusedBuild), /must exceed the recorded predecessor/);
+  }
   const tagged = structuredClone(set);
   tagged.components[0].integrationTag = `ratspeak-core-v${set.product.displayVersion}`;
   assert.throws(() => validateDependencySet(tagged), /unexpected component field integrationTag/);

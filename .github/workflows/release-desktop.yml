@@ -41,7 +41,7 @@ jobs:
   macos:
     name: macOS
     runs-on: xcode-27
-    timeout-minutes: 150
+    timeout-minutes: 180
     env:
       APPLE_SIGNING_IDENTITY: ${{ secrets.APPLE_SIGNING_IDENTITY }}
     steps:

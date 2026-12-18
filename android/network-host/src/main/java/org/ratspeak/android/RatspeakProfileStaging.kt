@@ -131,13 +131,18 @@ class RatspeakProfileStaging(private val dataDir: File) {
         syncDir(dataDir)
     }
 
-    /** Ratspeak lists files only: the empty folders its markers and stores stand for come back. */
+    /**
+     * Ratspeak 2.0.0 lists files only: the empty folders its markers and
+     * stores stand for come back, for an identity whose folder came across
+     * (a file in it, or the listing named it). One with no folder and no key
+     * is left for startup to refuse.
+     */
     private fun restoreEmptyFolders() {
         val identities = File(incoming, ".ratspeak/identities")
         if (File(incoming, ".ratspeak-namespace-ready").isFile) makeDirs(identities)
         for (entry in identities.listFiles().orEmpty()) {
             val hash = entry.name.removeSuffix(".namespace-ready")
-            if (entry.isFile && hash != entry.name && IDENTITY_HASH.matches(hash)) {
+            if (entry.isFile && hash != entry.name && IDENTITY_HASH.matches(hash) && File(identities, hash).isDirectory) {
                 makeDirs(File(identities, "$hash/lxmf"))
                 makeDirs(File(identities, "$hash/ratchets"))
             }

@@ -60,22 +60,27 @@ class RatspeakProfileStagingTest {
     @Test
     fun theEmptyFoldersMarkersAndStoresStandForAreBackAfterTheSeal() {
         val used = "0123456789abcdef0123456789abcdef"
-        val unused = "fedcba9876543210fedcba9876543210"
+        val listed = "abcdef0123456789abcdef0123456789"
+        val lost = "fedcba9876543210fedcba9876543210"
         val pulled = profile + mapOf(
             ".ratspeak/identities/$used.namespace-ready" to "marker",
             ".ratspeak/identities/$used/identity" to "key",
             ".ratspeak/identities/$used/propagation.v2/FORMAT" to "format",
-            ".ratspeak/identities/$unused.namespace-ready" to "marker",
+            ".ratspeak/identities/$listed.namespace-ready" to "marker",
+            ".ratspeak/identities/$lost.namespace-ready" to "marker",
             ".ratspeak/identities/not-a-hash.namespace-ready" to "other",
         )
         val staging = RatspeakProfileStaging(dataDir)
         pull(staging, pulled)
+        // A streamed listing names an identity's folder even with nothing in it.
+        staging.folder(".ratspeak/identities/$listed")
         staging.seal(pulled.keys.toList(), emptyMap(), counts)
         staging.finish(entries) {}
         val identities = File(dataDir, ".ratspeak/identities")
-        for (folder in listOf("$used/lxmf", "$used/ratchets", "$used/propagation.v2/objects", "$unused/lxmf", "$unused/ratchets")) {
+        for (folder in listOf("$used/lxmf", "$used/ratchets", "$used/propagation.v2/objects", "$listed/lxmf", "$listed/ratchets")) {
             assertTrue(folder, File(identities, folder).isDirectory)
         }
+        assertFalse("a marker with no folder and no key is left for startup to refuse", File(identities, lost).exists())
         assertFalse(File(identities, "not-a-hash").exists())
         assertEquals(RatspeakProfileStaging.Due(pulled.keys.toList(), counts), staging.dueRelease())
     }

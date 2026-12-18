@@ -130,7 +130,22 @@ pub fn adopt(network_root: &Path) -> io::Result<bool> {
             .flatten()
             .is_some_and(|taken| taken.whole)
         {
-            finish_stage(network_root)?;
+            let mut left = Vec::new();
+            for entry in taking(&adopting)?.unwrap_or_default() {
+                if exists(&incoming.join(entry))? {
+                    left.push(entry);
+                }
+            }
+            // A stage still holding what the take recorded is not the one the receipt is for.
+            if left.is_empty() {
+                finish_stage(network_root)?;
+            } else {
+                tracing::warn!(
+                    reason = "receipt_beside_stage",
+                    entries = left.len(),
+                    "a staged profile waits beside a receipt; it is left as it is"
+                );
+            }
             return Ok(false);
         }
         // Whatever is left of an earlier take, the profile here with
@@ -207,18 +222,8 @@ pub fn taken_whole(network_root: &Path) -> io::Result<()> {
 pub fn put_back(network_root: &Path) -> io::Result<()> {
     let incoming = network_root.join(INCOMING);
     let adopting = incoming.join(ADOPTING);
-    let taken: Vec<&'static str> = match fs::read(&adopting) {
-        // Written empty by Ratspeak Core 1.0.0: it took every entry there was.
-        Ok(bytes) => serde_json::from_slice::<Vec<String>>(&bytes)
-            .map(|names| {
-                PROFILE_ENTRIES
-                    .into_iter()
-                    .filter(|entry| names.iter().any(|name| name == entry))
-                    .collect()
-            })
-            .unwrap_or_else(|_| PROFILE_ENTRIES.to_vec()),
-        Err(error) if error.kind() == io::ErrorKind::NotFound => return Ok(()),
-        Err(error) => return Err(error),
+    let Some(taken) = taking(&adopting)? else {
+        return Ok(());
     };
     for entry in taken {
         let (live, staged) = (network_root.join(entry), incoming.join(entry));
@@ -237,6 +242,25 @@ pub fn put_back(network_root: &Path) -> io::Result<()> {
     remove_any(&replaced)?;
     fs::remove_file(&adopting)?;
     sync_dir(&incoming)
+}
+
+/// The entries a take recorded in `adopting`; `None` without one.
+fn taking(adopting: &Path) -> io::Result<Option<Vec<&'static str>>> {
+    match fs::read(adopting) {
+        // Written empty by Ratspeak Core 1.0.0: it took every entry there was.
+        Ok(bytes) => Ok(Some(
+            serde_json::from_slice::<Vec<String>>(&bytes)
+                .map(|names| {
+                    PROFILE_ENTRIES
+                        .into_iter()
+                        .filter(|entry| names.iter().any(|name| name == entry))
+                        .collect()
+                })
+                .unwrap_or_else(|_| PROFILE_ENTRIES.to_vec()),
+        )),
+        Err(error) if error.kind() == io::ErrorKind::NotFound => Ok(None),
+        Err(error) => Err(error),
+    }
 }
 
 /// Why a network host left a complete offer staged: Ratspeak's profile is

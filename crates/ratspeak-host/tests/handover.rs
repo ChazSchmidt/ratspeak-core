@@ -85,6 +85,24 @@ fn staging_resumes_after_a_crash_at_any_step_and_refuses_a_served_profile() {
     assert!(profile_move::release_private(private.path(), network.path()).is_err());
 }
 
+// A receipt that a stage still holding its entries cannot be for: the
+// stage is never removed on its word.
+#[test]
+fn a_receipt_beside_a_full_stage_leaves_the_stage_alone() {
+    let identity = "aa".repeat(16);
+    let private = tempfile::tempdir().unwrap();
+    let network = tempfile::tempdir().unwrap();
+    fake_profile(private.path(), &identity);
+    assert!(profile_move::move_into(private.path(), network.path()).unwrap());
+    let incoming = network.path().join(INCOMING);
+    fs::write(incoming.join(".adopting"), br#"[".ratspeak"]"#).unwrap();
+    fs::write(network.path().join(RECEIPT), br#"{"whole":true}"#).unwrap();
+    let offered = tree(&incoming);
+    assert!(!profile_move::adopt(network.path()).unwrap());
+    assert_eq!(tree(&incoming), offered, "the offer is as Ratspeak left it");
+    assert!(incoming.join(".ratspeak").is_dir());
+}
+
 #[test]
 fn an_empty_network_takes_the_whole_profile_and_resumes_a_crashed_adoption() {
     let identity = "aa".repeat(16);

@@ -1,6 +1,10 @@
 name: CI
 
 on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
   workflow_dispatch:
     inputs:
       crash_rounds:
@@ -201,7 +205,7 @@ jobs:
         run: cargo test --workspace --locked
         working-directory: Ratspeak
         env:
-          RATSPEAK_CRASH_ROUNDS: ${{ inputs.crash_rounds }}
+          RATSPEAK_CRASH_ROUNDS: ${{ inputs.crash_rounds || '3' }}
       - name: Test shared app shell
         run: cargo test --manifest-path crates/ratspeak-shell/Cargo.toml --locked
         working-directory: Ratspeak

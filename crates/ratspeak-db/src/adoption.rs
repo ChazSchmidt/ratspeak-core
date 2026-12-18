@@ -290,9 +290,26 @@ fn write_durably(path: &Path, bytes: &[u8]) -> io::Result<()> {
     sync_dir(path.parent().unwrap_or(Path::new(".")))
 }
 
+/// The copy of a database whose index 1.x never checked and which reads
+/// short through it: whole once reindexed, and holding every row of the old
+/// tables, which are then the counts to keep.
+fn repaired_copy(copy: &Path, source: &Connection) -> rusqlite::Result<Option<KeptCounts>> {
+    let copy = Connection::open(copy)?;
+    if !db::integrity_ok_after_reindex(&copy)? {
+        return Ok(None);
+    }
+    let tables = db::kept_counts_unindexed(source)?;
+    Ok((db::kept_counts(&copy)? == tables).then_some(tables))
+}
+
 /// Save the database (an SQLite `VACUUM INTO` snapshot) and the identities'
-/// keys and state, then check the copy before anything changes.
-fn save_copy(data_root: &Path, conn: &Connection, counts: KeptCounts) -> Result<(), AdoptionError> {
+/// keys and state, then check the copy before anything changes. The counts
+/// to keep come back, and whether the database's indexes need rebuilding.
+fn save_copy(
+    data_root: &Path,
+    conn: &Connection,
+    counts: KeptCounts,
+) -> Result<(KeptCounts, bool), AdoptionError> {
     let dir = app_dir(data_root);
     let partial = dir.join(PARTIAL_COPY_DIR);
     let copy = dir.join(COPY_DIR);
@@ -319,20 +336,29 @@ fn save_copy(data_root: &Path, conn: &Connection, counts: KeptCounts) -> Result<
     }
     let check = Connection::open_with_flags(&target, OpenFlags::SQLITE_OPEN_READ_ONLY)
         .map_err(|error| AdoptionError::at("copy", error))?;
-    if !db::copy_matches(&check, counts).map_err(|error| AdoptionError::at("copy", error))? {
-        return Err(AdoptionError::at(
-            "copy",
-            "the copy does not match the database",
-        ));
-    }
+    let matches =
+        db::copy_matches(&check, counts).map_err(|error| AdoptionError::at("copy", error))?;
     drop(check);
+    let (counts, reindex) = if matches {
+        (counts, false)
+    } else {
+        match repaired_copy(&target, conn).map_err(|error| AdoptionError::at("copy", error))? {
+            Some(tables) => (tables, true),
+            None => {
+                return Err(AdoptionError::at(
+                    "copy",
+                    "the copy does not match the database",
+                ));
+            }
+        }
+    };
     remove_dir_if_present(&copy).map_err(fail)?;
     if let Some(parent) = copy.parent() {
         std::fs::create_dir_all(parent).map_err(fail)?;
     }
     std::fs::rename(&partial, &copy).map_err(fail)?;
     sync_dir(copy.parent().unwrap_or(&dir)).map_err(fail)?;
-    Ok(())
+    Ok((counts, reindex))
 }
 
 /// Put the copy's database back in place of a result that failed its check.
@@ -391,10 +417,11 @@ pub fn adopt(
     progress(Stage::Copy {
         bytes: file_len(&db_path(data_root)).unwrap_or(0),
     });
-    save_copy(data_root, &conn, counts)?;
+    let (counts, reindex) = save_copy(data_root, &conn, counts)?;
 
     progress(Stage::Update);
-    db::adopt_transaction(&mut conn, from).map_err(|error| AdoptionError::at("update", error))?;
+    db::adopt_transaction(&mut conn, from, reindex)
+        .map_err(|error| AdoptionError::at("update", error))?;
     // A checkpoint folds the transaction into the database file for the read-back.
     let _ = conn.execute_batch("PRAGMA wal_checkpoint(TRUNCATE);");
     drop(conn);

@@ -174,6 +174,50 @@ fn a_copy_that_cannot_be_saved_stops_the_update_before_any_change() {
     assert!(!root.path().join(".ratspeak").join(COPY_DIR).exists());
 }
 
+/// An index that lost every entry, as a damaged page leaves it: 1.x never
+/// checked, and counts through it read short.
+fn damage_an_index(db: &Path) {
+    let conn = Connection::open(db).unwrap();
+    conn.execute_batch(
+        "CREATE INDEX idx_damaged ON messages(timestamp) WHERE 0;
+         PRAGMA writable_schema = ON;
+         UPDATE sqlite_master SET sql = 'CREATE INDEX idx_damaged ON messages(timestamp)'
+             WHERE name = 'idx_damaged';
+         PRAGMA writable_schema = OFF;",
+    )
+    .unwrap();
+}
+
+#[test]
+fn a_damaged_index_is_rebuilt_and_every_row_is_kept() {
+    let root = production_profile();
+    let path = root.path().join(".ratspeak/ratspeak.db");
+    let tables = db::kept_counts_unindexed(&Connection::open(&path).unwrap()).unwrap();
+    damage_an_index(&path);
+    let conn = Connection::open(&path).unwrap();
+    assert!(!db::integrity_ok(&conn).unwrap());
+    assert_ne!(db::kept_counts(&conn).unwrap(), tables);
+    assert_eq!(db::kept_counts_unindexed(&conn).unwrap(), tables);
+    drop(conn);
+
+    adopt(root.path(), &mut no_progress())
+        .unwrap()
+        .expect("a 1.x profile is adopted");
+    assert_eq!(version(root.path()), db::SCHEMA_VERSION);
+    let adopted = Connection::open(&path).unwrap();
+    assert!(db::integrity_ok(&adopted).unwrap());
+    assert_eq!(db::kept_counts(&adopted).unwrap(), tables);
+    let saved = Connection::open(
+        root.path()
+            .join(".ratspeak")
+            .join(COPY_DIR)
+            .join("ratspeak.db"),
+    )
+    .unwrap();
+    assert!(db::integrity_ok(&saved).unwrap());
+    assert_eq!(db::kept_counts(&saved).unwrap(), tables);
+}
+
 #[test]
 fn an_update_that_loses_rows_is_rolled_back() {
     let root = production_profile();

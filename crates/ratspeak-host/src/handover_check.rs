@@ -39,7 +39,7 @@ pub struct KeptFile {
 pub enum CheckError {
     /// A newer Ratspeak wrote it; this build must not open it.
     Newer,
-    /// It does not open, or fails `PRAGMA integrity_check`.
+    /// It does not open, or fails `PRAGMA integrity_check` even reindexed.
     Damaged(String),
 }
 
@@ -78,7 +78,8 @@ pub fn summarize(root: &Path, integrity: bool) -> Result<Summary, CheckError> {
     let conn = Connection::open(&path).map_err(|error| damaged(&error))?;
     conn.busy_timeout(std::time::Duration::from_secs(30))
         .map_err(|error| damaged(&error))?;
-    if integrity && !db::db::integrity_ok(&conn).map_err(|error| damaged(&error))? {
+    // The copy is this host's own: an index 1.x never checked is rebuilt in it.
+    if integrity && !db::db::integrity_ok_after_reindex(&conn).map_err(|error| damaged(&error))? {
         return Err(CheckError::Damaged("integrity_check failed".into()));
     }
     let schema = db::db::stored_version(&conn)
@@ -164,6 +165,32 @@ mod tests {
             }
             assert!(!kept(&copy, &served, root), "{lose}");
         }
+    }
+
+    #[test]
+    fn a_pulled_copy_with_a_damaged_index_is_reindexed_and_counted_whole() {
+        let root = tempfile::tempdir().unwrap();
+        std::fs::create_dir_all(root.path().join(".ratspeak")).unwrap();
+        let path = root.path().join(".ratspeak/ratspeak.db");
+        let conn = Connection::open(&path).unwrap();
+        conn.execute_batch(
+            "CREATE TABLE messages (id TEXT, timestamp REAL);
+             INSERT INTO messages VALUES ('a', 1), ('b', 2), ('c', 3);
+             CREATE INDEX idx_damaged ON messages(timestamp) WHERE 0;
+             PRAGMA writable_schema = ON;
+             UPDATE sqlite_master SET sql = 'CREATE INDEX idx_damaged ON messages(timestamp)'
+                 WHERE name = 'idx_damaged';
+             PRAGMA writable_schema = OFF;",
+        )
+        .unwrap();
+        drop(conn);
+        assert_eq!(
+            summarize(root.path(), false).unwrap().messages,
+            0,
+            "read through the damaged index"
+        );
+        assert_eq!(summarize(root.path(), true).unwrap().messages, 3);
+        assert!(db::db::integrity_ok(&Connection::open(&path).unwrap()).unwrap());
     }
 
     #[test]

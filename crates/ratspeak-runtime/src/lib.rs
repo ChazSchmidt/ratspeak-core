@@ -12106,7 +12106,7 @@ mod waiting_send_tests {
         assert_eq!(db::get_setting(&old.db, "lxmf_keep_trying"), None);
 
         // An in-memory profile: adoption's transaction, with no folder to copy.
-        db::adopt_transaction(&mut old.db.get().unwrap(), 51).unwrap();
+        db::adopt_transaction(&mut old.db.get().unwrap(), 51, false).unwrap();
         db::init_schema(&old.db).unwrap();
         let state = Arc::new(AppState::new(
             old.config.clone(),

@@ -492,7 +492,7 @@ pub(crate) fn adopting_init_schema(
         if let Some(found) = understood_schema_version(&conn)?
             && found < crate::adoption::FIRST_2X_SCHEMA
         {
-            adopt_transaction(&mut conn, found)?;
+            adopt_transaction(&mut conn, found, false)?;
         }
     }
     init_schema(pool)
@@ -534,13 +534,24 @@ pub struct KeptCounts {
 }
 
 pub fn kept_counts(conn: &Connection) -> Result<KeptCounts, rusqlite::Error> {
+    counts(conn, "")
+}
+
+/// [`kept_counts`] from the tables alone, past an index that may be damaged.
+pub fn kept_counts_unindexed(conn: &Connection) -> Result<KeptCounts, rusqlite::Error> {
+    counts(conn, " NOT INDEXED")
+}
+
+fn counts(conn: &Connection, indexed: &str) -> Result<KeptCounts, rusqlite::Error> {
     let count = |table: &str| -> Result<i64, rusqlite::Error> {
         if !table_exists(conn, table)? {
             return Ok(0);
         }
-        conn.query_row(&format!("SELECT COUNT(*) FROM {table}"), [], |row| {
-            row.get(0)
-        })
+        conn.query_row(
+            &format!("SELECT COUNT(*) FROM {table}{indexed}"),
+            [],
+            |row| row.get(0),
+        )
     };
     let attachments = if table_exists(conn, "messages")? {
         let columns = get_column_names(conn, "messages")?;
@@ -561,7 +572,7 @@ pub fn kept_counts(conn: &Connection) -> Result<KeptCounts, rusqlite::Error> {
                 .collect::<Vec<_>>()
                 .join(" OR ");
             conn.query_row(
-                &format!("SELECT COUNT(*) FROM messages WHERE {any}"),
+                &format!("SELECT COUNT(*) FROM messages{indexed} WHERE {any}"),
                 [],
                 |row| row.get(0),
             )?
@@ -642,6 +653,23 @@ pub fn integrity_ok(conn: &Connection) -> Result<bool, rusqlite::Error> {
     Ok(result == "ok")
 }
 
+/// Whether `conn` passes [`integrity_ok`], rebuilding its indexes first if
+/// only that makes it pass; the healthy case is one check.
+pub fn integrity_ok_after_reindex(conn: &Connection) -> Result<bool, rusqlite::Error> {
+    if integrity_ok(conn)? {
+        return Ok(true);
+    }
+    conn.execute_batch("REINDEX")?;
+    let repaired = integrity_ok(conn)?;
+    if repaired {
+        tracing::warn!(
+            reason = "index_rebuilt",
+            "rebuilt a copied database's damaged indexes"
+        );
+    }
+    Ok(repaired)
+}
+
 /// Why the adoption transaction rolled back.
 #[derive(Debug, thiserror::Error)]
 pub enum AdoptTransactionError {
@@ -654,12 +682,17 @@ pub enum AdoptTransactionError {
 /// Every step from `from` to [`SCHEMA_VERSION`], the current schema and its
 /// version in one `BEGIN IMMEDIATE` transaction, each step a savepoint. It
 /// commits only when the result passes `integrity_check`, adds no foreign-key
-/// violation and keeps [`KeptCounts`]; otherwise nothing changed.
+/// violation and keeps [`KeptCounts`]; otherwise nothing changed. `reindex`
+/// first rebuilds indexes the copy check found damaged.
 pub fn adopt_transaction(
     conn: &mut Connection,
     from: i64,
+    reindex: bool,
 ) -> Result<KeptCounts, AdoptTransactionError> {
     let tx = conn.transaction_with_behavior(TransactionBehavior::Immediate)?;
+    if reindex {
+        tx.execute_batch("REINDEX")?;
+    }
     let before = kept_counts(&tx)?;
     let violations = foreign_key_violations(&tx)?;
     run_migrations(&tx, from)?;

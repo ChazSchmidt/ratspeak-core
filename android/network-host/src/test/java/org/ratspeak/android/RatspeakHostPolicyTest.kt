@@ -257,6 +257,23 @@ class RatspeakHostPolicyTest {
     }
 
     @Test
+    fun aFailedMovesDetailHasItsStepAndCountsButNoAbsolutePath() {
+        val dataDir = "/data/user/0/org.ratspeak.core"
+        val step = RatspeakHostPolicy.HandoverStep().apply {
+            stage = "copy"
+            handover = 2
+            files = 4731
+            folders = 40
+        }
+        val error = java.io.IOException("cannot create $dataDir/.handover-incoming/.ratspeak/x and /storage/emulated/0/y")
+        assertEquals(
+            "stage=copy kind=IOException handover=2 files=4731 folders=40 core=1.0.1/1 messenger=2.0.1/2: " +
+                "cannot create .handover-incoming/.ratspeak/x and <path>",
+            RatspeakHostPolicy.handoverDetail(step, error, dataDir, "core=1.0.1/1 messenger=2.0.1/2"),
+        )
+    }
+
+    @Test
     fun anotherAppReadsAStopOnlyWhileItHoldsAndNoHostRuns() {
         assertTrue(RatspeakHostPolicy.stoppedForApps(true, RatspeakHost.STOPPED))
         assertTrue(RatspeakHostPolicy.stoppedForApps(true, RatspeakHost.FAILED))

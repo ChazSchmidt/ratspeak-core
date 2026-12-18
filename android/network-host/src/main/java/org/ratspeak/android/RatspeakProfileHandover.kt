@@ -7,7 +7,10 @@ import android.content.ServiceConnection
 import android.content.pm.PackageManager
 import android.os.IBinder
 import android.os.ParcelFileDescriptor
+import android.os.RemoteException
 import android.os.StatFs
+import android.util.Log as AndroidLog
+import java.io.File
 import java.io.IOException
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
@@ -15,6 +18,7 @@ import java.util.concurrent.atomic.AtomicReference
 import org.json.JSONObject
 import org.ratspeak.core.client.IRatspeakProfileHandover
 import org.ratspeak.core.client.RatspeakCore
+import org.ratspeak.core.client.RatspeakHandoverManifest
 
 /**
  * Moves Ratspeak's profile here: one owner at a time. With no identity
@@ -29,6 +33,8 @@ internal object RatspeakProfileHandover {
     private const val TAG = "RatspeakHandover"
     private const val BIND_WAIT_SECONDS = 10L
     private const val BUSY_POLL_MS = 1_000L
+    /** Paths per release call, well inside one Binder transaction. */
+    private const val RELEASE_CHUNK = 500
 
     sealed class Outcome {
         object Ready : Outcome()
@@ -53,25 +59,35 @@ internal object RatspeakProfileHandover {
 
     /** One pull at a time: a start's and a serving host's never overlap. */
     private val lock = Any()
+    /** Where the move is, for a failure's detail; guarded by [lock]. */
+    private var step = RatspeakHostPolicy.HandoverStep()
 
-    fun prepare(context: Context): Outcome = synchronized(lock) {
+    /**
+     * Before a start. `moving` hears, from the worker thread, once the
+     * profile is on its way here.
+     */
+    fun prepare(context: Context, moving: () -> Unit = {}): Outcome = synchronized(lock) {
         // Without the host library the start itself reports it.
         val entries = RatspeakHost.profileEntries() ?: return Outcome.Ready
         val staging = RatspeakProfileStaging(context.dataDir)
+        step = RatspeakHostPolicy.HandoverStep()
+        File(context.dataDir, RatspeakHostPolicy.FAILURE_RECORD).delete()
         try {
             val agreed = RatspeakCore.agreementAccepted(context.dataDir)
             val own = RatspeakHost.hasIdentity(context.dataDir)
             val fresh = RatspeakMessenger.freshStartChosen(context)
-            when (RatspeakHostPolicy.handoverPlan(agreed, staging.staged(), own, fresh) { messengerProfile(context) }) {
+            when (RatspeakHostPolicy.handoverPlan(agreed, staging.staged(), own, fresh) { messengerProfile(context, moving) }) {
                 RatspeakHostPolicy.Handover.HOLD_SETUP -> Outcome.Setup
                 RatspeakHostPolicy.Handover.RUN -> Outcome.Ready
                 RatspeakHostPolicy.Handover.BLOCK -> Outcome.UpdateMessenger
                 RatspeakHostPolicy.Handover.RETRY -> Outcome.Failed
                 RatspeakHostPolicy.Handover.FINISH_MOVE -> {
+                    moving()
                     finish(context, staging, entries)
                     Outcome.Ready
                 }
                 RatspeakHostPolicy.Handover.PULL -> {
+                    moving()
                     val refused = pull(context, staging, entries)
                     if (refused == null) finish(context, staging, entries)
                     refused ?: Outcome.Ready
@@ -79,9 +95,30 @@ internal object RatspeakProfileHandover {
             }
         } catch (error: Exception) {
             staging.discard()
-            Log.w(TAG, "handover_failed ${error.javaClass.simpleName}")
+            recordFailure(context, error)
             Outcome.Failed
         }
+    }
+
+    /** What failed, where, and with what counts: logged in every build, and kept for Copy details. */
+    private fun recordFailure(context: Context, error: Exception) {
+        val versions = "core=${versionName(context, context.packageName)} " +
+            "messenger=${versionName(context, RatspeakCore.MESSENGER_PACKAGE)}"
+        val detail = RatspeakHostPolicy.handoverDetail(step, error, context.dataDir.absolutePath, versions)
+        AndroidLog.w(TAG, "handover_failed $detail")
+        try {
+            val record = JSONObject().put("reason", RatspeakHost.REASON_HANDOVER).put("detail", detail).toString()
+            val partial = File(context.dataDir, "${RatspeakHostPolicy.FAILURE_RECORD}.partial")
+            partial.writeText(record)
+            if (!partial.renameTo(File(context.dataDir, RatspeakHostPolicy.FAILURE_RECORD))) partial.delete()
+        } catch (_: Exception) {
+        }
+    }
+
+    private fun versionName(context: Context, packageName: String): String = try {
+        context.packageManager.getPackageInfo(packageName, 0).let { "${it.versionName}/${it.longVersionCode}" }
+    } catch (_: Exception) {
+        "none"
     }
 
     /**
@@ -103,14 +140,14 @@ internal object RatspeakProfileHandover {
                 if (!wanted) return false
                 // Asked again each time this host serves; Ratspeak's copy stays whole meanwhile.
                 pull(context, stage, entries)?.let { refused ->
-                    Log.w(TAG, "import_pull_refused ${refused.reason()}")
+                    AndroidLog.w(TAG, "import_pull_refused ${refused.reason()}")
                     return false
                 }
                 stage.keepForImport()
                 true
             } catch (error: Exception) {
                 stage.discard()
-                Log.w(TAG, "import_pull_failed ${error.javaClass.simpleName}")
+                AndroidLog.w(TAG, "import_pull_failed ${error.javaClass.simpleName}")
                 false
             }
         }
@@ -121,7 +158,7 @@ internal object RatspeakProfileHandover {
         val due = staging.dueRelease() ?: return
         if (!RatspeakHost.keeps(context.dataDir, due.counts)) {
             // Never delete Ratspeak's copy of something this host does not hold.
-            Log.w(TAG, "release_held")
+            AndroidLog.w(TAG, "release_held")
             return
         }
         if (!RatspeakCore.trustedSigner(context, RatspeakCore.MESSENGER_PACKAGE)) {
@@ -129,15 +166,17 @@ internal object RatspeakProfileHandover {
             return
         }
         try {
-            withHandover(context) { it.release(due.paths.toTypedArray()) }
+            withHandover(context) { remote ->
+                for (chunk in due.paths.chunked(RELEASE_CHUNK)) remote.release(chunk.toTypedArray())
+            }
             staging.released()
         } catch (error: Exception) {
             // Kept for the next time this host serves.
-            Log.w(TAG, "release_failed ${error.javaClass.simpleName}")
+            AndroidLog.w(TAG, "release_failed ${error.javaClass.simpleName}")
         }
     }
 
-    private fun messengerProfile(context: Context): RatspeakHostPolicy.MessengerProfile {
+    private fun messengerProfile(context: Context, moving: () -> Unit = {}): RatspeakHostPolicy.MessengerProfile {
         // Another signer's package is not ours to take data from or trust.
         if (!RatspeakCore.trustedSigner(context, RatspeakCore.MESSENGER_PACKAGE)) {
             return RatspeakHostPolicy.MessengerProfile.ABSENT
@@ -158,6 +197,8 @@ internal object RatspeakProfileHandover {
             if (answer != RatspeakHostPolicy.MessengerProfile.BUSY || System.currentTimeMillis() >= deadline) {
                 return answer
             }
+            // Ratspeak holds a profile and lets it go in a moment: the move has begun.
+            moving()
             Thread.sleep(BUSY_POLL_MS)
         }
     }
@@ -166,14 +207,29 @@ internal object RatspeakProfileHandover {
     private fun pull(context: Context, staging: RatspeakProfileStaging, entries: List<String>): Outcome? =
         withHandover(context) { remote ->
             staging.begin()
-            val listed = mutableListOf<String>()
-            for (entry in entries) {
-                for (path in remote.list(entry).orEmpty()) {
-                    if (!RatspeakProfileStaging.safeRelative(path, entry)) throw IOException("refused a listed path")
-                    listed += path
+            step.stage = "list"
+            val version = speaks(remote)
+            step.handover = version
+            val found = listing(entries, version, { entry ->
+                val pipe = remote.manifest(entry) ?: throw IOException("Ratspeak sent no listing")
+                ParcelFileDescriptor.AutoCloseInputStream(pipe).use(RatspeakHandoverManifest::read)
+            }) { entry ->
+                try {
+                    remote.list(entry).orEmpty()
+                } catch (error: RemoteException) {
+                    AndroidLog.w(TAG, "handover_list_overflow ${error.javaClass.simpleName}")
+                    null
                 }
             }
+            if (found == null) {
+                staging.discard()
+                return@withHandover Outcome.UpdateMessenger
+            }
+            val listed = found.filterNot { it.folder }.map { it.path }
+            val folders = found.filter { it.folder }.map { it.path }
             val pulled = listed.filter(RatspeakProfileStaging::pulls)
+            step.files = pulled.size
+            step.folders = folders.size
             var bytes = 0L
             for (path in pulled) {
                 val file = remote.open(path) ?: throw IOException("Ratspeak could not open a file")
@@ -184,11 +240,14 @@ internal object RatspeakProfileHandover {
                 staging.discard()
                 return@withHandover Outcome.NoSpace(shortBy)
             }
+            step.stage = "copy"
+            for (folder in folders.filter(RatspeakProfileStaging::pulls)) staging.folder(folder)
             for (path in pulled) {
                 val file = remote.open(path) ?: throw IOException("Ratspeak could not open a file")
                 ParcelFileDescriptor.AutoCloseInputStream(file).use { staging.stage(path, it) }
             }
             // The copy opens, passes SQLite's check, and is from a build this one reads.
+            step.stage = "check"
             val summary = RatspeakHost.profileSummary(staging.root, integrity = true)
                 ?: throw IOException("the copy could not be read")
             when (JSONObject(summary).optString("error")) {
@@ -199,15 +258,51 @@ internal object RatspeakProfileHandover {
                 }
                 else -> throw IOException("the copy is damaged")
             }
+            step.stage = "seal"
             val plain = remote.credentials()
             val sealed = plain?.keySet().orEmpty().mapNotNull { id ->
                 plain?.getByteArray(id)?.let { secret -> id to RatspeakSharedSecrets.seal(id, secret) }
             }.toMap()
+            // Everything listed is released once served, the skipped cache too.
             staging.seal(listed, sealed, summary)
             null
         }
 
+    /**
+     * Everything Ratspeak lists under `entries`: streamed from hand-over 2,
+     * else in one reply per entry (`oneReply`), whose overflow (null) only
+     * Ratspeak's update fixes. A path outside its entry refuses the listing.
+     */
+    internal fun listing(
+        entries: List<String>,
+        version: Int,
+        streamed: (String) -> List<RatspeakHandoverManifest.Entry>,
+        oneReply: (String) -> Array<out String>?,
+    ): List<RatspeakHandoverManifest.Entry>? {
+        val found = mutableListOf<RatspeakHandoverManifest.Entry>()
+        for (entry in entries) {
+            val listed = if (version >= RatspeakHandoverManifest.VERSION) {
+                streamed(entry)
+            } else {
+                oneReply(entry)?.map { RatspeakHandoverManifest.Entry(it, folder = false) } ?: return null
+            }
+            for (item in listed) {
+                if (!RatspeakProfileStaging.safeRelative(item.path, entry)) throw IOException("refused a listed path")
+                found += item
+            }
+        }
+        return found
+    }
+
+    /** The hand-over Ratspeak speaks: 1 for Ratspeak 2.0.0, which answers 0 or fails the question. */
+    private fun speaks(remote: IRatspeakProfileHandover): Int = try {
+        remote.handoverVersion().coerceAtLeast(1)
+    } catch (_: RemoteException) {
+        1
+    }
+
     private fun finish(context: Context, staging: RatspeakProfileStaging, entries: List<String>) {
+        step.stage = "finish"
         staging.finish(entries) { sealed ->
             sealed.forEach { (id, value) -> RatspeakSharedSecrets.installSealed(context, id, value) }
         }

@@ -285,7 +285,13 @@ class RatspeakService : Service(), RatspeakHost.Listener {
         worker.execute {
             // One writer: the offline host gives the profile back before the hand-over or the start.
             RatspeakHost.stopOffline()
-            val outcome = RatspeakProfileHandover.prepare(app)
+            val outcome = RatspeakProfileHandover.prepare(app) {
+                main.post {
+                    if (running && generation == startGeneration && RatspeakHost.state == RatspeakHost.STARTING) {
+                        RatspeakHost.publish(RatspeakHost.STARTING, RatspeakHost.REASON_MOVING)
+                    }
+                }
+            }
             main.post { if (running && generation == startGeneration) begin(outcome) }
         }
     }

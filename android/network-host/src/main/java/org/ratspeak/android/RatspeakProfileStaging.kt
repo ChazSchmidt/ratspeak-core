@@ -53,6 +53,9 @@ class RatspeakProfileStaging(private val dataDir: File) {
         }
     }
 
+    /** A folder Ratspeak listed, empty or not, as it has it. */
+    fun folder(relativePath: String) = makeDirs(File(incoming, relativePath))
+
     /**
      * Ends the pull: every listed path, what the checked copy holds, the
      * sealed credentials, then the marker.
@@ -171,8 +174,16 @@ class RatspeakProfileStaging(private val dataDir: File) {
             return path.split('/').none { it.isEmpty() || it == "." || it == ".." }
         }
 
-        /** SQLite rebuilds a WAL's index; a copied one could be stale. */
-        fun pulls(path: String): Boolean = !path.endsWith("-shm")
+        /** Builds before 1.1 kept announces one file each here; `announces.db` replaced them. */
+        const val ORPHANED_ANNOUNCES = ".ratspeak/reticulum/storage/cache/announces"
+
+        /**
+         * What is copied of what Ratspeak listed: not a WAL's index, which
+         * SQLite rebuilds and a copy could leave stale, nor the orphaned
+         * announce files, which nothing reads any more.
+         */
+        fun pulls(path: String): Boolean =
+            !path.endsWith("-shm") && path != ORPHANED_ANNOUNCES && !path.startsWith("$ORPHANED_ANNOUNCES/")
 
         /** Bytes the pull still needs freed, 0 when the copy and its margin fit. */
         fun shortBy(copyBytes: Long, available: Long): Long =

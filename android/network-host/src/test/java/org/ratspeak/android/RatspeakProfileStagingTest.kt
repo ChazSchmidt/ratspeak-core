@@ -182,4 +182,28 @@ class RatspeakProfileStagingTest {
         assertTrue(RatspeakProfileStaging.pulls(".ratspeak/ratspeak.db-wal"))
         assertFalse(RatspeakProfileStaging.pulls(".ratspeak/ratspeak.db-shm"))
     }
+
+    @Test
+    fun theOrphanedAnnounceFilesAreSkippedAndTheirReplacementIsNot() {
+        val orphaned = ".ratspeak/reticulum/storage/cache/announces"
+        assertFalse(RatspeakProfileStaging.pulls(orphaned))
+        assertFalse(RatspeakProfileStaging.pulls("$orphaned/${"ab".repeat(32)}"))
+        for (kept in listOf(
+            ".ratspeak/reticulum/storage/cache/announces.db",
+            ".ratspeak/reticulum/storage/destination_table",
+            ".ratspeak/identities/${"a".repeat(32)}/reticulum/storage/cache/announces.db",
+        )) {
+            assertTrue(kept, RatspeakProfileStaging.pulls(kept))
+        }
+    }
+
+    @Test
+    fun aListedFolderArrivesEvenEmpty() {
+        val staging = RatspeakProfileStaging(dataDir)
+        pull(staging, profile)
+        staging.folder(".ratspeak/identities/${"a".repeat(32)}/files")
+        staging.seal(profile.keys.toList(), emptyMap(), counts)
+        staging.finish(entries) {}
+        assertTrue(File(dataDir, ".ratspeak/identities/${"a".repeat(32)}/files").isDirectory)
+    }
 }

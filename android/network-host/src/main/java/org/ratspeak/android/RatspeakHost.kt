@@ -25,6 +25,8 @@ object RatspeakHost {
     const val REASON_UPDATE_MESSENGER = "update_messenger"
     /** Moving the profile from Ratspeak failed; the next start tries again. */
     const val REASON_HANDOVER = "handover"
+    /** STARTING while Ratspeak's profile moves here, which can take minutes. */
+    const val REASON_MOVING = "moving"
     /** STOPPED by a client's stop request, not this service's own. */
     const val REASON_CLIENT_STOP = "client_stop"
 
@@ -142,7 +144,7 @@ object RatspeakHost {
         check(Looper.myLooper() == Looper.getMainLooper())
         this.state = state
         failure = if (state == FAILED) reason ?: REASON_STORAGE else null
-        val detail = if (state == STOPPED) reason else failure
+        val detail = if (state == FAILED) failure else reason
         listeners.forEach { it.onHostState(state, detail) }
     }
 

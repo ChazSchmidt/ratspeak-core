@@ -30,4 +30,19 @@ interface IRatspeakProfileHandover {
      * agreement, while Ratspeak's own host may still serve.
      */
     int peek();
+
+    // New calls go last: their order is the wire's.
+
+    /**
+     * The newest hand-over this Ratspeak speaks, 2 from Ratspeak 2.0.1: it
+     * adds `manifest`. Ratspeak 2.0.0 knows no such call: it answers 0, or
+     * the call fails.
+     */
+    int handoverVersion();
+    /**
+     * Every folder and regular file under `relativeDir`, recursively and
+     * never through a link, streamed on a pipe in `RatspeakHandoverManifest`'s
+     * format, so no reply size limits it. Refused while busy.
+     */
+    ParcelFileDescriptor manifest(String relativeDir);
 }

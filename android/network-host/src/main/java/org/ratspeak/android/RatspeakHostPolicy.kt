@@ -152,6 +152,35 @@ object RatspeakHostPolicy {
         else -> OLDER_ELSEWHERE
     }
 
+    /** Why the last start failed, beside the profile (`ratspeak_ipc::owner::FAILURE_RECORD_FILE`). */
+    const val FAILURE_RECORD = ".ratspeak-host.failure"
+
+    /** How far a move got, for its failure's detail. */
+    class HandoverStep {
+        var stage = "plan"
+        var handover = 0
+        var files = 0
+        var folders = 0
+    }
+
+    /**
+     * A failed move's detail for the log and Copy details: its step, the
+     * error's kind and message, counts and versions, with the data folder cut
+     * to relative paths and any other absolute path hidden.
+     */
+    fun handoverDetail(step: HandoverStep, error: Throwable, dataDir: String, versions: String): String {
+        val message = scrubPaths(error.message.orEmpty(), dataDir)
+        return ("stage=${step.stage} kind=${error.javaClass.simpleName} handover=${step.handover} " +
+            "files=${step.files} folders=${step.folders} $versions: $message").take(600)
+    }
+
+    fun scrubPaths(text: String, dataDir: String): String {
+        val relative = if (dataDir.isEmpty()) text else text.replace("$dataDir/", "").replace(dataDir, ".")
+        return relative.split(' ').joinToString(" ") { word ->
+            if (word.trimStart('"', '\'', '(', '[').startsWith('/')) "<path>" else word
+        }
+    }
+
     /** How long a start waits for Ratspeak's own host to let the profile go. */
     const val BUSY_WAIT_MS = 15_000L
 

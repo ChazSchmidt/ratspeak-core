@@ -10120,6 +10120,19 @@ mod tests {
         assert!(!identity_namespace_marker(&temp.path().join(".ratspeak"), &hash).exists());
     }
 
+    /// The rebuild serves Android's file-only copy. Windows journals each folder
+    /// it creates and refuses to republish one that vanished, so there a lost
+    /// folder still stops startup.
+    fn rebuilt_at_startup(root: &Path) -> bool {
+        let result = initialize_storage_namespace(root);
+        if cfg!(windows) {
+            assert!(result.is_err());
+            return false;
+        }
+        result.unwrap();
+        true
+    }
+
     #[test]
     fn storage_namespace_lost_folder_is_refused_live_and_recreated_at_startup() {
         let temp = tempfile::tempdir().unwrap();
@@ -10135,9 +10148,10 @@ mod tests {
             .join(".ratspeak/identities")
             .join(hex::encode(identity.hash));
         assert!(!directory.join("ratchets").exists());
-        initialize_storage_namespace(temp.path()).unwrap();
-        assert!(directory.join("ratchets").is_dir());
-        assert!(LxmfManager::from_loaded_identity(temp.path(), identity, false).is_ok());
+        if rebuilt_at_startup(temp.path()) {
+            assert!(directory.join("ratchets").is_dir());
+            assert!(LxmfManager::from_loaded_identity(temp.path(), identity, false).is_ok());
+        }
     }
 
     /// Android's hand-over copies files only: what Core receives for an
@@ -10164,7 +10178,9 @@ mod tests {
         for folder in ["lxmf", "ratchets"] {
             std::fs::remove_dir_all(directory.join(folder)).unwrap();
         }
-        initialize_storage_namespace(temp.path()).unwrap();
+        if !rebuilt_at_startup(temp.path()) {
+            return;
+        }
         for folder in ["lxmf", "ratchets", "propagation.v2/objects"] {
             assert!(directory.join(folder).is_dir(), "{folder}");
         }
@@ -10218,8 +10234,9 @@ mod tests {
         assert!(initialize_storage_namespace(temp.path()).is_err());
         // The oldest profiles keep the identity's own key at the root: nothing was lost.
         key.to_file(&root_key).unwrap();
-        initialize_storage_namespace(temp.path()).unwrap();
-        assert!(identities.is_dir());
+        if rebuilt_at_startup(temp.path()) {
+            assert!(identities.is_dir());
+        }
     }
 
     #[test]

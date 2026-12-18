@@ -298,7 +298,7 @@ fn absolute_at(text: &str, at: usize) -> bool {
         .chars()
         .next_back()
         .is_none_or(|c| c.is_whitespace() || matches!(c, '"' | '\'' | '(' | '[' | '='));
-    let rest = text[at..].as_bytes();
+    let rest = &text.as_bytes()[at..];
     let drive = rest.len() >= 3
         && rest[0].is_ascii_alphabetic()
         && rest[1] == b':'

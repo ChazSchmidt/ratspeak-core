@@ -958,6 +958,11 @@ async fn a_handed_over_profile_that_does_not_open_leaves_no_receipt() {
     )
     .await;
     assert!(failed.is_err(), "a profile that is not a database opened");
+    // What failed is described as it was offered, not the network's own put back.
+    let detail = ratspeak_ipc::owner::read_failure(network_root.path())
+        .and_then(|failure| failure.detail)
+        .expect("a detail");
+    assert!(detail.contains("identities=1 "), "{detail}");
     assert!(
         profile_move::receipt(network_root.path())
             .unwrap()

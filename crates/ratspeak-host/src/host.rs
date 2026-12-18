@@ -496,13 +496,14 @@ impl Host {
         let mut note = OwnerNote::new(&data_root, &host_version);
         let version = host_version.clone();
         let mut stage = "start";
+        let mut detail = None;
         match Self::open(
             &data_root,
             &options,
             host_version,
             limits,
             &mut note,
-            &mut stage,
+            (&mut stage, &mut detail),
         )
         .await
         {
@@ -516,7 +517,8 @@ impl Host {
                 Ok(opened)
             }
             Err(error) => {
-                let detail = failure_detail(&error, &data_root, stage, &version);
+                let detail =
+                    detail.unwrap_or_else(|| failure_detail(&error, &data_root, stage, &version));
                 // An offline host leaves an unclassified failure's profile exactly as it was.
                 let record = match failure_record(&error) {
                     Some(record) => Some(ratspeak_ipc::owner::FailureRecord {
@@ -548,7 +550,8 @@ impl Host {
         host_version: String,
         limits: &HostLimits,
         note: &mut OwnerNote,
-        stage: &mut &'static str,
+        // Where it got, and a failure's detail read before the profile it describes went back.
+        (stage, detail): (&mut &'static str, &mut Option<String>),
     ) -> Result<
         (
             Arc<AppState>,
@@ -599,6 +602,7 @@ impl Host {
             Ok(state) => state,
             // Nothing runs on it yet: Ratspeak's offer stands, unreceipted.
             Err(error) if taken => {
+                *detail = Some(failure_detail(&error, &data_root, stage, &host_version));
                 let root = data_root.clone();
                 match tokio::task::spawn_blocking(move || crate::profile_move::put_back(&root))
                     .await

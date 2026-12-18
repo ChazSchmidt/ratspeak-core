@@ -88,7 +88,13 @@ fn staging_resumes_after_a_crash_at_any_step_and_refuses_a_served_profile() {
 #[test]
 fn an_empty_network_takes_the_whole_profile_and_resumes_a_crashed_adoption() {
     let identity = "aa".repeat(16);
-    for crash in ["none", "after_commit", "mid_rename", "before_receipt"] {
+    for crash in [
+        "none",
+        "after_commit",
+        "mid_rename",
+        "before_receipt",
+        "after_receipt",
+    ] {
         let private = tempfile::tempdir().unwrap();
         let network = tempfile::tempdir().unwrap();
         fake_profile(private.path(), &identity);
@@ -106,7 +112,7 @@ fn an_empty_network_takes_the_whole_profile_and_resumes_a_crashed_adoption() {
                 fs::rename(network.path().join(".ratspeak"), replaced.join(".ratspeak")).unwrap();
                 fs::rename(incoming.join(".ratspeak"), network.path().join(".ratspeak")).unwrap();
             }
-            "before_receipt" => {
+            "before_receipt" | "after_receipt" => {
                 fs::write(incoming.join(".adopting"), b"").unwrap();
                 fs::create_dir_all(&replaced).unwrap();
                 fs::rename(network.path().join(".ratspeak"), replaced.join(".ratspeak")).unwrap();
@@ -116,7 +122,18 @@ fn an_empty_network_takes_the_whole_profile_and_resumes_a_crashed_adoption() {
             }
             _ => {}
         }
-        assert!(profile_move::adopt(network.path()).unwrap(), "{crash}");
+        if crash == "after_receipt" {
+            // The host had opened it and stopped before the stage went.
+            fs::write(network.path().join(RECEIPT), br#"{"whole":true}"#).unwrap();
+            assert!(!profile_move::adopt(network.path()).unwrap());
+        } else {
+            assert!(profile_move::adopt(network.path()).unwrap(), "{crash}");
+            // Taken, but unreceipted until the host opened it: Ratspeak keeps waiting.
+            assert!(profile_move::receipt(network.path()).unwrap().is_none());
+            assert!(profile_move::staged_root(network.path()).unwrap().is_some());
+            assert!(profile_move::release_private(private.path(), network.path()).is_err());
+            profile_move::taken_whole(network.path()).unwrap();
+        }
         assert!(
             ratspeak_runtime::has_identity_material(&network.path().join(".ratspeak")),
             "{crash}"
@@ -132,6 +149,7 @@ fn an_empty_network_takes_the_whole_profile_and_resumes_a_crashed_adoption() {
             "{crash}"
         );
         assert!(!incoming.exists(), "{crash}");
+        assert!(!network.path().join(".handover-finished").exists());
         let receipt = profile_move::receipt(network.path()).unwrap().unwrap();
         assert!(receipt.whole, "{crash}");
         assert!(!profile_move::adopt(network.path()).unwrap());
@@ -179,6 +197,112 @@ fn an_empty_network_takes_the_whole_profile_and_resumes_a_crashed_adoption() {
             .join("bb".repeat(16))
             .exists()
     );
+}
+
+/// What `root` holds under each profile entry, file by file.
+fn tree(root: &Path) -> Vec<(String, Vec<u8>)> {
+    fn walk(base: &Path, dir: &Path, out: &mut Vec<(String, Vec<u8>)>) {
+        for entry in fs::read_dir(dir).unwrap() {
+            let path = entry.unwrap().path();
+            let name = path
+                .strip_prefix(base)
+                .unwrap()
+                .to_string_lossy()
+                .into_owned();
+            if path.is_dir() {
+                out.push((format!("{name}/"), Vec::new()));
+                walk(base, &path, out);
+            } else {
+                out.push((name, fs::read(&path).unwrap()));
+            }
+        }
+    }
+    let mut out = Vec::new();
+    for entry in PROFILE_ENTRIES {
+        let path = root.join(entry);
+        if path.is_dir() {
+            out.push((format!("{entry}/"), Vec::new()));
+            walk(root, &path, &mut out);
+        } else if path.exists() {
+            out.push((entry.to_owned(), fs::read(&path).unwrap()));
+        }
+    }
+    out.sort();
+    out
+}
+
+// A profile the host could not open goes back to the stage as Ratspeak left
+// it, the network's own back in place, from any step of the way back.
+#[test]
+fn a_taken_profile_that_does_not_open_goes_back_to_the_stage() {
+    for crash in ["none", "mid_entries", "mid_replaced"] {
+        let private = tempfile::tempdir().unwrap();
+        let network = tempfile::tempdir().unwrap();
+        fake_profile(private.path(), &"aa".repeat(16));
+        // An empty folder is kept too.
+        fs::create_dir_all(private.path().join(".ratspeak/identities/empty")).unwrap();
+        fs::create_dir_all(network.path().join(".ratspeak")).unwrap();
+        fs::write(network.path().join(".ratspeak/ratspeak.db"), b"empty").unwrap();
+        let own = tree(network.path());
+        assert!(profile_move::move_into(private.path(), network.path()).unwrap());
+        let incoming = network.path().join(INCOMING);
+        let offered = tree(&incoming);
+        assert!(profile_move::adopt(network.path()).unwrap());
+        match crash {
+            "mid_entries" => {
+                fs::rename(network.path().join(".ratspeak"), incoming.join(".ratspeak")).unwrap();
+            }
+            "mid_replaced" => {
+                for entry in PROFILE_ENTRIES {
+                    fs::rename(network.path().join(entry), incoming.join(entry)).unwrap();
+                }
+                fs::rename(
+                    incoming.join(".replaced/.ratspeak"),
+                    network.path().join(".ratspeak"),
+                )
+                .unwrap();
+            }
+            _ => {}
+        }
+        if crash != "none" {
+            // The next start takes it again first, then puts it back again.
+            assert!(profile_move::adopt(network.path()).unwrap(), "{crash}");
+            assert_eq!(tree(network.path()), offered, "{crash}");
+        }
+        profile_move::put_back(network.path()).unwrap();
+        assert_eq!(tree(&incoming), offered, "{crash}");
+        assert_eq!(tree(network.path()), own, "{crash}");
+        assert!(!incoming.join(".adopting").exists());
+        assert!(!incoming.join(".replaced").exists());
+        assert!(profile_move::receipt(network.path()).unwrap().is_none());
+        assert!(profile_move::release_private(private.path(), network.path()).is_err());
+        // Again changes nothing; the offer stands for the next start.
+        profile_move::put_back(network.path()).unwrap();
+        assert_eq!(tree(&incoming), offered);
+        assert!(profile_move::adopt(network.path()).unwrap());
+        assert_eq!(tree(network.path()), offered);
+    }
+}
+
+// Whatever an earlier take left in the stage, a profile here with identities
+// is never set aside for the staged one.
+#[test]
+fn a_stale_take_never_replaces_a_profile_with_identities() {
+    let private = tempfile::tempdir().unwrap();
+    let network = tempfile::tempdir().unwrap();
+    fake_profile(private.path(), &"aa".repeat(16));
+    fake_profile(network.path(), &"bb".repeat(16));
+    let own = tree(network.path());
+    assert!(profile_move::move_into(private.path(), network.path()).unwrap());
+    let incoming = network.path().join(INCOMING);
+    let offered = tree(&incoming);
+    fs::write(incoming.join(".adopting"), b"").unwrap();
+    assert!(!profile_move::adopt(network.path()).unwrap());
+    assert_eq!(tree(network.path()), own);
+    assert_eq!(tree(&incoming), offered);
+    assert!(!incoming.join(".adopting").exists());
+    assert!(profile_move::staged_root(network.path()).unwrap().is_some());
+    assert!(profile_move::receipt(network.path()).unwrap().is_none());
 }
 
 /// A profile with no interfaces and cheap announce stamps.
@@ -794,6 +918,75 @@ async fn an_empty_network_host_takes_the_staged_profile_when_it_starts() {
         .unwrap();
     assert!(!network.invoke(&GetHandover {}).await.unwrap().staged);
     drop(network);
+    host.stop().await;
+}
+
+// The receipt waits until the host has opened what it took: one it cannot
+// open goes back to the stage, so Ratspeak keeps its copy, and is taken once
+// it opens.
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn a_handed_over_profile_that_does_not_open_leaves_no_receipt() {
+    let _runtime = RUNTIME.lock().await;
+    let (ratspeak, sam) = ratspeak_profile("Sam").await;
+    let network_root = tempfile::tempdir().unwrap();
+    start(network_root.path(), true).await.stop().await;
+    let own = tree(network_root.path());
+    assert!(profile_move::move_into(ratspeak.path(), network_root.path()).unwrap());
+    let incoming = network_root.path().join(INCOMING);
+    let databases: Vec<_> = ["ratspeak.db", "ratspeak.db-wal", "ratspeak.db-shm"]
+        .into_iter()
+        .map(|name| incoming.join(".ratspeak").join(name))
+        .filter(|path| path.exists())
+        .map(|path| {
+            let bytes = fs::read(&path).unwrap();
+            fs::remove_file(&path).unwrap();
+            (path, bytes)
+        })
+        .collect();
+    fs::write(&databases[0].0, b"not a database").unwrap();
+    let offered = tree(&incoming);
+
+    let failed = Host::start_with_options(
+        network_root.path().to_path_buf(),
+        "test",
+        HostLimits::phone_extension(),
+        HostOptions {
+            adopt_handover: true,
+            adopt_legacy: true,
+            ..HostOptions::at(Endpoint::for_data_root(network_root.path()))
+        },
+    )
+    .await;
+    assert!(failed.is_err(), "a profile that is not a database opened");
+    assert!(
+        profile_move::receipt(network_root.path())
+            .unwrap()
+            .is_none()
+    );
+    assert!(profile_move::release_private(ratspeak.path(), network_root.path()).is_err());
+    assert_eq!(
+        profile_move::staged_root(network_root.path()).unwrap(),
+        Some(incoming.clone())
+    );
+    assert_eq!(tree(&incoming), offered, "the offer is as Ratspeak left it");
+    assert_eq!(tree(network_root.path()), own, "the network's own is back");
+
+    fs::remove_file(&databases[0].0).unwrap();
+    for (path, bytes) in &databases {
+        fs::write(path, bytes).unwrap();
+    }
+    let host = start(network_root.path(), true).await;
+    assert!(
+        profile_move::receipt(network_root.path())
+            .unwrap()
+            .unwrap()
+            .whole
+    );
+    assert!(!incoming.exists());
+    assert_eq!(
+        messages(&host, &sam),
+        [format!("{}:from Ratspeak", "01".repeat(32))]
+    );
     host.stop().await;
 }
 

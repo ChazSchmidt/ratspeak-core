@@ -2212,6 +2212,93 @@ fn established_identity_namespace(ratspeak_dir: &Path, hash: &str) -> std::io::R
     Ok(())
 }
 
+fn missing(path: &Path) -> std::io::Result<bool> {
+    match std::fs::symlink_metadata(path) {
+        Ok(_) => Ok(false),
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => Ok(true),
+        Err(error) => Err(error),
+    }
+}
+
+/// `hash`'s own key file, or the oldest profiles' root key when it is that identity's.
+fn identity_key_present(ratspeak_dir: &Path, hash: &str) -> bool {
+    let directory = ratspeak_dir.join("identities").join(hash);
+    ["identity", "identity.enc", "identity.hwid"]
+        .iter()
+        .any(|name| directory.join(name).is_file())
+        || bounded_plain_identity_from_file(&ratspeak_dir.join("identity"))
+            .is_ok_and(|identity| hex::encode(identity.hash) == hash)
+}
+
+/// `error`, its kind kept, saying where in the profile it happened.
+fn in_profile(relative: &str, error: std::io::Error) -> std::io::Error {
+    std::io::Error::new(error.kind(), format!("{relative}: {error}"))
+}
+
+/// Startup only. A copy made file by file (Android's hand-over) leaves out
+/// empty folders, so a marked identity whose key is here, and its hosted
+/// store, get theirs back; a missing key still stops startup.
+fn restore_identity_namespace(
+    ratspeak_dir: &Path,
+    hash: &str,
+    witness: &DurableFileReceipt,
+) -> std::io::Result<()> {
+    durable_reconcile(
+        &identity_namespace_marker(ratspeak_dir, hash),
+        IDENTITY_NAMESPACE_BYTES,
+    )
+    .map_err(std::io::Error::other)?;
+    let directory = ratspeak_dir.join("identities").join(hash);
+    let mut lost = Vec::new();
+    for path in [directory.join("lxmf"), directory.join("ratchets")] {
+        if missing(&path)? {
+            lost.push(path);
+        }
+    }
+    if !lost.is_empty() && !identity_key_present(ratspeak_dir, hash) {
+        return Err(std::io::Error::new(
+            std::io::ErrorKind::NotFound,
+            "the identity's key and folders are missing",
+        ));
+    }
+    let store = directory.join("propagation.v2");
+    if store.join("FORMAT").is_file() && missing(&store.join("objects"))? {
+        lost.push(store.join("objects"));
+    }
+    if !lost.is_empty() {
+        tracing::warn!(
+            identity = %crate::short_id(hash),
+            folders = lost.len(),
+            reason = "empty_folders_missing",
+            "recreating an identity's missing empty folders"
+        );
+        for path in &lost {
+            durable_create_dir_all(path, witness).map_err(std::io::Error::other)?;
+        }
+    }
+    established_identity_namespace(ratspeak_dir, hash)
+}
+
+/// Startup only: an `identities/` that a file-by-file copy left out, being empty.
+fn restore_identities_root(data_root: &Path) -> std::io::Result<()> {
+    let ratspeak_dir = data_root.join(".ratspeak");
+    let identities = ratspeak_dir.join("identities");
+    if !ratspeak_dir.is_dir() || !missing(&identities)? {
+        return Ok(());
+    }
+    tracing::warn!(
+        reason = "empty_folders_missing",
+        "recreating the missing empty identities folder"
+    );
+    let witness = durable_reconcile(
+        &data_root.join(STORAGE_NAMESPACE_WITNESS),
+        STORAGE_NAMESPACE_BYTES,
+    )
+    .map_err(std::io::Error::other)?;
+    durable_create_dir_all(&identities, &witness).map_err(std::io::Error::other)?;
+    Ok(())
+}
+
 /// Establish one identity's private namespace before any users of its files.
 /// The app-wide namespace must already be initialized. Existing committed
 /// identities are validated without republishing directories containing live
@@ -2361,6 +2448,7 @@ pub fn initialize_storage_namespace(data_root: &Path) -> std::io::Result<()> {
         // disappeared. Only an explicit recorded deletion may retire identity
         // descendants; the app/database roots remain established.
         let ready = data_root.join(STORAGE_NAMESPACE_READY);
+        restore_identities_root(data_root)?;
         if read_file_bounded(&ready, 64)?.as_deref() == Some(STORAGE_NAMESPACE_RESET_BYTES) {
             let witness = storage_namespace_witness(data_root)?;
             let reset = durable_reconcile(&ready, STORAGE_NAMESPACE_RESET_BYTES)
@@ -2403,12 +2491,15 @@ pub fn initialize_storage_namespace(data_root: &Path) -> std::io::Result<()> {
             .and_then(|name| name.strip_suffix(".namespace-ready"))
             .filter(|hash| crate::helpers::is_protocol_hash_16(hash))
         {
-            established_identity_namespace(&ratspeak_dir, hash)?;
+            restore_identity_namespace(&ratspeak_dir, hash, &witness)
+                .map_err(|error| in_profile(&format!(".ratspeak/identities/{hash}"), error))?;
         }
+        // A marked one is its marker's entry.
         if entry.file_type()?.is_dir()
             && let Some(hash) = name
                 .to_str()
                 .filter(|hash| crate::helpers::is_protocol_hash_16(hash))
+            && !identity_namespace_marker(&ratspeak_dir, hash).try_exists()?
         {
             prepare_identity_namespace(&ratspeak_dir, hash, &witness)?;
         }
@@ -10014,7 +10105,7 @@ mod tests {
     }
 
     #[test]
-    fn storage_namespace_unexplained_directory_loss_is_not_recreated() {
+    fn storage_namespace_lost_folder_is_refused_live_and_recreated_at_startup() {
         let temp = tempfile::tempdir().unwrap();
         initialize_storage_namespace(temp.path()).unwrap();
         let manager = LxmfManager::load_or_create(temp.path(), None, None).unwrap();
@@ -10023,12 +10114,71 @@ mod tests {
         assert!(LxmfManager::from_loaded_identity(temp.path(), identity.clone(), false).is_err());
         assert!(manager.save_crypto_state().is_err());
         drop(manager);
-        assert!(initialize_storage_namespace(temp.path()).is_err());
         let directory = temp
             .path()
             .join(".ratspeak/identities")
             .join(hex::encode(identity.hash));
         assert!(!directory.join("ratchets").exists());
+        initialize_storage_namespace(temp.path()).unwrap();
+        assert!(directory.join("ratchets").is_dir());
+        assert!(LxmfManager::from_loaded_identity(temp.path(), identity, false).is_ok());
+    }
+
+    /// Android's hand-over copies files only: what Core receives for an
+    /// identity that holds none but its key, or nothing at all.
+    fn handed_over_profile() -> (tempfile::TempDir, String) {
+        let temp = tempfile::tempdir().unwrap();
+        initialize_storage_namespace(temp.path()).unwrap();
+        let manager = LxmfManager::load_or_create(temp.path(), None, None).unwrap();
+        let hash = manager.identity_hash.clone();
+        drop(manager);
+        // Its key lives in its own folder alone.
+        std::fs::remove_file(temp.path().join(".ratspeak/identity")).unwrap();
+        (temp, hash)
+    }
+
+    #[test]
+    fn storage_namespace_startup_recreates_empty_folders_a_file_copy_left_out() {
+        let (temp, hash) = handed_over_profile();
+        let ratspeak = temp.path().join(".ratspeak");
+        let directory = ratspeak.join("identities").join(&hash);
+        let store = directory.join("propagation.v2");
+        std::fs::create_dir_all(&store).unwrap();
+        std::fs::write(store.join("FORMAT"), b"format").unwrap();
+        for folder in ["lxmf", "ratchets"] {
+            std::fs::remove_dir_all(directory.join(folder)).unwrap();
+        }
+        initialize_storage_namespace(temp.path()).unwrap();
+        for folder in ["lxmf", "ratchets", "propagation.v2/objects"] {
+            assert!(directory.join(folder).is_dir(), "{folder}");
+        }
+
+        // The whole identity folder and `identities/` itself, when the key is the profile's root key.
+        let identity = bounded_plain_identity_from_file(&directory.join("identity")).unwrap();
+        identity.to_file(&ratspeak.join("identity")).unwrap();
+        std::fs::remove_dir_all(&directory).unwrap();
+        initialize_storage_namespace(temp.path()).unwrap();
+        assert!(directory.join("lxmf").is_dir() && directory.join("ratchets").is_dir());
+        std::fs::remove_dir_all(ratspeak.join("identities")).unwrap();
+        initialize_storage_namespace(temp.path()).unwrap();
+        assert!(ratspeak.join("identities").is_dir());
+    }
+
+    #[test]
+    fn storage_namespace_startup_still_stops_for_a_missing_identity_key() {
+        let (temp, hash) = handed_over_profile();
+        let directory = temp.path().join(".ratspeak/identities").join(&hash);
+        std::fs::remove_dir_all(&directory).unwrap();
+        let error = initialize_storage_namespace(temp.path()).unwrap_err();
+        assert_eq!(error.kind(), std::io::ErrorKind::NotFound);
+        assert!(error.to_string().contains(&hash), "{error}");
+        assert!(!directory.exists());
+
+        // A folder that still holds files but lost its key and its scaffolding.
+        std::fs::create_dir_all(directory.join("reticulum")).unwrap();
+        std::fs::write(directory.join("reticulum/config"), b"config").unwrap();
+        assert!(initialize_storage_namespace(temp.path()).is_err());
+        assert!(!directory.join("lxmf").exists());
     }
 
     #[test]

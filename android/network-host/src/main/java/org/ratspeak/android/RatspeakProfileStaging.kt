@@ -58,6 +58,7 @@ class RatspeakProfileStaging(private val dataDir: File) {
      * sealed credentials, then the marker.
      */
     fun seal(listed: List<String>, sealedCredentials: Map<String, String>, summary: String) {
+        restoreEmptyFolders()
         syncTree(incoming)
         writeDurably(stagedRelease) { it.write(listed.joinToString("\n").toByteArray(Charsets.UTF_8)) }
         writeDurably(stagedCounts) { it.write(summary.toByteArray(Charsets.UTF_8)) }
@@ -127,6 +128,26 @@ class RatspeakProfileStaging(private val dataDir: File) {
         syncDir(dataDir)
     }
 
+    /** Ratspeak lists files only: the empty folders its markers and stores stand for come back. */
+    private fun restoreEmptyFolders() {
+        val identities = File(incoming, ".ratspeak/identities")
+        if (File(incoming, ".ratspeak-namespace-ready").isFile) makeDirs(identities)
+        for (entry in identities.listFiles().orEmpty()) {
+            val hash = entry.name.removeSuffix(".namespace-ready")
+            if (entry.isFile && hash != entry.name && IDENTITY_HASH.matches(hash)) {
+                makeDirs(File(identities, "$hash/lxmf"))
+                makeDirs(File(identities, "$hash/ratchets"))
+            }
+        }
+        for (identity in identities.listFiles().orEmpty()) {
+            if (File(identity, "propagation.v2/FORMAT").isFile) makeDirs(File(identity, "propagation.v2/objects"))
+        }
+    }
+
+    private fun makeDirs(dir: File) {
+        if (!dir.isDirectory && !dir.mkdirs()) throw IOException("cannot create a folder")
+    }
+
     private fun writeDurably(file: File, write: (FileOutputStream) -> Unit) {
         FileOutputStream(file).use { output ->
             write(output)
@@ -138,6 +159,7 @@ class RatspeakProfileStaging(private val dataDir: File) {
         const val INCOMING = ".handover-incoming"
         /** Room left free beyond the copy itself. */
         const val SPACE_MARGIN = 64L * 1024 * 1024
+        private val IDENTITY_HASH = Regex("[0-9a-f]{32}")
 
         /**
          * A path Ratspeak listed under `entry`: relative, inside it, with no

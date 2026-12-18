@@ -1,18 +1,24 @@
 {
   "schemaVersion": 1,
   "product": {
-    "displayVersion": "1.0.0",
-    "marketingVersion": "1.0.0",
+    "displayVersion": "1.0.1",
+    "marketingVersion": "1.0.1",
     "androidArtifactTargets": [
       "aarch64",
       "armv7",
       "x86_64"
     ],
     "platformBuilds": {
+      "androidVersionCode": 1102,
+      "iosBundleVersion": "1102"
+    },
+    "predecessor": {
+      "displayVersion": "1.0.0",
+      "tag": "v1.0.0",
+      "commit": "e945c1200c895dd03b5d048cdb2e9699c004afda",
       "androidVersionCode": 1101,
       "iosBundleVersion": "1101"
-    },
-    "predecessor": null
+    }
   },
   "toolchains": {
     "rustRelease": "1.96.0",

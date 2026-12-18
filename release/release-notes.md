@@ -1,4 +1,4 @@
-## v1.0.0
+## v1.0.1
 
 If you use Ratspeak for sensitive or vital information, please take the time to understand the new architecture: your network is now managed entirely in the Ratspeak Core app, and Ratspeak, the messenger, is a companion app alongside it. This is a huge change, but it allows a more expansive application layer in the long run. [How Ratspeak Core works](https://docs.ratspeak.org/docs/ratspeak-core/overview)
 
@@ -18,8 +18,14 @@ If you use Ratspeak for sensitive or vital information, please take the time to 
 - Other apps can connect to Ratspeak Core through the `ratspeak-api`, `ratspeak-ipc`, and `ratspeak-ipc-client` crates.
 - It takes over Ratspeak 1.x's data in place, once, after checking free space and saving a copy it keeps for 7 days. The move either finishes or changes nothing.
 
+### Fixed and improved
+
+- Moving your data from Ratspeak is more reliable, including profiles with several identities or years of history, and Ratspeak Core explains when a move can't finish.
+- Saving a QR image, the first launch on macOS, and the program details on Windows work as expected.
+
 ### Build and compatibility
 
+- Use with Ratspeak 2.0.1 or newer.
 - Works with Reticulum 1.6.2 and LXMF 1.3.2.
 - Android 9 or newer, iOS 17 or newer, macOS 13 or newer, and Windows 10 or 11.
 - Linux: Ubuntu 22.04, Debian 12, a current Fedora, or newer. RHEL 9 and its rebuilds lack the WebKitGTK it needs. The AppImage needs FUSE 3 (`fusermount3`). The headless archives' README lists the system libraries they need.
@@ -27,5 +33,6 @@ If you use Ratspeak for sensitive or vital information, please take the time to 
 
 ### Known issues
 
+- On Android, an Offline Inbox you hosted in Ratspeak 1.x needs to be set up again after the move.
 - With Ratspeak 1.1 still open, Ratspeak Core waits, then carries on once it quits.
 - Ratspeak 1.x can't open the data afterwards, so don't reinstall it.

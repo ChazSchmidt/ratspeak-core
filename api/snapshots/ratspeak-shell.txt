@@ -226,8 +226,10 @@ pub enum ratspeak_shell::Blocked
 pub ratspeak_shell::Blocked::AdoptFailed
 pub ratspeak_shell::Blocked::Adopting
 pub ratspeak_shell::Blocked::Failed
+pub ratspeak_shell::Blocked::Handover
 pub ratspeak_shell::Blocked::Incomplete
 pub ratspeak_shell::Blocked::LegacyProfile
+pub ratspeak_shell::Blocked::Moving
 pub ratspeak_shell::Blocked::NewerDatabase
 pub ratspeak_shell::Blocked::NotAdded
 pub ratspeak_shell::Blocked::NotInstalled

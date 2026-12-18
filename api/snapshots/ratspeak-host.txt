@@ -670,6 +670,7 @@ impl core::fmt::Display for ratspeak_host::host::SchemaMismatch
 pub fn ratspeak_host::host::SchemaMismatch::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
 pub const ratspeak_host::host::PROFILE_ENTRIES: [&str; 4]
 pub fn ratspeak_host::host::adoption_failure(&ratspeak_host::host::HostError) -> core::option::Option<&ratspeak_db::adoption::AdoptionError>
+pub fn ratspeak_host::host::failure_detail(&ratspeak_host::host::HostError, &std::path::Path, &str, &str) -> alloc::string::String
 pub fn ratspeak_host::host::failure_record(&ratspeak_host::host::HostError) -> core::option::Option<ratspeak_ipc::owner::FailureRecord>
 pub fn ratspeak_host::host::is_endpoint_too_long(&ratspeak_host::host::HostError) -> bool
 pub fn ratspeak_host::host::is_legacy_profile(&ratspeak_host::host::HostError) -> bool
@@ -747,11 +748,13 @@ pub fn ratspeak_host::profile_move::clear_receipt(&std::path::Path) -> core::io:
 pub async fn ratspeak_host::profile_move::import_handover(&alloc::sync::Arc<ratspeak_runtime::state::AppState>, bool) -> core::result::Result<ratspeak_api::identity::HandoverImported, ratspeak_host::error::AppError>
 pub fn ratspeak_host::profile_move::move_into(&std::path::Path, &std::path::Path) -> core::io::error::Result<bool>
 pub fn ratspeak_host::profile_move::offer(&ratspeak_runtime::state::AppState) -> core::result::Result<ratspeak_api::identity::HandoverOffer, ratspeak_host::error::AppError>
+pub fn ratspeak_host::profile_move::put_back(&std::path::Path) -> core::io::error::Result<()>
 pub fn ratspeak_host::profile_move::receipt(&std::path::Path) -> core::io::error::Result<core::option::Option<ratspeak_host::profile_move::Receipt>>
 pub fn ratspeak_host::profile_move::refusal(&std::path::Path) -> core::option::Option<ratspeak_host::profile_move::Refusal>
 pub fn ratspeak_host::profile_move::release_private(&std::path::Path, &std::path::Path) -> core::io::error::Result<()>
 pub fn ratspeak_host::profile_move::staged_root(&std::path::Path) -> core::io::error::Result<core::option::Option<std::path::PathBuf>>
 pub fn ratspeak_host::profile_move::summary(&std::path::Path) -> core::io::error::Result<ratspeak_host::profile_move::Summary>
+pub fn ratspeak_host::profile_move::taken_whole(&std::path::Path) -> core::io::error::Result<()>
 pub mod ratspeak_host::registry
 pub fn ratspeak_host::registry::handler(&str) -> core::option::Option<ratspeak_host::dispatch::Handler>
 pub fn ratspeak_host::registry::names() -> alloc::vec::Vec<&'static str>

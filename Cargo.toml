@@ -19,7 +19,7 @@ members = [
 ]
 
 [workspace.package]
-version = "1.0.0"
+version = "1.0.1"
 edition = "2024"
 license-file = "LICENSE"
 rust-version = "1.90"
@@ -49,17 +49,17 @@ lxst-telephony = { path = "../rsLXST/crates/lxst-telephony", version = "0.6.0" }
 # --- Internal crates ---
 # lrgp is an exact sibling source dependency; registry publication is out of scope.
 lrgp = { path = "../lrgp-rs", version = "0.4.3" }
-ratspeak-api = { path = "crates/ratspeak-api", version = "1.0.0" }
-ratspeak-bridge = { path = "crates/ratspeak-bridge", version = "1.0.0" }
-ratspeak-bridge-runtime = { path = "crates/ratspeak-bridge-runtime", version = "1.0.0" }
-ratspeak-common = { path = "crates/ratspeak-common", version = "1.0.0" }
-ratspeak-db = { path = "crates/ratspeak-db", version = "1.0.0" }
-ratspeak-diagnostics = { path = "crates/ratspeak-diagnostics", version = "1.0.0" }
-ratspeak-ipc = { path = "crates/ratspeak-ipc", version = "1.0.0" }
-ratspeak-ipc-client = { path = "crates/ratspeak-ipc-client", version = "1.0.0" }
-ratspeak-host = { path = "crates/ratspeak-host", version = "1.0.0" }
-ratspeak-host-macros = { path = "crates/ratspeak-host-macros", version = "1.0.0" }
-ratspeak-runtime = { path = "crates/ratspeak-runtime", version = "1.0.0" }
+ratspeak-api = { path = "crates/ratspeak-api", version = "1.0.1" }
+ratspeak-bridge = { path = "crates/ratspeak-bridge", version = "1.0.1" }
+ratspeak-bridge-runtime = { path = "crates/ratspeak-bridge-runtime", version = "1.0.1" }
+ratspeak-common = { path = "crates/ratspeak-common", version = "1.0.1" }
+ratspeak-db = { path = "crates/ratspeak-db", version = "1.0.1" }
+ratspeak-diagnostics = { path = "crates/ratspeak-diagnostics", version = "1.0.1" }
+ratspeak-ipc = { path = "crates/ratspeak-ipc", version = "1.0.1" }
+ratspeak-ipc-client = { path = "crates/ratspeak-ipc-client", version = "1.0.1" }
+ratspeak-host = { path = "crates/ratspeak-host", version = "1.0.1" }
+ratspeak-host-macros = { path = "crates/ratspeak-host-macros", version = "1.0.1" }
+ratspeak-runtime = { path = "crates/ratspeak-runtime", version = "1.0.1" }
 rsnode-update = { path = "crates/rsnode-update", version = "0.1.0" }
 
 # --- External dependencies ---

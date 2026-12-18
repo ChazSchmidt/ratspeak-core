@@ -3055,7 +3055,7 @@ checksum = "63b8176103e19a2643978565ca18b50549f6101881c443590420e4dc998a3c69"
 
 [[package]]
 name = "ratspeak-api"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "ratspeak-api",
  "schemars",
@@ -3066,7 +3066,7 @@ dependencies = [
 
 [[package]]
 name = "ratspeak-bridge"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "base64 0.22.1",
  "getrandom 0.3.4",
@@ -3082,7 +3082,7 @@ dependencies = [
 
 [[package]]
 name = "ratspeak-bridge-runtime"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "hex",
  "libc",
@@ -3106,7 +3106,7 @@ dependencies = [
 
 [[package]]
 name = "ratspeak-common"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "ratspeak-api",
  "serde",
@@ -3119,7 +3119,7 @@ dependencies = [
 
 [[package]]
 name = "ratspeak-db"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "hex",
  "libc",
@@ -3141,7 +3141,7 @@ dependencies = [
 
 [[package]]
 name = "ratspeak-diagnostics"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "android_log-sys",
  "dirs",
@@ -3154,7 +3154,7 @@ dependencies = [
 
 [[package]]
 name = "ratspeak-host"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "axum",
  "base64 0.22.1",
@@ -3215,7 +3215,7 @@ dependencies = [
 
 [[package]]
 name = "ratspeak-host-android"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "btleplug",
  "jni 0.19.0",
@@ -3234,7 +3234,7 @@ dependencies = [
 
 [[package]]
 name = "ratspeak-host-ios"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "ratspeak-api",
  "ratspeak-common",
@@ -3250,7 +3250,7 @@ dependencies = [
 
 [[package]]
 name = "ratspeak-host-macros"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "proc-macro2",
  "quote",
@@ -3259,7 +3259,7 @@ dependencies = [
 
 [[package]]
 name = "ratspeak-ipc"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "dirs",
  "libc",
@@ -3275,7 +3275,7 @@ dependencies = [
 
 [[package]]
 name = "ratspeak-ipc-client"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "ratspeak-api",
  "ratspeak-ipc",
@@ -3288,7 +3288,7 @@ dependencies = [
 
 [[package]]
 name = "ratspeak-runtime"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "argon2",
  "bytes",

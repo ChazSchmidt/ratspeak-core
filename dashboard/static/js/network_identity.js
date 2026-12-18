@@ -183,7 +183,9 @@
                 var job = b.getAttribute('data-netid') === 'save-file'
                     ? saveBytesToUserFile(base64ToBytes(data.data_base64), data.file_name, 'application/octet-stream', data.data_base64)
                     : RS.qr.shareCanvas(canvas, data.file_name + '.png', 'Ratspeak private network');
-                Promise.resolve(job).catch(function(err) {
+                Promise.resolve(job).then(function(result) {
+                    if (result && result.status === 'failed') throw new Error('Couldn’t save it');
+                }).catch(function(err) {
                     if (err && err.name === 'AbortError') return;
                     fail(err, 'Couldn’t save it');
                 });

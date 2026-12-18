@@ -41,7 +41,7 @@ jobs:
   macos:
     name: macOS
     runs-on: xcode-27
-    timeout-minutes: 120
+    timeout-minutes: 150
     env:
       APPLE_SIGNING_IDENTITY: ${{ secrets.APPLE_SIGNING_IDENTITY }}
     steps:
@@ -181,21 +181,28 @@ jobs:
         shell: bash
         working-directory: Ratspeak
         env:
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_PASSWORD: ${{ secrets.APPLE_PASSWORD }}
+          APPLE_TEAM_ID: ${{ vars.APPLE_TEAM_ID }}
+          NOTARY_WAIT_TIMEOUT: 30m
           RELEASE_TAG: ${{ inputs.release_tag }}
         run: |
           set -euo pipefail
           case "$RELEASE_TAG" in
             ""|*/*|*\\*) echo "Release tag must be a plain label: $RELEASE_TAG" >&2; exit 1 ;;
           esac
-          # The DMG is notarized once, as a whole, below; Apple credentials
-          # never reach Tauri's own notarization of the app.
-          unset APPLE_ID APPLE_PASSWORD APPLE_TEAM_ID APPLE_API_KEY APPLE_API_ISSUER APPLE_API_KEY_PATH
-          if [ -z "${APPLE_SIGNING_IDENTITY:-}" ]; then
+          # The app is notarized and stapled before its DMG is made, and the DMG
+          # below; the build script keeps Apple credentials from Tauri.
+          unset APPLE_API_KEY APPLE_API_ISSUER APPLE_API_KEY_PATH
+          notarize=()
+          if [ -n "${APPLE_SIGNING_IDENTITY:-}" ]; then
+            notarize=(--notarize-app)
+          else
             echo "No Developer ID: building ad-hoc signed DMGs. Gatekeeper will warn."
-            unset APPLE_SIGNING_IDENTITY
+            unset APPLE_SIGNING_IDENTITY APPLE_ID APPLE_PASSWORD APPLE_TEAM_ID
           fi
-          rm -rf dist/macos
-          bash scripts/release/build-macos-dmg.sh --arch all --version "$RELEASE_TAG" --out dist/macos
+          rm -rf dist/macos dist/macos-notarization
+          bash scripts/release/build-macos-dmg.sh --arch all --version "$RELEASE_TAG" --out dist/macos ${notarize[@]+"${notarize[@]}"}
           source_args=(bom --output "dist/macos/RatspeakCore-${RELEASE_TAG}-macos-source-bom.json")
           if [ "${{ inputs.publish }}" = true ]; then source_args+=(--release-ref "$RELEASE_TAG"); fi
           node scripts/release/source-integrity.mjs "${source_args[@]}"
@@ -403,6 +410,15 @@ jobs:
             if ($redistributable) { throw "$binary imports $($redistributable.Trim() -join ', ')" }
             Write-Output "$binary needs no VC++ redistributable"
           }
+
+      - name: Check the Windows version info
+        shell: pwsh
+        run: |
+          $version = (cargo metadata --manifest-path Ratspeak/Cargo.toml --format-version 1 --no-deps | ConvertFrom-Json).packages |
+            Where-Object { $_.name -eq "ratspeak-host" } | ForEach-Object { $_.version }
+          & Ratspeak/scripts/release/assert-windows-version-info.ps1 -ExpectedVersion $version `
+            Ratspeak/src-tauri/binaries/ratspeakd-x86_64-pc-windows-msvc.exe `
+            Ratspeak/src-tauri/binaries/ratspeakctl-x86_64-pc-windows-msvc.exe
 
       - name: Check for bundled dev URLs
         shell: bash

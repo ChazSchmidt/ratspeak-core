@@ -332,6 +332,16 @@ jobs:
             if ($redistributable) { throw "$binary imports $($redistributable.Trim() -join ', ')" }
           }
 
+      - name: Check the Windows version info
+        if: ${{ matrix.target == 'x86_64-pc-windows-msvc' }}
+        shell: pwsh
+        working-directory: Ratspeak
+        run: |
+          $version = (cargo metadata --format-version 1 --no-deps | ConvertFrom-Json).packages |
+            Where-Object { $_.name -eq "ratspeak-host" } | ForEach-Object { $_.version }
+          & scripts/release/assert-windows-version-info.ps1 -ExpectedVersion $version `
+            target/x86_64-pc-windows-msvc/release/ratspeakd.exe target/x86_64-pc-windows-msvc/release/ratspeakctl.exe
+
       - name: Notarize the macOS archive
         if: ${{ runner.os == 'macOS' && env.APPLE_SIGNING_IDENTITY != '' }}
         shell: bash

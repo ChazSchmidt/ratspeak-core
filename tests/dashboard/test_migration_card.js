@@ -49,6 +49,8 @@ assert(!markup.includes('data-open-network-app'), 'Ratspeak Core hands the move 
 const noSkip = model._migrationMarkup(model.migrationModel({ state: 'failed', phase: 'keys', error: { code: 'other', can_skip: false } }, 0));
 assert(/id="migration-skip"[^>]* hidden>/.test(noSkip) && /id="migration-skip-note" hidden>/.test(noSkip),
     'Continue without old data is offered only when the host allows it');
+const unsaid = model._migrationMarkup(model.migrationModel({ state: 'failed', phase: 'keys', error: { code: 'other' } }, 0));
+assert(/id="migration-skip"[^>]* hidden>/.test(unsaid), 'a host that does not say so never offers it');
 assert(model._migrationMarkup(running).includes('It keeps going if you close this window.'));
 assert(/\.migration-screen \{ position: fixed; inset: 0;/.test(css), 'the card covers the window');
 

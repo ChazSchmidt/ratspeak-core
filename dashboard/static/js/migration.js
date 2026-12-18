@@ -68,7 +68,7 @@ function migrationModel(status, shown) {
             : 'Ratspeak Core is moving its network data to a new format. This happens once.',
         steps: steps,
         slow: running && Number(status.elapsed_ms) >= MIGRATION_SLOW_MS,
-        canSkip: failed && error.can_skip !== false,
+        canSkip: failed && error.can_skip === true,
         detail: String(error.detail || ''),
         valueText: finished ? '100 percent. Update finished'
             : pct + ' percent. ' + label + (running && count ? ', ' + count : '') + (failed ? '. Stopped' : '')

@@ -161,6 +161,12 @@ fn error_code(detail: &str) -> &'static str {
     }
 }
 
+/// Discarding the old files can fix only a start that failed reading them:
+/// never a config, a bind, space or permissions.
+fn old_data_failure(detail: &str) -> bool {
+    error_code(detail) == "unreadable" && !detail.contains("config error")
+}
+
 fn publish(state: &AppState, session: ratspeak_common::session::Session, value: Value) {
     if state.current_session() != session {
         return;
@@ -258,7 +264,8 @@ pub fn begin(state: &Arc<AppState>, config_dir: &Path) -> Option<Watch> {
 impl Watch {
     /// Reticulum has started (`Ok`) or could not start (`Err` with its reason).
     /// A start that failed while files remained is the move's failure; one
-    /// that failed after the move is not.
+    /// that failed after the move is not. Only a failure reading the old data
+    /// offers to go on without it.
     pub fn finish(mut self, outcome: Result<(), String>) {
         self.halt();
         let remaining = Pending::read(&self.storage);
@@ -274,8 +281,8 @@ impl Watch {
                 failed["state"] = json!("failed");
                 failed["error"] = json!({
                     "code": error_code(&detail),
+                    "can_skip": old_data_failure(&detail),
                     "detail": detail,
-                    "can_skip": true,
                 });
                 failed
             }
@@ -391,6 +398,22 @@ mod tests {
         );
         assert_eq!(error_code("file is not a database"), "unreadable");
         assert_eq!(error_code("the shared instance is not ready"), "other");
+    }
+
+    #[test]
+    fn only_old_data_that_cannot_be_read_may_be_discarded() {
+        assert!(old_data_failure(
+            "RNS init failed: I/O error: file is not a database"
+        ));
+        for unrelated in [
+            "RNS init failed: config error: parse error at line 3: malformed section",
+            "RNS init failed: I/O error: Address already in use (os error 48)",
+            "Shared-instance control unavailable (timeout).",
+            "No space left on device (os error 28)",
+            "Permission denied (os error 13)",
+        ] {
+            assert!(!old_data_failure(unrelated), "{unrelated}");
+        }
     }
 
     #[test]

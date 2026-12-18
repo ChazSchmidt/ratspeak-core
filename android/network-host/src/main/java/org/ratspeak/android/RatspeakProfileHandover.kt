@@ -80,7 +80,10 @@ internal object RatspeakProfileHandover {
                 RatspeakHostPolicy.Handover.HOLD_SETUP -> Outcome.Setup
                 RatspeakHostPolicy.Handover.RUN -> Outcome.Ready
                 RatspeakHostPolicy.Handover.BLOCK -> Outcome.UpdateMessenger
-                RatspeakHostPolicy.Handover.RETRY -> Outcome.Failed
+                RatspeakHostPolicy.Handover.RETRY -> {
+                    recordFailure(context, IOException("Ratspeak did not answer, or stayed busy"))
+                    Outcome.Failed
+                }
                 RatspeakHostPolicy.Handover.FINISH_MOVE -> {
                     moving()
                     finish(context, staging, entries)

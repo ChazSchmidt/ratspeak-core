@@ -2279,12 +2279,28 @@ fn restore_identity_namespace(
     established_identity_namespace(ratspeak_dir, hash)
 }
 
-/// Startup only: an `identities/` that a file-by-file copy left out, being empty.
+/// Startup only: an `identities/` that a file-by-file copy left out, being
+/// empty. While the database records an identity whose key lived there, its
+/// loss still stops startup.
 fn restore_identities_root(data_root: &Path) -> std::io::Result<()> {
     let ratspeak_dir = data_root.join(".ratspeak");
     let identities = ratspeak_dir.join("identities");
     if !ratspeak_dir.is_dir() || !missing(&identities)? {
         return Ok(());
+    }
+    let root_key = bounded_plain_identity_from_file(&ratspeak_dir.join("identity"))
+        .ok()
+        .map(|identity| hex::encode(identity.hash));
+    let keyed_there = db::recorded_identities(data_root)
+        .map_err(std::io::Error::other)?
+        .into_iter()
+        .filter(|hash| root_key.as_deref() != Some(hash.as_str()))
+        .count();
+    if keyed_there > 0 {
+        return Err(std::io::Error::new(
+            std::io::ErrorKind::NotFound,
+            format!(".ratspeak/identities: missing, with {keyed_there} recorded identities"),
+        ));
     }
     tracing::warn!(
         reason = "empty_folders_missing",
@@ -10179,6 +10195,31 @@ mod tests {
         std::fs::write(directory.join("reticulum/config"), b"config").unwrap();
         assert!(initialize_storage_namespace(temp.path()).is_err());
         assert!(!directory.join("lxmf").exists());
+    }
+
+    #[test]
+    fn storage_namespace_rebuilds_identities_only_when_no_recorded_identity_kept_its_key_there() {
+        let (temp, hash) = handed_over_profile();
+        let identities = temp.path().join(".ratspeak/identities");
+        let pool = crate::db::init_pool(temp.path()).unwrap();
+        crate::db::init_schema(&pool).unwrap();
+        crate::db::save_identity(&pool, &hash, "", "", "");
+        drop(pool);
+        let key =
+            bounded_plain_identity_from_file(&identities.join(&hash).join("identity")).unwrap();
+        std::fs::remove_dir_all(&identities).unwrap();
+        let error = initialize_storage_namespace(temp.path()).unwrap_err();
+        assert_eq!(error.kind(), std::io::ErrorKind::NotFound);
+        assert!(!identities.exists(), "a lost key's folder is not made up");
+
+        // Another identity's root key changes nothing.
+        let root_key = temp.path().join(".ratspeak/identity");
+        Identity::new().to_file(&root_key).unwrap();
+        assert!(initialize_storage_namespace(temp.path()).is_err());
+        // The oldest profiles keep the identity's own key at the root: nothing was lost.
+        key.to_file(&root_key).unwrap();
+        initialize_storage_namespace(temp.path()).unwrap();
+        assert!(identities.is_dir());
     }
 
     #[test]

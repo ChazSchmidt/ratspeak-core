@@ -401,6 +401,24 @@ pub fn refuse_newer_database(
     Ok(())
 }
 
+/// The identities the profile's database records, read without writing;
+/// none without a database.
+pub fn recorded_identities(
+    data_dir: &Path,
+) -> Result<Vec<String>, Box<dyn std::error::Error + Send + Sync>> {
+    let Some(conn) = open_untouched(data_dir)? else {
+        return Ok(Vec::new());
+    };
+    if !table_exists(&conn, "identities")? {
+        return Ok(Vec::new());
+    }
+    let mut statement = conn.prepare("SELECT hash FROM identities")?;
+    let hashes = statement
+        .query_map([], |row| row.get::<_, String>(0))?
+        .collect::<Result<_, _>>()?;
+    Ok(hashes)
+}
+
 /// A read-only connection to the profile's database that writes nothing and
 /// adds no side files; `None` without a database. With no WAL or journal
 /// beside it the file is opened immutable; otherwise reads go through the

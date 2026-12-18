@@ -10,7 +10,6 @@ var PUBLIC_TCP_SERVERS = [
         note: 'The first ban is 24 hours, the next is 7 days, and every one after that is 30 days. Staying within these limits brings it back down.'
     } },
     { id: 'apollo-rns', group: 'community', name: 'Apollo RNS', host: 'rns.not-a-number.io', port: 4242, place: 'Belgium' },
-    { id: 'beleth', group: 'community', name: 'Beleth', host: 'rns.beleth.net', port: 4242 },
     { id: 'michmesh', group: 'community', name: 'MichMesh', host: 'rns.michmesh.net', port: 7822, place: 'Michigan, US' },
     { id: 'one-big-network', group: 'community', name: 'One-Big-Network', host: 'rns.one-big.network', port: 4242, place: 'Germany' },
     { id: 'rmap', group: 'community', name: 'RMAP', host: 'rmap.world', port: 4242, place: 'Italy' },

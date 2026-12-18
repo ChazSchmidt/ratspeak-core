@@ -86,7 +86,6 @@ function plain(value) { return JSON.parse(JSON.stringify(value)); }
 
 var COMMUNITY = [
     ['Apollo RNS', 'apollo-rns', 'rns.not-a-number.io', 4242, 'Belgium'],
-    ['Beleth', 'beleth', 'rns.beleth.net', 4242, ''],
     ['MichMesh', 'michmesh', 'rns.michmesh.net', 7822, 'Michigan, US'],
     ['One-Big-Network', 'one-big-network', 'rns.one-big.network', 4242, 'Germany'],
     ['RMAP', 'rmap', 'rmap.world', 4242, 'Italy'],
@@ -111,7 +110,8 @@ function testList() {
         assert.strictEqual(server.host + ':' + server.port, row[2] + ':' + row[3]);
         assert.strictEqual(server.place || '', row[4]);
     });
-    assert.strictEqual(servers.length, 11);
+    assert.strictEqual(servers.length, 10);
+    assert(!h.server('beleth'), 'Beleth is not a suggested server');
 }
 
 function testEndpoints() {

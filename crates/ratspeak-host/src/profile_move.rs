@@ -2,12 +2,14 @@
 //! iPad. Ratspeak stops its own host and stages its whole profile under the
 //! network's data root, in `.handover-incoming/`, by renames ([`move_into`]);
 //! `.complete`, written last, makes the staged profile the offer. A network
-//! host with no identity takes it whole when it next starts ([`adopt`]); one
-//! with identities imports every staged identity beside its own
-//! ([`import_handover`]), merging one it already has. Either way it leaves a
-//! receipt ([`receipt`]) that Ratspeak waits for before it deletes what is
-//! left of its own copy ([`release_private`]). Every step is a rename or a
-//! file written whole, so a crash anywhere resumes where it stopped.
+//! host with no identity takes it whole when it next starts ([`adopt`]), and
+//! leaves its receipt only once it opened the profile ([`taken_whole`]); one
+//! it cannot open goes back to the stage ([`put_back`]). One with identities
+//! imports every staged identity beside its own ([`import_handover`]),
+//! merging one it already has. Ratspeak waits for the receipt ([`receipt`])
+//! before it deletes what is left of its own copy ([`release_private`]).
+//! Every step is a rename or a file written whole, so a crash anywhere
+//! resumes where it stopped.
 
 use std::collections::BTreeSet;
 use std::fs;
@@ -31,8 +33,11 @@ use crate::state::AppState;
 pub const INCOMING: &str = ".handover-incoming";
 /// Written last: the staged profile is complete and is the offer.
 const COMPLETE: &str = ".complete";
-/// Written once a network host commits to taking the profile whole.
+/// Written once a network host commits to taking the profile whole: the
+/// entries it takes.
 const ADOPTING: &str = ".adopting";
+/// A finished stage, renamed out of the way before it is deleted.
+const FINISHED: &str = ".handover-finished";
 /// The network's own empty profile, set aside while one is taken whole.
 const REPLACED: &str = ".replaced";
 /// Identities an import has taken so far.
@@ -105,16 +110,42 @@ pub fn staged_root(network_root: &Path) -> io::Result<Option<PathBuf>> {
 }
 
 /// Take a complete offer whole into `network_root`, which holds no identity;
-/// before storage opens, under the profile's owner lock. False when there is
-/// no offer, or the network has identities and imports instead.
+/// before storage opens, under the profile's owner lock. True when it is
+/// taken: once the host opened it, [`taken_whole`] leaves the receipt, and if
+/// it cannot, [`put_back`] returns it to the stage. False when there is no
+/// offer, or the network has identities and imports instead.
 pub fn adopt(network_root: &Path) -> io::Result<bool> {
+    remove_any(&network_root.join(FINISHED))?;
     let incoming = network_root.join(INCOMING);
     if !exists(&incoming.join(COMPLETE))? {
         return Ok(false);
     }
     let adopting = incoming.join(ADOPTING);
-    if !exists(&adopting)? {
-        if ratspeak_runtime::has_identity_material(&network_root.join(".ratspeak")) {
+    let own_identities =
+        || ratspeak_runtime::has_identity_material(&network_root.join(".ratspeak"));
+    if exists(&adopting)? {
+        // A host opened it and stopped before the stage went.
+        if receipt(network_root)
+            .ok()
+            .flatten()
+            .is_some_and(|taken| taken.whole)
+        {
+            finish_stage(network_root)?;
+            return Ok(false);
+        }
+        // Whatever is left of an earlier take, the profile here with
+        // identities is never set aside for a staged one.
+        if exists(&incoming.join(".ratspeak"))? && own_identities() {
+            tracing::warn!(
+                reason = "stale_adoption",
+                "a staged profile waits beside identities; it is imported instead"
+            );
+            fs::remove_file(&adopting)?;
+            sync_dir(&incoming)?;
+            return Ok(false);
+        }
+    } else {
+        if own_identities() {
             return Ok(false);
         }
         // A profile a newer build wrote waits for an update, and this host
@@ -135,7 +166,8 @@ pub fn adopt(network_root: &Path) -> io::Result<bool> {
             write_durably(&incoming.join(REFUSED), &bytes)?;
             return Ok(false);
         }
-        write_durably(&adopting, b"")?;
+        let taking = serde_json::to_vec(&staged_entries(&incoming)?).map_err(io::Error::other)?;
+        write_durably(&adopting, &taking)?;
     }
     let replaced = incoming.join(REPLACED);
     fs::create_dir_all(&replaced)?;
@@ -153,14 +185,58 @@ pub fn adopt(network_root: &Path) -> io::Result<bool> {
         fs::rename(&staged, &target)?;
     }
     sync_dir(network_root)?;
+    sync_dir(&incoming)?;
+    Ok(true)
+}
+
+/// The host opened and serves the profile [`adopt`] took: the receipt, for
+/// Ratspeak to release its copy, then the stage goes.
+pub fn taken_whole(network_root: &Path) -> io::Result<()> {
     finish(
         network_root,
         &Receipt {
             whole: true,
             identities: Vec::new(),
         },
-    )?;
-    Ok(true)
+    )
+}
+
+/// The host could not open the profile [`adopt`] took: it goes back to the
+/// stage and the network's own entries back in place, so the offer stands as
+/// Ratspeak left it, with no receipt, for the next start to try again.
+pub fn put_back(network_root: &Path) -> io::Result<()> {
+    let incoming = network_root.join(INCOMING);
+    let adopting = incoming.join(ADOPTING);
+    let taken: Vec<&'static str> = match fs::read(&adopting) {
+        // Written empty by Ratspeak Core 1.0.0: it took every entry there was.
+        Ok(bytes) => serde_json::from_slice::<Vec<String>>(&bytes)
+            .map(|names| {
+                PROFILE_ENTRIES
+                    .into_iter()
+                    .filter(|entry| names.iter().any(|name| name == entry))
+                    .collect()
+            })
+            .unwrap_or_else(|_| PROFILE_ENTRIES.to_vec()),
+        Err(error) if error.kind() == io::ErrorKind::NotFound => return Ok(()),
+        Err(error) => return Err(error),
+    };
+    for entry in taken {
+        let (live, staged) = (network_root.join(entry), incoming.join(entry));
+        if exists(&live)? && !exists(&staged)? {
+            fs::rename(&live, &staged)?;
+        }
+    }
+    let replaced = incoming.join(REPLACED);
+    for entry in PROFILE_ENTRIES {
+        let (aside, live) = (replaced.join(entry), network_root.join(entry));
+        if exists(&aside)? && !exists(&live)? {
+            fs::rename(&aside, &live)?;
+        }
+    }
+    sync_dir(network_root)?;
+    remove_any(&replaced)?;
+    fs::remove_file(&adopting)?;
+    sync_dir(&incoming)
 }
 
 /// Why a network host left a complete offer staged: Ratspeak's profile is
@@ -323,8 +399,19 @@ pub fn release_private(private: &Path, network_root: &Path) -> io::Result<()> {
 fn finish(network_root: &Path, receipt: &Receipt) -> io::Result<()> {
     let bytes = serde_json::to_vec(receipt).map_err(io::Error::other)?;
     write_durably(&network_root.join(RECEIPT), &bytes)?;
-    fs::remove_dir_all(network_root.join(INCOMING))?;
-    sync_dir(network_root)
+    finish_stage(network_root)
+}
+
+/// Renamed away whole first, so no part of a finished stage reads as an offer.
+fn finish_stage(network_root: &Path) -> io::Result<()> {
+    let finished = network_root.join(FINISHED);
+    remove_any(&finished)?;
+    match fs::rename(network_root.join(INCOMING), &finished) {
+        Err(error) if error.kind() != io::ErrorKind::NotFound => return Err(error),
+        _ => {}
+    }
+    sync_dir(network_root)?;
+    remove_any(&finished)
 }
 
 /// The profile entries an earlier, interrupted stage already moved.

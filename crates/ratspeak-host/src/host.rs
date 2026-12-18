@@ -486,19 +486,47 @@ impl Host {
         if offline {
             note.phase(ratspeak_ipc::owner::Phase::Offline, None, None);
         }
-        if options.adopt_handover && !offline {
+        let taken = if options.adopt_handover && !offline {
             let root = data_root.clone();
-            let adopted =
-                tokio::task::spawn_blocking(move || crate::profile_move::adopt(&root)).await??;
-            if adopted {
-                tracing::info!("took the profile Ratspeak handed over");
-            }
+            tokio::task::spawn_blocking(move || crate::profile_move::adopt(&root)).await??
+        } else {
+            false
+        };
+        if taken {
+            tracing::info!("took the profile Ratspeak handed over");
         }
-        // A profile handed over whole is adopted like one found in place.
-        adopt_if_legacy(&data_root, options.adopt_legacy && !offline, note).await?;
         let bus = EventBus::with_limits(uuid::Uuid::new_v4().simple().to_string(), limits);
-        let state =
-            crate::init_core_as(data_root.clone(), bus.clone(), limits, options.profile).await?;
+        // A profile handed over whole is adopted like one found in place.
+        let opened = match adopt_if_legacy(&data_root, options.adopt_legacy && !offline, note).await
+        {
+            Ok(()) => {
+                crate::init_core_as(data_root.clone(), bus.clone(), limits, options.profile).await
+            }
+            Err(error) => Err(error),
+        };
+        let state = match opened {
+            Ok(state) => state,
+            // Nothing runs on it yet: Ratspeak's offer stands, unreceipted.
+            Err(error) if taken => {
+                let root = data_root.clone();
+                match tokio::task::spawn_blocking(move || crate::profile_move::put_back(&root))
+                    .await
+                {
+                    Ok(Ok(())) => tracing::warn!(
+                        reason = "handover_put_back",
+                        "the handed-over profile did not open; it waits in the stage"
+                    ),
+                    Ok(Err(put)) => tracing::error!(
+                        reason = "handover_not_put_back",
+                        kind = ?put.kind(),
+                        "the handed-over profile did not open or go back to the stage"
+                    ),
+                    Err(_) => tracing::error!("the hand-over put-back task panicked"),
+                }
+                return Err(error);
+            }
+            Err(error) => return Err(error),
+        };
         let settling = data_root.clone();
         match tokio::task::spawn_blocking(move || {
             if offline {
@@ -523,6 +551,11 @@ impl Host {
             Some(endpoint) => Some(Listener::bind(endpoint).await?),
             None => None,
         };
+        // Open and about to serve: only now may Ratspeak let its copy go.
+        if taken {
+            let root = data_root.clone();
+            tokio::task::spawn_blocking(move || crate::profile_move::taken_whole(&root)).await??;
+        }
         let server = Server::with_options(Arc::clone(&state), bus, host_version, limits, options);
         let serving =
             listener.map(|listener| tokio::spawn(server::serve(Arc::clone(&server), listener)));

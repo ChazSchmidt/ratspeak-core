@@ -264,7 +264,8 @@ pub fn failure_detail(error: &HostError, data_root: &Path, stage: &str, version:
     detail.chars().take(600).collect()
 }
 
-/// `text` with the profile's location removed and any other absolute path hidden.
+/// `text` with the profile's location removed, any other absolute path
+/// hidden, no attachment's name, and identity hashes cut to 8 digits.
 fn scrub_paths(text: &str, data_root: &Path) -> String {
     let mut text = text.to_owned();
     let roots = [Some(data_root.to_path_buf()), data_root.canonicalize().ok()];
@@ -274,19 +275,67 @@ fn scrub_paths(text: &str, data_root: &Path) -> String {
             text = text.replace(&format!("{root}/"), "").replace(&*root, ".");
         }
     }
-    text.split(' ')
-        .map(|word| {
-            if word
-                .trim_start_matches(['"', '\'', '(', '['])
-                .starts_with('/')
-            {
-                "<path>"
-            } else {
-                word
-            }
+    let mut out = String::with_capacity(text.len());
+    let mut at = 0;
+    while let Some(c) = text[at..].chars().next() {
+        if text[at..].starts_with("/files/") {
+            out.push_str("/files/<file>");
+            at = path_end(&text, at + "/files/".len());
+        } else if absolute_at(&text, at) {
+            out.push_str("<path>");
+            at = path_end(&text, at);
+        } else {
+            out.push(c);
+            at += c.len_utf8();
+        }
+    }
+    shorten_hashes(&out)
+}
+
+/// An absolute path, Unix or Windows, starts at `at`.
+fn absolute_at(text: &str, at: usize) -> bool {
+    let after_boundary = text[..at]
+        .chars()
+        .next_back()
+        .is_none_or(|c| c.is_whitespace() || matches!(c, '"' | '\'' | '(' | '[' | '='));
+    let rest = text[at..].as_bytes();
+    let drive = rest.len() >= 3
+        && rest[0].is_ascii_alphabetic()
+        && rest[1] == b':'
+        && matches!(rest[2], b'\\' | b'/');
+    after_boundary && (rest.first() == Some(&b'/') || rest.starts_with(b"\\\\") || drive)
+}
+
+/// Where a path from `at` ends, spaces and all: at a closing quote or
+/// bracket, before " (" or ": ", or at the end.
+fn path_end(text: &str, at: usize) -> usize {
+    text[at..]
+        .char_indices()
+        .find(|&(index, c)| {
+            let rest = &text[at + index..];
+            matches!(c, '"' | '\'' | ')' | ']') || rest.starts_with(" (") || rest.starts_with(": ")
         })
-        .collect::<Vec<_>>()
-        .join(" ")
+        .map_or(text.len(), |(index, _)| at + index)
+}
+
+/// Runs of 32 or more hex digits (identity and destination hashes) cut to 8.
+fn shorten_hashes(text: &str) -> String {
+    let mut out = String::with_capacity(text.len());
+    let mut run = String::new();
+    let flush = |run: &mut String, out: &mut String| {
+        out.push_str(if run.len() >= 32 { &run[..8] } else { run });
+        run.clear();
+    };
+    for c in text.chars() {
+        if c.is_ascii_hexdigit() {
+            run.push(c);
+        } else {
+            flush(&mut run, &mut out);
+            out.push(c);
+        }
+    }
+    flush(&mut run, &mut out);
+    out
 }
 
 /// The owner record of a host that holds `root`: written right after the lock,
@@ -747,6 +796,41 @@ impl Host {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_detail_names_folders_but_no_attachment_location_or_full_hash() {
+        let root = Path::new("/data/user/0/org.ratspeak.core");
+        let hash = "0123456789abcdef0123456789abcdef";
+        for (raw, scrubbed) in [
+            (
+                format!(
+                    "{}/.ratspeak/identities/{hash}/files/1700-ab12_My Photo.jpg (No space left on device)",
+                    root.display()
+                ),
+                ".ratspeak/identities/01234567/files/<file> (No space left on device)".to_owned(),
+            ),
+            (
+                format!(".ratspeak/identities/{hash}: the identity's key and folders are missing"),
+                ".ratspeak/identities/01234567: the identity's key and folders are missing"
+                    .to_owned(),
+            ),
+            (
+                "cannot open /storage/emulated/0/My Files/x y.txt".to_owned(),
+                "cannot open <path>".to_owned(),
+            ),
+            (
+                r"C:\Users\Ada Lovelace\AppData\x.db: access denied".to_owned(),
+                "<path>: access denied".to_owned(),
+            ),
+            (
+                "open \"/a b/c\" failed (os error 2)".to_owned(),
+                "open \"<path>\" failed (os error 2)".to_owned(),
+            ),
+            ("size 1/2 of a/b".to_owned(), "size 1/2 of a/b".to_owned()),
+        ] {
+            assert_eq!(scrub_paths(&raw, root), scrubbed, "{raw}");
+        }
+    }
 
     // A database a newer build wrote is told apart from other failures,
     // whether storage init or the schema step refuses it.

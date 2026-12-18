@@ -136,7 +136,8 @@ async fn a_storage_failure_leaves_a_detail_without_the_profiles_location() {
         assert!(detail.contains(part), "{part}: {detail}");
     }
     assert!(
-        detail.contains(&format!(".ratspeak/identities/{hash}: ")),
+        detail.contains(&format!(".ratspeak/identities/{}: ", &hash[..8]))
+            && !detail.contains(hash),
         "{detail}"
     );
     let location = root.path().to_string_lossy().into_owned();

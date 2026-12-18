@@ -274,6 +274,22 @@ class RatspeakHostPolicyTest {
     }
 
     @Test
+    fun aDetailNamesFoldersButNoAttachmentLocationOrFullHash() {
+        val dataDir = "/data/user/0/org.ratspeak.core"
+        val hash = "0123456789abcdef0123456789abcdef"
+        for ((raw, scrubbed) in listOf(
+            "$dataDir/.handover-incoming/.ratspeak/identities/$hash/files/1700-ab12_My Photo.jpg (No space left on device)" to
+                ".handover-incoming/.ratspeak/identities/01234567/files/<file> (No space left on device)",
+            "cannot open /storage/emulated/0/My Files/x y.txt" to "cannot open <path>",
+            "C:\\Users\\Ada Lovelace\\x.db: access denied" to "<path>: access denied",
+            "open \"/a b/c\" failed" to "open \"<path>\" failed",
+            "size 1/2 of a/b" to "size 1/2 of a/b",
+        )) {
+            assertEquals(raw, scrubbed, RatspeakHostPolicy.scrubPaths(raw, dataDir))
+        }
+    }
+
+    @Test
     fun anotherAppReadsAStopOnlyWhileItHoldsAndNoHostRuns() {
         assertTrue(RatspeakHostPolicy.stoppedForApps(true, RatspeakHost.STOPPED))
         assertTrue(RatspeakHostPolicy.stoppedForApps(true, RatspeakHost.FAILED))

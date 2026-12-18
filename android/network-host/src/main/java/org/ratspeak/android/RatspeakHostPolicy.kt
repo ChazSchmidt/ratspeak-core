@@ -174,11 +174,47 @@ object RatspeakHostPolicy {
             "files=${step.files} folders=${step.folders} $versions: $message").take(600)
     }
 
+    /**
+     * `text` with the data folder cut away, any other absolute path hidden,
+     * no attachment's name, and identity hashes cut to 8 digits: the rules
+     * the host's own detail follows.
+     */
     fun scrubPaths(text: String, dataDir: String): String {
         val relative = if (dataDir.isEmpty()) text else text.replace("$dataDir/", "").replace(dataDir, ".")
-        return relative.split(' ').joinToString(" ") { word ->
-            if (word.trimStart('"', '\'', '(', '[').startsWith('/')) "<path>" else word
+        val out = StringBuilder()
+        var at = 0
+        while (at < relative.length) {
+            when {
+                relative.startsWith("/files/", at) -> {
+                    out.append("/files/<file>")
+                    at = pathEnd(relative, at + "/files/".length)
+                }
+                absoluteAt(relative, at) -> {
+                    out.append("<path>")
+                    at = pathEnd(relative, at)
+                }
+                else -> out.append(relative[at++])
+            }
         }
+        return HASH_RUN.replace(out) { it.value.take(8) }
+    }
+
+    private val HASH_RUN = Regex("[0-9a-fA-F]{32,}")
+
+    private fun absoluteAt(text: String, at: Int): Boolean {
+        val before = text.getOrNull(at - 1)
+        if (before != null && !before.isWhitespace() && before !in "\"'([=") return false
+        val rest = text.substring(at)
+        return rest.startsWith("/") || rest.startsWith("\\\\") ||
+            (rest.length >= 3 && rest[0].isLetter() && rest[1] == ':' && (rest[2] == '\\' || rest[2] == '/'))
+    }
+
+    /** Where a path from `at` ends, spaces and all: a closing quote or bracket, " (", ": ", or the end. */
+    private fun pathEnd(text: String, at: Int): Int {
+        for (index in at until text.length) {
+            if (text[index] in "\"')]" || text.startsWith(" (", index) || text.startsWith(": ", index)) return index
+        }
+        return text.length
     }
 
     /** How long a start waits for Ratspeak's own host to let the profile go. */

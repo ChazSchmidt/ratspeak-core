@@ -1,6 +1,10 @@
 package org.ratspeak.core.client
 
 import android.os.ParcelFileDescriptor
+import android.system.ErrnoException
+import android.system.Os
+import android.system.OsConstants
+import android.system.StructPollfd
 import java.io.IOException
 import java.io.InputStream
 import java.io.OutputStream
@@ -14,13 +18,15 @@ import kotlin.concurrent.thread
  */
 object RatspeakHandoverManifest {
     const val VERSION = 2
+    /** A listing that sends nothing for this long has stalled. */
+    const val QUIET_MS = 60_000
 
     data class Entry(val path: String, val folder: Boolean)
 
     fun write(entries: List<Entry>, output: OutputStream) {
         val writer = output.bufferedWriter(Charsets.UTF_8)
         for (entry in entries) {
-            if ('\n' in entry.path) throw IOException("a listed path holds a line break")
+            if ('\n' in entry.path || '\r' in entry.path) throw IOException("a listed path holds a line break")
             writer.write(if (entry.folder) "d " else "f ")
             writer.write(entry.path)
             writer.write("\n")
@@ -40,6 +46,49 @@ object RatspeakHandoverManifest {
                 line == "end ${entries.size}" -> return entries
                 else -> throw IOException("the listing is malformed")
             }
+        }
+    }
+
+    /** Ratspeak Core's side: [read] from `pipe`, failing once it stays quiet for [QUIET_MS]. */
+    fun read(pipe: ParcelFileDescriptor): List<Entry> =
+        ParcelFileDescriptor.AutoCloseInputStream(pipe).use { input ->
+            read(QuietInputStream(input, QUIET_MS) { ms -> readable(pipe, ms) })
+        }
+
+    private fun readable(pipe: ParcelFileDescriptor, ms: Int): Boolean {
+        val poll = StructPollfd().apply {
+            fd = pipe.fileDescriptor
+            events = OsConstants.POLLIN.toShort()
+        }
+        while (true) {
+            try {
+                return Os.poll(arrayOf(poll), ms) > 0
+            } catch (error: ErrnoException) {
+                if (error.errno != OsConstants.EINTR) throw IOException("the listing could not be read", error)
+            }
+        }
+    }
+
+    /** `input`, whose every read first waits up to `quietMs` for data (`ready`), else fails. */
+    class QuietInputStream(
+        private val input: java.io.InputStream,
+        private val quietMs: Int,
+        private val ready: (Int) -> Boolean,
+    ) : java.io.InputStream() {
+        override fun read(): Int {
+            await()
+            return input.read()
+        }
+
+        override fun read(buffer: ByteArray, offset: Int, length: Int): Int {
+            await()
+            return input.read(buffer, offset, length)
+        }
+
+        override fun close() = input.close()
+
+        private fun await() {
+            if (!ready(quietMs)) throw IOException("the listing stalled")
         }
     }
 

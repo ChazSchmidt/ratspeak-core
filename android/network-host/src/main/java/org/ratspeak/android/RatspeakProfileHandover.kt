@@ -215,7 +215,7 @@ internal object RatspeakProfileHandover {
             step.handover = version
             val found = listing(entries, version, { entry ->
                 val pipe = remote.manifest(entry) ?: throw IOException("Ratspeak sent no listing")
-                ParcelFileDescriptor.AutoCloseInputStream(pipe).use(RatspeakHandoverManifest::read)
+                RatspeakHandoverManifest.read(pipe)
             }) { entry ->
                 try {
                     remote.list(entry).orEmpty()

@@ -33,8 +33,25 @@ class RatspeakHandoverManifestTest {
         )) {
             assertThrows(IOException::class.java) { RatspeakHandoverManifest.read(broken.byteInputStream()) }
         }
-        assertThrows(IOException::class.java) {
-            bytes(listOf(RatspeakHandoverManifest.Entry(".ratspeak/a\nf .ratspeak/b", folder = false)))
+        for (broken in listOf(".ratspeak/a\nf .ratspeak/b", ".ratspeak/a\rf .ratspeak/b")) {
+            assertThrows(IOException::class.java) {
+                bytes(listOf(RatspeakHandoverManifest.Entry(broken, folder = false)))
+            }
         }
+    }
+
+    @Test
+    fun aListingThatGoesQuietFailsInsteadOfWaitingForever() {
+        val entries = (0 until 3).map { RatspeakHandoverManifest.Entry(".ratspeak/f$it", folder = false) }
+        val whole = bytes(entries)
+        val waits = mutableListOf<Int>()
+        val flowing = RatspeakHandoverManifest.QuietInputStream(whole.inputStream(), 60_000) { waits += it; true }
+        assertEquals(entries, RatspeakHandoverManifest.read(flowing))
+        assertEquals(60_000, waits.first())
+        var reads = 0
+        val stalls = RatspeakHandoverManifest.QuietInputStream(whole.inputStream(), 60_000) { reads++ == 0 }
+        val reader = stalls.bufferedReader()
+        reader.read(CharArray(4))
+        assertThrows(IOException::class.java) { stalls.read() }
     }
 }

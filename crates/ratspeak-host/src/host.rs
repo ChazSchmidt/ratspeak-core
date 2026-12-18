@@ -517,19 +517,23 @@ impl Host {
             }
             Err(error) => {
                 let detail = failure_detail(&error, &data_root, stage, &version);
+                // An offline host leaves an unclassified failure's profile exactly as it was.
                 let record = match failure_record(&error) {
-                    Some(record) => ratspeak_ipc::owner::FailureRecord {
+                    Some(record) => Some(ratspeak_ipc::owner::FailureRecord {
                         detail: Some(detail),
                         ..record
-                    },
-                    None => ratspeak_ipc::owner::FailureRecord {
+                    }),
+                    None if options.profile.is_offline() => None,
+                    None => Some(ratspeak_ipc::owner::FailureRecord {
                         reason: "storage".into(),
                         schema: None,
                         short_by: None,
                         detail: Some(detail),
-                    },
+                    }),
                 };
-                if let Err(write) = ratspeak_ipc::owner::write_failure(&data_root, &record) {
+                if let Some(record) = record
+                    && let Err(write) = ratspeak_ipc::owner::write_failure(&data_root, &record)
+                {
                     tracing::warn!(%write, "could not record why the host stopped");
                 }
                 let _ = ratspeak_ipc::owner::remove_owner(&data_root);

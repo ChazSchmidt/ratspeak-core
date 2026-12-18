@@ -83,7 +83,7 @@ fn a_copy_from_a_newer_ratspeak_is_refused_unopened() {
 }
 
 #[test]
-fn a_copy_that_fails_sqlites_check_is_refused() {
+fn a_copy_whose_index_misses_rows_is_rebuilt_and_one_with_a_damaged_table_refused() {
     let root = tempfile::tempdir().unwrap();
     production_profile(root.path());
     let db = root.path().join(".ratspeak/ratspeak.db");
@@ -113,10 +113,37 @@ fn a_copy_that_fails_sqlites_check_is_refused() {
     )
     .unwrap();
     drop(conn);
+    // The served check reads counts only.
+    assert!(handover_check::summarize(root.path(), false).is_ok());
+    // The pulled copy is this host's: only its indexes are rebuilt, and it is taken.
+    assert!(handover_check::summarize(root.path(), true).is_ok());
+    let conn = rusqlite::Connection::open(&db).unwrap();
+    let check: String = conn
+        .query_row("PRAGMA integrity_check", [], |row| row.get(0))
+        .unwrap();
+    assert_eq!(check, "ok");
+    let (table, size): (i64, i64) = (
+        conn.query_row(
+            "SELECT rootpage FROM sqlite_master WHERE name = 'torn'",
+            [],
+            |row| row.get(0),
+        )
+        .unwrap(),
+        conn.query_row("PRAGMA page_size", [], |row| row.get(0))
+            .unwrap(),
+    );
+    conn.execute_batch("PRAGMA wal_checkpoint(TRUNCATE);")
+        .unwrap();
+    drop(conn);
+    // A table's own page torn: no rebuild makes it whole.
+    use std::io::{Seek, SeekFrom, Write};
+    let mut file = std::fs::OpenOptions::new().write(true).open(&db).unwrap();
+    file.seek(SeekFrom::Start(((table - 1) * size) as u64))
+        .unwrap();
+    file.write_all(&vec![0xa5; size as usize]).unwrap();
+    drop(file);
     assert!(matches!(
         handover_check::summarize(root.path(), true),
         Err(CheckError::Damaged(_))
     ));
-    // The served check reads counts only.
-    assert!(handover_check::summarize(root.path(), false).is_ok());
 }

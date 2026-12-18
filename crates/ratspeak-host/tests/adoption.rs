@@ -105,6 +105,48 @@ async fn a_1x_profile_is_adopted_only_with_consent_and_said_once() {
     assert!(owner::read_owner(root.path()).is_none(), "removed on stop");
 }
 
+/// Any failed start leaves a record a person can copy: what failed and where
+/// in the profile, never where the profile is.
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn a_storage_failure_leaves_a_detail_without_the_profiles_location() {
+    let root = tempfile::tempdir().unwrap();
+    let host = start(root.path(), false).await.unwrap();
+    host.stop().await;
+    // An identity whose key went missing with its folders.
+    let hash = "0123456789abcdef0123456789abcdef";
+    std::fs::write(
+        root.path()
+            .join(format!(".ratspeak/identities/{hash}.namespace-ready")),
+        b"ratspeak-identity-namespace-v1\n",
+    )
+    .unwrap();
+    let Err(error) = start(root.path(), false).await else {
+        panic!("started without the identity's key");
+    };
+    let failure = owner::read_failure(root.path()).expect("the reason is left behind");
+    assert_eq!(failure.reason, "storage");
+    let detail = failure.detail.expect("a detail");
+    for part in [
+        "stage=storage",
+        "kind=NotFound",
+        "schema=100",
+        "identities=1",
+        "version=test",
+    ] {
+        assert!(detail.contains(part), "{part}: {detail}");
+    }
+    assert!(
+        detail.contains(&format!(".ratspeak/identities/{hash}: ")),
+        "{detail}"
+    );
+    let location = root.path().to_string_lossy().into_owned();
+    assert!(
+        !detail.contains(&location) && !detail.contains(" /"),
+        "{detail}"
+    );
+    assert!(error.to_string().contains(hash));
+}
+
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn a_fresh_profile_has_no_adoption_and_needs_no_consent() {
     let root = tempfile::tempdir().unwrap();

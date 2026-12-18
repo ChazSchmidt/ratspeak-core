@@ -388,6 +388,7 @@ fn run_host(data_root: PathBuf, version: String, stopped: oneshot::Receiver<()>,
     let root = data_root.clone();
     let mut state = std::sync::Weak::new();
     let mut busy = false;
+    let detail_version = version.clone();
     let by_client = runtime.block_on(async {
         let endpoint = HostOptions::at(ratspeak_ipc::Endpoint::for_data_root(&data_root));
         let options = if offline {
@@ -407,7 +408,18 @@ fn run_host(data_root: PathBuf, version: String, stopped: oneshot::Receiver<()>,
             Ok(host) => host,
             Err(error) => {
                 busy = is_profile_busy(&error);
-                report(offline, HostPhase::Failed, Some(&failure_reason(&error)));
+                let reason = failure_reason(&error);
+                // What this start recorded; a busy profile's record is another host's.
+                let detail = (!busy)
+                    .then(|| {
+                        ratspeak_ipc::owner::read_failure(&root).and_then(|record| record.detail)
+                    })
+                    .flatten()
+                    .unwrap_or_else(|| {
+                        ratspeak_host::host::failure_detail(&error, &root, "start", &detail_version)
+                    });
+                tracing::error!(reason = %reason, detail = %detail, "the host could not start");
+                report(offline, HostPhase::Failed, Some(&reason));
                 return None;
             }
         };

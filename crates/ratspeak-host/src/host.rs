@@ -229,6 +229,66 @@ pub fn failure_record(error: &HostError) -> Option<ratspeak_ipc::owner::FailureR
     })
 }
 
+/// Why a start failed, for its record, the log and Copy details: the step,
+/// the error's kind, the profile's schema and identity counts, the build,
+/// and the message with the profile's location cut to relative paths. It
+/// never holds keys, passphrases or content, and never an absolute path.
+pub fn failure_detail(error: &HostError, data_root: &Path, stage: &str, version: &str) -> String {
+    let kind = error
+        .downcast_ref::<io::Error>()
+        .map_or_else(|| "other".to_owned(), |error| format!("{:?}", error.kind()));
+    let schema = crate::db::adoption::stored_schema(data_root)
+        .ok()
+        .flatten()
+        .map_or_else(|| "none".to_owned(), |schema| schema.to_string());
+    let (mut marked, mut folders) = (0usize, 0usize);
+    for entry in std::fs::read_dir(data_root.join(".ratspeak/identities"))
+        .into_iter()
+        .flatten()
+        .flatten()
+    {
+        let name = entry.file_name();
+        let name = name.to_string_lossy();
+        if name.ends_with(".namespace-ready") {
+            marked += 1;
+        } else if entry.file_type().is_ok_and(|kind| kind.is_dir()) {
+            folders += 1;
+        }
+    }
+    let message = scrub_paths(&error.to_string(), data_root);
+    let detail = format!(
+        "stage={stage} kind={kind} schema={schema} identities={marked} folders={folders} \
+         version={version} os={}: {message}",
+        std::env::consts::OS
+    );
+    detail.chars().take(600).collect()
+}
+
+/// `text` with the profile's location removed and any other absolute path hidden.
+fn scrub_paths(text: &str, data_root: &Path) -> String {
+    let mut text = text.to_owned();
+    let roots = [Some(data_root.to_path_buf()), data_root.canonicalize().ok()];
+    for root in roots.iter().flatten() {
+        let root = root.to_string_lossy();
+        if !root.is_empty() {
+            text = text.replace(&format!("{root}/"), "").replace(&*root, ".");
+        }
+    }
+    text.split(' ')
+        .map(|word| {
+            if word
+                .trim_start_matches(['"', '\'', '(', '['])
+                .starts_with('/')
+            {
+                "<path>"
+            } else {
+                word
+            }
+        })
+        .collect::<Vec<_>>()
+        .join(" ")
+}
+
 /// The owner record of a host that holds `root`: written right after the lock,
 /// rewritten as it moves on, removed when it stops.
 struct OwnerNote {
@@ -434,7 +494,18 @@ impl Host {
         ratspeak_runtime::owner_lock::acquire_owner_lock(&data_root)?;
         let _ = ratspeak_ipc::owner::remove_failure(&data_root);
         let mut note = OwnerNote::new(&data_root, &host_version);
-        match Self::open(&data_root, &options, host_version, limits, &mut note).await {
+        let version = host_version.clone();
+        let mut stage = "start";
+        match Self::open(
+            &data_root,
+            &options,
+            host_version,
+            limits,
+            &mut note,
+            &mut stage,
+        )
+        .await
+        {
             Ok(opened) => {
                 let phase = if options.profile.is_offline() {
                     ratspeak_ipc::owner::Phase::Offline
@@ -445,9 +516,20 @@ impl Host {
                 Ok(opened)
             }
             Err(error) => {
-                if let Some(record) = failure_record(&error)
-                    && let Err(write) = ratspeak_ipc::owner::write_failure(&data_root, &record)
-                {
+                let detail = failure_detail(&error, &data_root, stage, &version);
+                let record = match failure_record(&error) {
+                    Some(record) => ratspeak_ipc::owner::FailureRecord {
+                        detail: Some(detail),
+                        ..record
+                    },
+                    None => ratspeak_ipc::owner::FailureRecord {
+                        reason: "storage".into(),
+                        schema: None,
+                        short_by: None,
+                        detail: Some(detail),
+                    },
+                };
+                if let Err(write) = ratspeak_ipc::owner::write_failure(&data_root, &record) {
                     tracing::warn!(%write, "could not record why the host stopped");
                 }
                 let _ = ratspeak_ipc::owner::remove_owner(&data_root);
@@ -462,6 +544,7 @@ impl Host {
         host_version: String,
         limits: &HostLimits,
         note: &mut OwnerNote,
+        stage: &mut &'static str,
     ) -> Result<
         (
             Arc<AppState>,
@@ -472,6 +555,7 @@ impl Host {
     > {
         let data_root = data_root.to_path_buf();
         let offline = options.profile.is_offline();
+        *stage = "schema";
         if options.exact_schema {
             let probe = data_root.clone();
             let found = tokio::task::spawn_blocking(move || {
@@ -487,6 +571,7 @@ impl Host {
             note.phase(ratspeak_ipc::owner::Phase::Offline, None, None);
         }
         if options.adopt_handover && !offline {
+            *stage = "handover";
             let root = data_root.clone();
             let adopted =
                 tokio::task::spawn_blocking(move || crate::profile_move::adopt(&root)).await??;
@@ -495,7 +580,9 @@ impl Host {
             }
         }
         // A profile handed over whole is adopted like one found in place.
+        *stage = "adoption";
         adopt_if_legacy(&data_root, options.adopt_legacy && !offline, note).await?;
+        *stage = "storage";
         let bus = EventBus::with_limits(uuid::Uuid::new_v4().simple().to_string(), limits);
         let state =
             crate::init_core_as(data_root.clone(), bus.clone(), limits, options.profile).await?;
@@ -517,6 +604,7 @@ impl Host {
             Err(_) => tracing::warn!("the adoption settle task panicked"),
         }
         bus.attach(&state);
+        *stage = "listener";
         // Bound only after storage init took the owner lock, so a leftover
         // socket from a dead host is safe to replace.
         let listener = match &options.endpoint {

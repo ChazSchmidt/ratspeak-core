@@ -235,6 +235,7 @@ ratspeak_host_macros::registry! {
     identity::api_export_identity_backup_base64,
     identity::api_export_identity_reticulum_base64,
     identity::api_export_identity_reticulum_base32,
+    identity::derive_child_identity,
     identity::api_delete_identity,
     identity::api_set_display_name,
     identity::set_identity_status,

@@ -1135,6 +1135,14 @@
         "$ref": "#/outputs/BrowserAccessStatus"
       }
     },
+    "derive_child_identity": {
+      "args": {
+        "$ref": "#/inputs/DeriveChildIdentity"
+      },
+      "reply": {
+        "$ref": "#/outputs/ChildIdentity"
+      }
+    },
     "disable_auto_interface": {
       "args": {
         "$ref": "#/inputs/DisableAutoInterface"
@@ -4677,6 +4685,17 @@
       },
       "required": [
         "requestId"
+      ],
+      "type": "object"
+    },
+    "DeriveChildIdentity": {
+      "properties": {
+        "label": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "label"
       ],
       "type": "object"
     },
@@ -15115,6 +15134,25 @@
         "notices",
         "last_error",
         "updated_at_ms"
+      ],
+      "type": "object"
+    },
+    "ChildIdentity": {
+      "properties": {
+        "identity_hash": {
+          "type": "string"
+        },
+        "label": {
+          "type": "string"
+        },
+        "private_key_base64": {
+          "$ref": "#/outputs/Secret"
+        }
+      },
+      "required": [
+        "label",
+        "private_key_base64",
+        "identity_hash"
       ],
       "type": "object"
     },

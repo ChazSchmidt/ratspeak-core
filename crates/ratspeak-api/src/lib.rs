@@ -106,6 +106,7 @@ pub const SECRET_REPLIES: &[&str] = &[
     "api_interface_private_options",
     "api_setup_complete",
     "bridge_page_login",
+    "derive_child_identity",
     "export_shared_access",
     "export_network_identity",
     "hw_import_existing",

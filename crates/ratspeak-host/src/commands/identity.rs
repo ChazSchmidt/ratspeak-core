@@ -7,11 +7,11 @@ use base64::Engine;
 use base64::engine::general_purpose::STANDARD as B64;
 use ratspeak_api::events;
 use ratspeak_api::identity::{
-    ActiveIdentity, CreateIdentityArgs, DisplayNameArgs, DisplayNameSet, IdentityBackup,
-    IdentityImported, IdentityPreview, IdentityStatusSet, IdentitySummary, IdentitySwitchFailed,
-    IdentitySwitched, IdentitySwitching, ImportIdentityArgs, LockKind, LxmfIdentity, ProfileSaved,
-    RemovePasscodeArgs, ReticulumIdentityExport, RevealMnemonicArgs, RevealedMnemonic,
-    SetPasscodeArgs, UnlockFailure, UnlockOutcome,
+    ActiveIdentity, ChildIdentity, CreateIdentityArgs, DisplayNameArgs, DisplayNameSet,
+    IdentityBackup, IdentityImported, IdentityPreview, IdentityStatusSet, IdentitySummary,
+    IdentitySwitchFailed, IdentitySwitched, IdentitySwitching, ImportIdentityArgs, LockKind,
+    LxmfIdentity, ProfileSaved, RemovePasscodeArgs, ReticulumIdentityExport, RevealMnemonicArgs,
+    RevealedMnemonic, SetPasscodeArgs, UnlockFailure, UnlockOutcome,
 };
 use ratspeak_api::{Ack, Secret};
 use rns_identity::destination::Destination;
@@ -1408,6 +1408,68 @@ pub async fn api_export_identity_reticulum_base32(
         identity_hash,
         lxmf_hash,
         format: "reticulum.base32-private-key".to_string(),
+    })
+}
+
+/// Salt for child identities; `derive_child_identity`'s label is the HKDF info.
+const CHILD_IDENTITY_SALT: &[u8] = b"ratspeak/child-identity/v1";
+/// The longest label, in bytes.
+const CHILD_LABEL_MAX: usize = 128;
+
+/// 1 to 128 bytes of printable ASCII.
+fn validate_child_label(label: &str) -> AppResult<()> {
+    let printable = label.bytes().all(|byte| (0x20..=0x7e).contains(&byte));
+    if label.is_empty() || label.len() > CHILD_LABEL_MAX || !printable {
+        return Err(AppError::bad_request(
+            "Label must be 1 to 128 printable ASCII characters",
+        ));
+    }
+    Ok(())
+}
+
+/// HKDF-SHA256 of the 64-byte private key (X25519 || Ed25519 seed), salted
+/// with `CHILD_IDENTITY_SALT`, with `label` as info: 64 bytes in the same layout.
+fn derive_child_key(primary: &[u8], label: &str) -> AppResult<KeyBytes> {
+    if primary.len() != 64 {
+        return Err(AppError::bad_request("Invalid key"));
+    }
+    let child = Zeroizing::new(
+        rns_crypto::hkdf::hkdf_sha256(
+            64,
+            primary,
+            Some(CHILD_IDENTITY_SALT),
+            Some(label.as_bytes()),
+        )
+        .map_err(|_| AppError::internal("Child key derivation failed"))?,
+    );
+    if child.len() != 64 {
+        return Err(AppError::internal("Child key derivation failed"));
+    }
+    Ok(child)
+}
+
+#[ratspeak_host_macros::command(contract = ratspeak_api::identity::DeriveChildIdentity)]
+pub async fn derive_child_identity(
+    state: State<'_, Arc<AppState>>,
+    label: String,
+) -> AppResult<ChildIdentity> {
+    validate_child_label(&label)?;
+    let active = active_identity_id(&state);
+    if active.is_empty() {
+        return Err(AppError::not_found("No active identity"));
+    }
+    if is_hardware_identity(&state, &active) {
+        return Err(AppError::bad_request(
+            "Hardware-backed identity: its private key stays on the token",
+        ));
+    }
+    let primary = export_identity_key_bytes(&state, &active)?;
+    let child = derive_child_key(&primary, &label)?;
+    let (identity_hash, _) = identity_export_hashes(&child)?;
+    Ok(ChildIdentity {
+        label,
+        private_key_base64: Secret::new(B64.encode(&*child)),
+        identity_hash,
     })
 }
 
@@ -2896,5 +2958,60 @@ pub(super) mod tests {
 
         let err = parse_private_identity_bytes(&encoded, None).unwrap_err();
         assert!(err.contains("hash does not match"));
+    }
+
+    /// 0x00..0x3f as a 64-byte private key.
+    fn fixed_primary() -> Vec<u8> {
+        (0u8..64).collect()
+    }
+
+    #[test]
+    fn child_key_matches_the_hkdf_vector() {
+        let child = derive_child_key(&fixed_primary(), "example/device-1").unwrap();
+        assert_eq!(
+            hex::encode(&*child),
+            "84d9c2ce97e9e78632199c2cabad1cb8573756f6c37ec35c3bc19d3839a1cfd1\
+             9db0620362226f5cffe0a2853023b97cd63dbe70d8e06f0d6bfd3d2914b52ba6"
+        );
+        let (child_hash, _) = identity_export_hashes(&child).unwrap();
+        assert_eq!(child_hash, "83a646ac1d3b11741509c41e9883990d");
+        let (primary_hash, _) = identity_export_hashes(&fixed_primary()).unwrap();
+        assert_eq!(primary_hash, "aca31af0441d81dbec71e82da0b4b5f5");
+    }
+
+    #[test]
+    fn child_keys_are_deterministic_and_differ_by_label_and_from_the_primary() {
+        let primary = fixed_primary();
+        let first = derive_child_key(&primary, "example/a").unwrap();
+        assert_eq!(*first, *derive_child_key(&primary, "example/a").unwrap());
+        assert_ne!(*first, *derive_child_key(&primary, "example/b").unwrap());
+        assert_ne!(first.as_slice(), primary.as_slice());
+        let (child_hash, _) = identity_export_hashes(&first).unwrap();
+        let (primary_hash, _) = identity_export_hashes(&primary).unwrap();
+        assert_ne!(child_hash, primary_hash);
+        // A different primary gives a different child for the same label.
+        let mut other = primary.clone();
+        other[0] ^= 1;
+        assert_ne!(*first, *derive_child_key(&other, "example/a").unwrap());
+        assert!(derive_child_key(&primary[..32], "example/a").is_err());
+    }
+
+    #[test]
+    fn child_labels_are_1_to_128_printable_ascii_bytes() {
+        let longest = "x".repeat(128);
+        let too_long = "x".repeat(129);
+        for label in ["a", "example/device-1", " ~", longest.as_str()] {
+            assert!(validate_child_label(label).is_ok(), "{label:?}");
+        }
+        for label in [
+            "",
+            too_long.as_str(),
+            "tab\there",
+            "new\nline",
+            "del\u{7f}",
+            "caf\u{e9}",
+        ] {
+            assert!(validate_child_label(label).is_err(), "{label:?}");
+        }
     }
 }

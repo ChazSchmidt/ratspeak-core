@@ -4690,8 +4690,24 @@
     },
     "DeriveChildIdentity": {
       "properties": {
+        "confirmed": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
         "label": {
           "type": "string"
+        },
+        "passcode": {
+          "anyOf": [
+            {
+              "$ref": "#/inputs/Secret"
+            },
+            {
+              "type": "null"
+            }
+          ]
         }
       },
       "required": [

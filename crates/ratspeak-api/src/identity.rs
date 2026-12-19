@@ -59,8 +59,14 @@ crate::commands! {
         confirmed: Option<bool>,
     } -> ReticulumIdentityExport;
     /// A child identity derived from the active identity's private key and
-    /// `label`. The same label always gives the same child.
-    DeriveChildIdentity = "derive_child_identity" { label: String } -> ChildIdentity;
+    /// `label`. The same label always gives the same child. Like the key
+    /// exports, it takes the identity's passcode when it has one, otherwise
+    /// `confirmed`.
+    DeriveChildIdentity = "derive_child_identity" {
+        label: String,
+        passcode: Option<Secret>,
+        confirmed: Option<bool>,
+    } -> ChildIdentity;
 
     DetectSecurityKey = "hw_detect" {} -> SecurityKeyDetection;
     /// Keys derived from a new recovery phrase.

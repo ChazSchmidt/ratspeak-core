@@ -2583,7 +2583,7 @@ async fn child_identities_are_derived_for_the_network_app_and_cli_only() {
     let first = json(
         &cli,
         "derive_child_identity",
-        json!({ "label": "example/a" }),
+        json!({ "label": "example/a", "confirmed": true }),
     )
     .await;
     assert_eq!(first["label"], "example/a");
@@ -2600,22 +2600,31 @@ async fn child_identities_are_derived_for_the_network_app_and_cli_only() {
     let again = json(
         &network,
         "derive_child_identity",
-        json!({ "label": "example/a" }),
+        json!({ "label": "example/a", "confirmed": true }),
     )
     .await;
     assert_eq!(again, first);
     let other = json(
         &cli,
         "derive_child_identity",
-        json!({ "label": "example/b" }),
+        json!({ "label": "example/b", "confirmed": true }),
     )
     .await;
     assert_ne!(other["identity_hash"], first["identity_hash"]);
     assert_ne!(other["private_key_base64"], first["private_key_base64"]);
 
+    let unconfirmed = cli
+        .call("derive_child_identity", json!({ "label": "example/a" }))
+        .await
+        .unwrap_err();
+    assert_eq!(unconfirmed.code, codes::BAD_REQUEST);
+
     for label in [String::new(), "x".repeat(129), "line\nbreak".to_owned()] {
         let refused = cli
-            .call("derive_child_identity", json!({ "label": label }))
+            .call(
+                "derive_child_identity",
+                json!({ "label": label, "confirmed": true }),
+            )
             .await
             .unwrap_err();
         assert_eq!(refused.code, codes::BAD_REQUEST, "{label:?}");
@@ -2623,7 +2632,10 @@ async fn child_identities_are_derived_for_the_network_app_and_cli_only() {
 
     let (messenger, _messenger_events) = client(&host, ClientKind::Messenger).await;
     let refused = messenger
-        .call("derive_child_identity", json!({ "label": "example/a" }))
+        .call(
+            "derive_child_identity",
+            json!({ "label": "example/a", "confirmed": true }),
+        )
         .await
         .unwrap_err();
     assert_eq!(refused.code, codes::FORBIDDEN);

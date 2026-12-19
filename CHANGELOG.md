@@ -7,7 +7,7 @@ changes that materially affect how an artifact is reproduced.
 
 ### Added
 
-- Host command `derive_child_identity`: derives a separate, unlinkable identity from the active identity and a label, for apps on the network app or CLI connection.
+- Host command `derive_child_identity`: derives a separate, unlinkable identity from the active identity and a label, for apps on the network app or CLI connection. Takes the identity's passcode when it has one, otherwise a confirmation, like the key exports.
 
 ## [1.0.1]
 

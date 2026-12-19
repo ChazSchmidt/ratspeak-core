@@ -1451,12 +1451,15 @@ fn derive_child_key(primary: &[u8], label: &str) -> AppResult<KeyBytes> {
 pub async fn derive_child_identity(
     state: State<'_, Arc<AppState>>,
     label: String,
+    passcode: Option<Secret>,
+    confirmed: Option<bool>,
 ) -> AppResult<ChildIdentity> {
     validate_child_label(&label)?;
     let active = active_identity_id(&state);
     if active.is_empty() {
         return Err(AppError::not_found("No active identity"));
     }
+    reauthorize(&state, &active, passcode, confirmed).await?;
     if is_hardware_identity(&state, &active) {
         return Err(AppError::bad_request(
             "Hardware-backed identity: its private key stays on the token",

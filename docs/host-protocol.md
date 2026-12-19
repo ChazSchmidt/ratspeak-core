@@ -342,7 +342,7 @@ alone, outside the event stream (`seq` 0, never replayed):
 active one, that other nodes cannot link to it.
 
 ```json
-{"type": "call", "id": 9, "name": "derive_child_identity", "payload": {"label": "example/app-1"}, "igen": 4}
+{"type": "call", "id": 9, "name": "derive_child_identity", "payload": {"label": "example/app-1", "confirmed": true}, "igen": 4}
 {"type": "reply", "id": 9, "result": {"label": "example/app-1", "private_key_base64": "…", "identity_hash": "…"}, "igen": 4}
 ```
 
@@ -353,6 +353,8 @@ active one, that other nodes cannot link to it.
   in the same layout as a Reticulum private key (X25519, then Ed25519 seed).
   The same identity and label always give the same child, so it needs no
   backup of its own.
+- Like the key exports, it takes the identity's `passcode` when it has one,
+  otherwise `confirmed: true`.
 - The reply carries a key, so only the network app and the CLI may call it.
   A hardware identity cannot derive children.
 

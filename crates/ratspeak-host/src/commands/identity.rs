@@ -1433,15 +1433,14 @@ fn derive_child_key(primary: &[u8], label: &str) -> AppResult<KeyBytes> {
     if primary.len() != 64 {
         return Err(AppError::bad_request("Invalid key"));
     }
-    let child = Zeroizing::new(
-        rns_crypto::hkdf::hkdf_sha256(
-            64,
-            primary,
-            Some(CHILD_IDENTITY_SALT),
-            Some(label.as_bytes()),
-        )
-        .map_err(|_| AppError::internal("Child key derivation failed"))?,
-    );
+    // hkdf_sha256 already returns a zeroizing buffer.
+    let child: KeyBytes = rns_crypto::hkdf::hkdf_sha256(
+        64,
+        primary,
+        Some(CHILD_IDENTITY_SALT),
+        Some(label.as_bytes()),
+    )
+    .map_err(|_| AppError::internal("Child key derivation failed"))?;
     if child.len() != 64 {
         return Err(AppError::internal("Child key derivation failed"));
     }

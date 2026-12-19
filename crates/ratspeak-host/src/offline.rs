@@ -203,6 +203,7 @@ pub const NETWORK: &[&str] = &[
     "create_network_identity",
     "create_paper_message",
     "deny_browser",
+    "derive_child_identity",
     "disable_auto_interface",
     "disable_ble_peer_interface",
     "disconnect_ble_peer",

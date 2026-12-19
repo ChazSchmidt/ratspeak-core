@@ -336,6 +336,28 @@ alone, outside the event stream (`seq` 0, never replayed):
   or `{"state": "done", "from_schema", "at", "copy_until", "notice"}`;
   `api_adoption_notice_seen` sets `notice` false for every app.
 
+## Child identities
+
+`derive_child_identity` lets an app get its own identity, derived from the
+active one, that other nodes cannot link to it.
+
+```json
+{"type": "call", "id": 9, "name": "derive_child_identity", "payload": {"label": "example/app-1", "confirmed": true}, "igen": 4}
+{"type": "reply", "id": 9, "result": {"label": "example/app-1", "private_key_base64": "…", "identity_hash": "…"}, "igen": 4}
+```
+
+- `label` is 1 to 128 bytes of printable ASCII; anything else is
+  `bad_request`.
+- The child's 64-byte private key is
+  `HKDF-SHA256(ikm = active private key, salt = "ratspeak/child-identity/v1", info = label, L = 64)`,
+  in the same layout as a Reticulum private key (X25519, then Ed25519 seed).
+  The same identity and label always give the same child, so it needs no
+  backup of its own.
+- Like the key exports, it takes the identity's `passcode` when it has one,
+  otherwise `confirmed: true`.
+- The reply carries a key, so only the network app and the CLI may call it.
+  A hardware identity cannot derive children.
+
 ## The offline host (API 1.1)
 
 While Ratspeak Core is off, Ratspeak may open its messages through the

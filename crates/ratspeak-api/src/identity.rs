@@ -58,6 +58,15 @@ crate::commands! {
         passcode: Option<Secret>,
         confirmed: Option<bool>,
     } -> ReticulumIdentityExport;
+    /// A child identity derived from the active identity's private key and
+    /// `label`. The same label always gives the same child. Like the key
+    /// exports, it takes the identity's passcode when it has one, otherwise
+    /// `confirmed`.
+    DeriveChildIdentity = "derive_child_identity" {
+        label: String,
+        passcode: Option<Secret>,
+        confirmed: Option<bool>,
+    } -> ChildIdentity;
 
     DetectSecurityKey = "hw_detect" {} -> SecurityKeyDetection;
     /// Keys derived from a new recovery phrase.
@@ -309,6 +318,16 @@ pub struct IdentityBackup {
     pub identity_hash: String,
     pub lxmf_hash: String,
     pub format: String,
+}
+
+/// An identity derived from the active one. Other nodes cannot link the two.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
+pub struct ChildIdentity {
+    pub label: String,
+    /// The child's 64-byte Reticulum private key, base64.
+    pub private_key_base64: Secret,
+    pub identity_hash: String,
 }
 
 /// A private key as a Reticulum identity file.

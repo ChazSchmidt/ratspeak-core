@@ -922,6 +922,7 @@ async fn the_messenger_is_refused_every_command_off_its_list() {
         "create_network_identity",
         "switch_identity",
         "api_create_identity",
+        "derive_child_identity",
     ] {
         assert!(
             commands.iter().any(|name| name == configuration),
@@ -2556,6 +2557,88 @@ async fn the_profile_directory_is_closed_to_other_users() {
         .unwrap();
     let mode = std::fs::metadata(root.path()).unwrap().permissions().mode();
     assert_eq!(mode & 0o777, 0o700);
+    host.stop().await;
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn child_identities_are_derived_for_the_network_app_and_cli_only() {
+    let _runtime = RUNTIME.lock().await;
+    let (host, _root) = start().await;
+    let (network, mut events) = client(&host, ClientKind::NetworkApp).await;
+    subscribed(&network).await;
+    json(
+        &network,
+        "api_setup_complete",
+        json!({ "args": { "display_name": "Fir" } }),
+    )
+    .await;
+    json(&network, "api_setup_restart", json!({})).await;
+    event_where(&mut events, "system_status", |s| s["status"] == "ready").await;
+    let active = json(&network, "host_info", json!({})).await["identity"]["active"]
+        .as_str()
+        .unwrap()
+        .to_owned();
+
+    let (cli, _cli_events) = client(&host, ClientKind::Cli).await;
+    let first = json(
+        &cli,
+        "derive_child_identity",
+        json!({ "label": "example/a", "confirmed": true }),
+    )
+    .await;
+    assert_eq!(first["label"], "example/a");
+    let child_hash = first["identity_hash"].as_str().unwrap();
+    assert_eq!(child_hash.len(), 32);
+    assert_ne!(child_hash, active);
+    let key = first["private_key_base64"].as_str().unwrap();
+    assert_eq!(
+        base64::Engine::decode(&base64::engine::general_purpose::STANDARD, key)
+            .unwrap()
+            .len(),
+        64
+    );
+    let again = json(
+        &network,
+        "derive_child_identity",
+        json!({ "label": "example/a", "confirmed": true }),
+    )
+    .await;
+    assert_eq!(again, first);
+    let other = json(
+        &cli,
+        "derive_child_identity",
+        json!({ "label": "example/b", "confirmed": true }),
+    )
+    .await;
+    assert_ne!(other["identity_hash"], first["identity_hash"]);
+    assert_ne!(other["private_key_base64"], first["private_key_base64"]);
+
+    let unconfirmed = cli
+        .call("derive_child_identity", json!({ "label": "example/a" }))
+        .await
+        .unwrap_err();
+    assert_eq!(unconfirmed.code, codes::BAD_REQUEST);
+
+    for label in [String::new(), "x".repeat(129), "line\nbreak".to_owned()] {
+        let refused = cli
+            .call(
+                "derive_child_identity",
+                json!({ "label": label, "confirmed": true }),
+            )
+            .await
+            .unwrap_err();
+        assert_eq!(refused.code, codes::BAD_REQUEST, "{label:?}");
+    }
+
+    let (messenger, _messenger_events) = client(&host, ClientKind::Messenger).await;
+    let refused = messenger
+        .call(
+            "derive_child_identity",
+            json!({ "label": "example/a", "confirmed": true }),
+        )
+        .await
+        .unwrap_err();
+    assert_eq!(refused.code, codes::FORBIDDEN);
     host.stop().await;
 }
 

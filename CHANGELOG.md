@@ -5,6 +5,10 @@ changes that materially affect how an artifact is reproduced.
 
 ## [Unreleased]
 
+### Added
+
+- Host command `derive_child_identity`: derives a separate, unlinkable identity from the active identity and a label, for apps on the network app or CLI connection. Takes the identity's passcode when it has one, otherwise a confirmation, like the key exports.
+
 ## [1.0.1]
 
 If you use Ratspeak for sensitive or vital information, please take the time to understand the new architecture: your network is now managed entirely in the Ratspeak Core app, and Ratspeak, the messenger, is a companion app alongside it. This is a huge change, but it allows a more expansive application layer in the long run. [How Ratspeak Core works](https://docs.ratspeak.org/docs/ratspeak-core/overview)
